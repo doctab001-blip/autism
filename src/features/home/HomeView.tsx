@@ -2,7 +2,17 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { BulletList, Card, PageTitle, btnPrimary, btnSecondary, inputClass } from "@/components/ui";
+import { HeartHandshake, ShieldCheck, Timer } from "lucide-react";
+import { DisciplinePill } from "@/components/ClinicalPills";
+import { SafeImage } from "@/components/SafeImage";
+import {
+  BulletList,
+  Card,
+  btnPrimary,
+  btnSecondary,
+  inputClass,
+} from "@/components/ui";
+import { IMAGERY } from "@/data/imagery";
 import { useProfile } from "@/context/ProfileContext";
 import {
   ALL_PROFILES,
@@ -55,7 +65,7 @@ function Blueprint({ profile }: { profile: ClinicalProfile }) {
 
   return (
     <section aria-labelledby="blueprint-h" className="space-y-6">
-      <h2 id="blueprint-h" className="text-2xl font-bold">
+      <h2 id="blueprint-h" className="text-3xl font-semibold text-spruce-800">
         Clinical blueprint for {profile.title}
       </h2>
       <Card className="bg-calm-50">
@@ -65,9 +75,34 @@ function Blueprint({ profile }: { profile: ClinicalProfile }) {
         </p>
       </Card>
 
+      <div className="grid gap-4 md:grid-cols-3" aria-label="Executive summary">
+        <Card className="flex flex-col gap-3 bg-wash">
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1 text-sm font-semibold text-spruce-800">
+            <Timer aria-hidden className="h-4 w-4" /> Daily Home Dose
+          </span>
+          <p className="font-mono text-4xl font-semibold leading-tight text-spruce-800">
+            ≈{profile.dose.structuredMinutesPerDay}
+            <span className="ml-1 text-lg font-medium text-ink-soft">min/day</span>
+          </p>
+          <p className="text-sm text-ink-soft">
+            Structured practice, plus embedded practice through the day. {profile.dose.weekly}
+          </p>
+        </Card>
+        <Card className="flex flex-col gap-3">
+          <DisciplinePill discipline="speech" label="Primary Communication Focus" />
+          <p className="text-lg font-semibold leading-snug text-spruce-800">{profile.speech.headline}</p>
+          <p className="text-sm text-ink-soft">{profile.speech.targets[0]}</p>
+        </Card>
+        <Card className="flex flex-col gap-3">
+          <DisciplinePill discipline="sensory" label="Sensory & Regulation Priority" />
+          <p className="text-lg font-semibold leading-snug text-spruce-800">{profile.sensory.headline}</p>
+          <p className="text-sm text-ink-soft">{profile.sensory.regulation[0]}</p>
+        </Card>
+      </div>
+
       <Card>
-        <h3 className="text-xl font-semibold text-sage-800">Daily therapy dose</h3>
-        <p className="mt-1 text-3xl font-bold text-calm-700">{profile.dose.label}</p>
+        <h3 className="text-xl font-semibold text-sage-800">Daily home dose in detail</h3>
+        <p className="mt-1 font-mono text-2xl font-semibold text-calm-700">{profile.dose.label}</p>
         <div className="mt-4 grid gap-6 md:grid-cols-3">
           <div>
             <h4 className="mb-2 font-semibold">How to split it</h4>
@@ -300,25 +335,59 @@ export function HomeView() {
   const { profile } = useProfile();
   return (
     <div className="space-y-14">
-      <div className="print:hidden">
-        <PageTitle eyebrow="Parent-led clinical therapy portal" title="HomePath Autism">
-          Evidence-informed home support frameworks, shaped by a multidisciplinary lens (BCBA, SLP,
-          OT) and tailored to your child’s age group and DSM-5 support level. Autism is a lifelong
-          neurodevelopmental difference: these tools build skills, communication access and comfort,
-          they do not aim to cure it. Pick the profile above and every page adapts.
-        </PageTitle>
-        <div className="flex flex-wrap gap-3">
-          <Link href="/pillars" className={btnPrimary}>
-            Explore the pillars
-          </Link>
-          <Link href="/tracker" className={btnSecondary}>
-            Start an ABC log
-          </Link>
-          <Link href="/board" className={btnSecondary}>
-            Open the child’s board
-          </Link>
+      <section
+        aria-labelledby="hero-h"
+        className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] print:hidden"
+      >
+        <div>
+          <p className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-1 text-sm font-medium text-spruce-700 shadow-card">
+            <HeartHandshake aria-hidden className="h-4 w-4" />
+            Welcome, and take your time
+          </p>
+          <h1 id="hero-h" className="mt-5 text-5xl font-semibold leading-[1.05] text-spruce-800 sm:text-6xl">
+            HomePath Autism
+          </h1>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-soft">
+            Evidence-informed home support, shaped by a multidisciplinary lens (BCBA, SLP, OT) and
+            tailored to your child’s age group and DSM-5 support level. Autism is a lifelong
+            neurodevelopmental difference: these tools build skills, communication access and
+            comfort, and do not aim to cure it. Pick a profile above and every page adapts.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/pillars" className={btnPrimary}>
+              Explore the pillars
+            </Link>
+            <Link href="/tracker" className={btnSecondary}>
+              Start an ABC log
+            </Link>
+            <Link href="/board" className={btnSecondary}>
+              Open the child’s board
+            </Link>
+          </div>
+          <p className="mt-5 text-sm text-ink-soft">
+            Considering a new therapy or provider?{" "}
+            <Link href="/safety" className="font-semibold text-spruce-700 underline underline-offset-4">
+              Use the safety checklist first
+            </Link>
+          </p>
         </div>
-      </div>
+        <div className="relative pb-6 pl-0 lg:pl-6">
+          <SafeImage
+            src={IMAGERY.hero.src}
+            alt={IMAGERY.hero.alt}
+            priority
+            rounded="rounded-tl-[2.5rem] rounded-tr-2xl rounded-br-[5rem] rounded-bl-2xl"
+            className="aspect-[4/3] w-full shadow-lift"
+            sizes="(min-width: 1024px) 45vw, 100vw"
+          />
+          <div className="absolute -bottom-0 left-0 flex max-w-[18rem] items-start gap-3 rounded-2xl border border-line bg-paper/90 p-4 shadow-lift backdrop-blur-md lg:left-0">
+            <ShieldCheck aria-hidden className="mt-0.5 h-6 w-6 shrink-0 text-spruce-700" />
+            <p className="text-sm font-semibold leading-snug text-spruce-800">
+              Parent-Mediated · Evidence-Tiered · Neurodiversity-Affirming
+            </p>
+          </div>
+        </div>
+      </section>
       <div className="print:hidden">
         <Blueprint profile={profile} />
       </div>

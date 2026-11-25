@@ -62,10 +62,10 @@ export function Tabs({
               aria-controls={`panel-${tab.id}`}
               tabIndex={selected ? 0 : -1}
               onClick={() => onChange(tab.id)}
-              className={`min-h-14 rounded-xl border px-3 py-2 text-base font-semibold transition-colors ${
+              className={`min-h-14 rounded-2xl border px-3 py-2 text-base font-semibold transition-all duration-200 ${
                 selected
-                  ? "border-sage-600 bg-sage-600 text-white"
-                  : "border-line bg-paper text-sage-800 hover:bg-sage-50"
+                  ? "border-spruce-700 bg-spruce-700 text-white shadow-lift"
+                  : "border-line bg-paper text-spruce-700 shadow-card hover:border-sage-300 hover:bg-sage-50"
               }`}
             >
               <span aria-hidden className="mr-1">

@@ -2,11 +2,23 @@
 
 /* Low-sensory, calming palette: warm off-white, deep slate text, soft sage + teal. */
 @theme {
-  --color-canvas: #faf7f1;
-  --color-paper: #fffdf9;
-  --color-ink: #2a3a44;
-  --color-ink-soft: #4b5e69;
-  --color-line: #e2dccf;
+  --color-canvas: #faf9f6;
+  --color-paper: #ffffff;
+  --color-ink: #1c2b26;
+  --color-ink-soft: #4a5d63;
+  --color-line: #e6e4dd;
+  --color-spruce-700: #1e4d3b;
+  --color-spruce-800: #173b2d;
+  --color-spruce-900: #102a20;
+  --color-wash: #ebf3ef;
+  --color-amber-ink: #b45309;
+  --color-amber-wash: #fef3c7;
+  --color-slate-ink: #334155;
+  --color-slate-wash: #f1f5f9;
+  --color-rose-wash: #fbeee9;
+  --color-rose-line: #efd5ca;
+  --color-brass-100: #f3e8cf;
+  --color-brass-600: #8f6a22;
 
   --color-sage-50: #f1f6f3;
   --color-sage-100: #e0ece5;
@@ -31,7 +43,12 @@
   --color-clay-100: #f3e0d6;
   --color-clay-700: #8a4a35;
 
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+  --font-serif: var(--font-fraunces), "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --shadow-card: 0 4px 20px -2px rgb(28 43 38 / 0.05);
+  --shadow-lift: 0 2px 4px rgb(17 35 31 / 0.05), 0 16px 36px -16px rgb(17 35 31 / 0.22);
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
     Arial, "Noto Sans", sans-serif;
 }
 
@@ -42,6 +59,24 @@
 html {
   background: var(--color-canvas);
   -webkit-text-size-adjust: 100%;
+}
+
+/* Editorial serif for headings; keeps body copy in the clean system sans. */
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+h1 {
+  letter-spacing: -0.02em;
+}
+p {
+  text-wrap: pretty;
+}
+::selection {
+  background: var(--color-sage-200);
 }
 
 body {
@@ -56,6 +91,16 @@ body {
   outline: 3px solid var(--color-calm-600);
   outline-offset: 2px;
   border-radius: 6px;
+}
+
+/* Soft, paper-like page backdrop: a faint wash at the top only */
+body {
+  background-image: radial-gradient(
+    60rem 28rem at 50% -8rem,
+    rgb(195 217 205 / 0.35),
+    transparent 70%
+  );
+  background-repeat: no-repeat;
 }
 
 /* Large touch targets for interactive controls */
@@ -105,6 +150,9 @@ summary {
   body {
     background: #fff !important;
     color: #000 !important;
+  }
+  body {
+    background-image: none !important;
   }
   a {
     color: inherit !important;

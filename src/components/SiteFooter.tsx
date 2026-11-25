@@ -7,7 +7,7 @@ import { btnDanger, btnSecondary } from "@/components/ui";
 export function SiteFooter() {
   const [confirming, setConfirming] = useState(false);
   return (
-    <footer className="mt-16 border-t border-line bg-sand-50 print:hidden">
+    <footer className="mt-16 border-t border-line bg-sage-50 print:hidden">
       <div className="mx-auto max-w-6xl space-y-4 px-4 py-8 text-sm text-ink-soft">
         <p className="text-base text-ink">
           <strong>Medical disclaimer.</strong> HomePath Autism offers educational parent-coaching

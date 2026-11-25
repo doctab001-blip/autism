@@ -16,10 +16,10 @@ const NAV = [
 export function SiteHeader() {
   const pathname = usePathname();
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-canvas/95 backdrop-blur print:hidden">
+    <header className="sticky top-0 z-30 border-b border-line/80 bg-[#FAF9F6]/90 backdrop-blur-md print:hidden">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
-        <Link href="/" className="flex items-center gap-2 text-lg font-bold text-sage-800">
-          <span aria-hidden className="grid h-9 w-9 place-items-center rounded-xl bg-sage-600 text-white">
+        <Link href="/" className="flex items-center gap-3 font-serif text-xl font-semibold tracking-tight text-spruce-800">
+          <span aria-hidden className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-sage-500 to-spruce-700 text-lg text-white shadow-card">
             ∞
           </span>
           HomePath Autism
@@ -33,10 +33,10 @@ export function SiteHeader() {
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`inline-flex min-h-11 items-center rounded-lg px-3 text-base font-medium ${
+                    className={`inline-flex min-h-11 items-center rounded-full px-4 text-base font-medium transition-colors ${
                       active
-                        ? "bg-calm-100 text-calm-700"
-                        : "text-ink-soft hover:bg-sage-50 hover:text-ink"
+                        ? "bg-spruce-700 text-white"
+                        : "text-ink-soft hover:bg-sage-100 hover:text-spruce-800"
                     }`}
                   >
                     {item.label}

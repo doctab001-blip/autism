@@ -3,10 +3,12 @@ import type { ReactNode } from "react";
 /** Shared class strings and tiny presentational helpers (no state). */
 
 export const btn =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-2 text-base font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50";
-export const btnPrimary = `${btn} bg-sage-600 text-white hover:bg-sage-700`;
-export const btnSecondary = `${btn} border border-sage-300 bg-paper text-sage-800 hover:bg-sage-50`;
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-2 text-base font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50";
+export const btnPrimary = `${btn} bg-spruce-700 text-white shadow-card hover:bg-spruce-800 hover:shadow-lift`;
+export const btnSecondary = `${btn} border border-sage-300 bg-paper text-spruce-700 hover:border-sage-500 hover:bg-sage-50`;
 export const btnDanger = `${btn} border border-clay-100 bg-clay-50 text-clay-700 hover:bg-clay-100`;
+export const btnOnDark = `${btn} bg-white text-spruce-800 shadow-card hover:bg-sage-50`;
+export const btnGhostOnDark = `${btn} border border-white/30 text-white hover:bg-white/10`;
 export const inputClass =
   "min-h-12 w-full rounded-xl border border-line bg-paper px-4 py-2 text-base text-ink placeholder:text-ink-soft/70";
 
@@ -20,7 +22,7 @@ export function Card({
   as?: "section" | "div" | "article" | "li";
 }) {
   return (
-    <Tag className={`avoid-break rounded-2xl border border-line bg-paper p-5 shadow-sm sm:p-6 ${className}`}>
+    <Tag className={`avoid-break rounded-3xl border border-line bg-paper p-6 shadow-card sm:p-7 ${className}`}>
       {children}
     </Tag>
   );
@@ -38,20 +40,40 @@ export function PageTitle({
   return (
     <header className="mb-8">
       {eyebrow ? (
-        <p className="text-sm font-semibold uppercase tracking-wide text-calm-700">{eyebrow}</p>
+        <p className="inline-flex items-center gap-2 rounded-full bg-sage-100 px-3 py-1 text-sm font-medium text-spruce-700">
+          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-sage-500" />
+          {eyebrow}
+        </p>
       ) : null}
-      <h1 className="mt-1 text-3xl font-bold leading-tight text-ink sm:text-4xl">{title}</h1>
+      <h1 className="mt-3 text-4xl font-semibold leading-[1.1] text-spruce-800 sm:text-5xl">{title}</h1>
       {children ? <div className="mt-3 max-w-3xl text-lg text-ink-soft">{children}</div> : null}
     </header>
   );
 }
 
-export function BulletList({ items, className = "" }: { items: string[]; className?: string }) {
+export function BulletList({
+  items,
+  className = "",
+  variant = "dot",
+}: {
+  items: string[];
+  className?: string;
+  variant?: "dot" | "check";
+}) {
   return (
     <ul className={`space-y-2 ${className}`}>
       {items.map((item) => (
         <li key={item} className="flex gap-3">
-          <span aria-hidden className="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-sage-500" />
+          {variant === "check" ? (
+            <span
+              aria-hidden
+              className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-wash text-sm font-bold text-spruce-700"
+            >
+              ✓
+            </span>
+          ) : (
+            <span aria-hidden className="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-sage-500" />
+          )}
           <span>{item}</span>
         </li>
       ))}
@@ -60,5 +82,5 @@ export function BulletList({ items, className = "" }: { items: string[]; classNa
 }
 
 export function SubHeading({ children }: { children: ReactNode }) {
-  return <h3 className="mb-2 mt-5 text-lg font-semibold text-sage-800 first:mt-0">{children}</h3>;
+  return <h3 className="mb-2 mt-5 text-xl font-semibold text-spruce-700 first:mt-0">{children}</h3>;
 }

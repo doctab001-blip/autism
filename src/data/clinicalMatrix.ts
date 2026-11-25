@@ -153,6 +153,7 @@ export interface Prognosis {
   timeline: { weeks4to12: string; months3to6: string; milestone: string };
   maintenance: { lasting: string; regression: string[]; ongoing: string };
   assent: string;
+  quick: { dose: string; early: string; gain: string };
 }
 
 export function profileKey(age: AgeGroup, level: SupportLevel): ProfileKey {
@@ -1155,6 +1156,26 @@ const SENSORY_TIMELINE: Record<SupportLevel, { weeks4to12: string; months3to6: s
   },
 };
 
+
+/** Short, scannable versions shown as pills in each card header. */
+const QUICK: Record<PrognosisPillar, Record<SupportLevel, { dose: string; early: string; gain: string }>> = {
+  behavior: {
+    level1: { dose: "≈20 min/day", early: "Shorter transition delays", gain: "3 of 5 transitions with ≤1 prompt" },
+    level2: { dose: "≈40 min/day", early: "Break signal used earlier", gain: "Independent break in 3+ situations" },
+    level3: { dose: "≈45 min/day", early: "Reaches for the symbol", gain: "One reliable signal in 2+ settings" },
+  },
+  speech: {
+    level1: { dose: "≈60 min/day", early: "More checking back", gain: "5+ joint-attention acts per block" },
+    level2: { dose: "≈60 min/day", early: "More gaze to you or the board", gain: "3+ requests without prompts" },
+    level3: { dose: "≈45 min/day", early: "Looks or reaches for AAC", gain: "2–3 independent requests" },
+  },
+  sensory: {
+    level1: { dose: "≈20 min/day", early: "Faster calming after heavy work", gain: "Self-chosen tool most days" },
+    level2: { dose: "≈40 min/day", early: "Quicker recovery, starts choosing", gain: "Requests a sensory break daily" },
+    level3: { dose: "≈30–45 min/day", early: "Calmer body after heavy work", gain: "Easier key routines" },
+  },
+};
+
 function buildPrognosis(age: AgeGroup, level: SupportLevel): Record<PrognosisPillar, Prognosis> {
   return {
     behavior: {
@@ -1184,6 +1205,7 @@ function buildPrognosis(age: AgeGroup, level: SupportLevel): Record<PrognosisPil
           : age === "early"
             ? "At this age, watch body language closely and pause early, before the peak."
             : "Offer the child real choices within each task and let them help pick the break menu."),
+      quick: QUICK.behavior[level],
     },
     speech: {
       evidence: {
@@ -1207,6 +1229,7 @@ function buildPrognosis(age: AgeGroup, level: SupportLevel): Record<PrognosisPil
       },
       assent:
         "Any form of communication counts: words, signs, pictures, device use, gaze, pushing away. Treat “no” as a real answer and honour it. Never force eye contact (“look at me”), never withhold AAC to make a child speak, and never hold back favourite items just to provoke speech. Follow the child’s lead, and stop or switch to a favourite activity if they turn away, become distressed, or disengage. Harmless stimming and scripting are communication or regulation and are not to be stopped.",
+      quick: QUICK.speech[level],
     },
     sensory: {
       evidence: {
@@ -1230,6 +1253,7 @@ function buildPrognosis(age: AgeGroup, level: SupportLevel): Record<PrognosisPil
       },
       assent:
         "The child chooses and can stop at any time. Never force touch, brushing, pressure or any sensory input. Stop the moment there are signs of distress (pulling away, tensing, crying, covering ears or eyes, going quiet). Stimming such as flapping, rocking or spinning is a valid way to regulate and is not suppressed unless it is unsafe; offer more options rather than taking it away. Introduce brushing, weighted items or compression only under occupational therapist guidance.",
+      quick: QUICK.sensory[level],
     },
   };
 }

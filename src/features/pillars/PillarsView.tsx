@@ -11,10 +11,50 @@ import {
   btnPrimary,
   btnSecondary,
 } from "@/components/ui";
+import { DisciplinePill, type Discipline } from "@/components/ClinicalPills";
 import { PrognosisCard } from "@/components/PrognosisCard";
+import { SafeImage } from "@/components/SafeImage";
 import { useProfile } from "@/context/ProfileContext";
 import { FUNCTION_META, PILLAR_META, type ClinicalProfile } from "@/data/clinicalMatrix";
+import { IMAGERY } from "@/data/imagery";
 import { useLocalStorage } from "@/lib/useLocalStorage";
+
+/* ----------------------------- Visual headers ----------------------------- */
+
+function PillarBanner({
+  photo,
+  discipline,
+  caption,
+}: {
+  photo?: { src: string; alt: string; position?: string };
+  discipline: Discipline;
+  caption: string;
+}) {
+  return (
+    <div className="print:hidden">
+      {photo ? (
+        <div className="relative">
+          <SafeImage
+            src={photo.src}
+            alt={photo.alt}
+            position={photo.position}
+            className="h-40 w-full rounded-xl"
+            sizes="(min-width: 1152px) 1100px, 100vw"
+          />
+          <div className="absolute bottom-3 left-3 flex flex-wrap items-center gap-2 rounded-full bg-paper/90 p-1 pr-3 backdrop-blur-md">
+            <DisciplinePill discipline={discipline} />
+            <span className="text-sm font-medium text-ink">{caption}</span>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center gap-2">
+          <DisciplinePill discipline={discipline} />
+          <span className="text-sm font-medium text-ink-soft">{caption}</span>
+        </div>
+      )}
+    </div>
+  );
+}
 
 /* ------------------------------ Speech & AAC ------------------------------ */
 
@@ -140,10 +180,11 @@ function PromptTracker() {
 function SpeechModule({ profile }: { profile: ClinicalProfile }) {
   return (
     <div className="space-y-6">
-      <Card>
-        <h2 className="text-2xl font-bold">{profile.speech.headline}</h2>
+      <PillarBanner photo={IMAGERY.speech} discipline="speech" caption="Play-based communication" />
+      <Card className="border-l-4 border-l-spruce-700">
+        <h2 className="text-2xl font-semibold text-spruce-800">{profile.speech.headline}</h2>
         <SubHeading>Priority targets</SubHeading>
-        <BulletList items={profile.speech.targets} />
+        <BulletList items={profile.speech.targets} variant="check" />
       </Card>
       <div className="grid gap-6 lg:grid-cols-3">
         <Card>
@@ -170,7 +211,7 @@ function SpeechModule({ profile }: { profile: ClinicalProfile }) {
           <BulletList items={profile.speech.aac} className="text-sm" />
         </Card>
       </div>
-      <PrognosisCard title="Speech & AAC" data={profile.prognosis.speech} />
+      <PrognosisCard title="Speech & AAC" discipline="speech" data={profile.prognosis.speech} />
       <PromptTracker />
     </div>
   );
@@ -205,8 +246,9 @@ function BehaviorModule({ profile }: { profile: ClinicalProfile }) {
 
   return (
     <div className="space-y-6">
-      <Card>
-        <h2 className="text-2xl font-bold">{profile.behavior.headline}</h2>
+      <PillarBanner photo={IMAGERY.behavior} discipline="behavior" caption="Visual structure & routines" />
+      <Card className="border-l-4 border-l-spruce-700">
+        <h2 className="text-2xl font-semibold text-spruce-800">{profile.behavior.headline}</h2>
         <div className="mt-4 grid gap-6 md:grid-cols-2">
           <div>
             <SubHeading>Priorities for {profile.title}</SubHeading>
@@ -219,7 +261,7 @@ function BehaviorModule({ profile }: { profile: ClinicalProfile }) {
         </div>
       </Card>
 
-      <PrognosisCard title="ABA / Positive Behavior Support" data={profile.prognosis.behavior} />
+      <PrognosisCard title="ABA / Positive Behavior Support" discipline="behavior" data={profile.prognosis.behavior} />
 
       <Card>
         <h3 className="text-xl font-semibold text-sage-800">Meltdown vs tantrum</h3>
@@ -332,15 +374,16 @@ function SensoryModule({ profile }: { profile: ClinicalProfile }) {
   ];
   return (
     <div className="space-y-6">
-      <Card>
-        <h2 className="text-2xl font-bold">{profile.sensory.headline}</h2>
+      <PillarBanner photo={IMAGERY.sensory} discipline="sensory" caption="Sensory & motor" />
+      <Card className="border-l-4 border-l-spruce-700">
+        <h2 className="text-2xl font-semibold text-spruce-800">{profile.sensory.headline}</h2>
         <p className="mt-2 text-ink-soft">
           A sensory diet is a planned set of activities spread across the day (like meals), designed
           with an occupational therapist. Use heavy work and movement <em>before</em> demanding
           tasks, not only after distress.
         </p>
       </Card>
-      <PrognosisCard title="Occupational Therapy: Sensory & ADLs" data={profile.prognosis.sensory} />
+      <PrognosisCard title="Occupational Therapy: Sensory & ADLs" discipline="sensory" data={profile.prognosis.sensory} />
       <div className="grid gap-6 lg:grid-cols-3">
         {groups.map((g) => (
           <Card key={g.title}>
@@ -460,8 +503,9 @@ function ChainingTool({ profile }: { profile: ClinicalProfile }) {
 function SocialModule({ profile }: { profile: ClinicalProfile }) {
   return (
     <div className="space-y-6">
-      <Card>
-        <h2 className="text-2xl font-bold">{profile.social.headline}</h2>
+      <PillarBanner discipline="social" caption="Connection, play and independence" />
+      <Card className="border-l-4 border-l-spruce-700">
+        <h2 className="text-2xl font-semibold text-spruce-800">{profile.social.headline}</h2>
         <div className="mt-4 grid gap-6 md:grid-cols-2">
           <div>
             <SubHeading>Goals</SubHeading>
