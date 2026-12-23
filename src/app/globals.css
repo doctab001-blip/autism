@@ -162,4 +162,12 @@ summary {
     break-inside: avoid;
     page-break-inside: avoid;
   }
+  details {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  details,
+  summary {
+    background: transparent !important;
+  }
 }

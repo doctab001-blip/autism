@@ -131,7 +131,7 @@ function Blueprint({ profile }: { profile: ClinicalProfile }) {
             <BulletList items={card.items} className="mt-3 text-sm" />
             <Link
               href="/pillars"
-              className="mt-auto pt-4 text-sm font-semibold text-calm-700 underline underline-offset-4"
+              className="mt-auto inline-flex min-h-11 items-center pt-2 text-sm font-semibold text-calm-700 underline underline-offset-4"
             >
               Open the module
             </Link>
@@ -238,7 +238,7 @@ function Matrix() {
   }, [index, query]);
 
   return (
-    <section aria-labelledby="matrix-h" className="space-y-4 print:hidden">
+    <section aria-labelledby="matrix-h" className="min-w-0 max-w-full space-y-4 print:hidden">
       <div>
         <h2 id="matrix-h" className="text-2xl font-bold">
           Comparison matrix: all 9 profiles
@@ -270,7 +270,47 @@ function Matrix() {
           <p>No profiles match. Try a shorter or different search term.</p>
         </Card>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-line bg-paper">
+        <>
+        <ul className="space-y-3 md:hidden">
+          {rows.map((p) => {
+            const isCurrent = p.key === current.key;
+            return (
+              <li key={p.key} className={`rounded-2xl border border-line p-4 ${isCurrent ? "bg-calm-50" : "bg-paper"}`}>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold">{AGE_META[p.age].label}</span>
+                  <span className="text-xs text-ink-soft">{AGE_META[p.age].short}</span>
+                  <span className="text-sm">{LEVEL_META[p.level].short}</span>
+                  {isCurrent ? (
+                    <span className="rounded-full bg-calm-600 px-2 py-0.5 text-xs font-semibold text-white">Current</span>
+                  ) : null}
+                </div>
+                <dl className="mt-3 space-y-2 text-sm">
+                  {[
+                    ["Daily dose", p.dose.label],
+                    ["Speech & AAC", p.speech.headline],
+                    ["Behavior", p.behavior.headline],
+                    ["Sensory & OT", p.sensory.headline],
+                    ["Daily living", p.adl.headline],
+                  ].map(([k, v]) => (
+                    <div key={k}>
+                      <dt className="font-semibold text-sage-800">{k}</dt>
+                      <dd className="break-words">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <button
+                  type="button"
+                  disabled={isCurrent}
+                  onClick={() => setBoth(p.age, p.level)}
+                  className="mt-3 min-h-11 w-full rounded-lg border border-sage-300 px-3 font-semibold text-sage-800 hover:bg-sage-50 disabled:opacity-50"
+                >
+                  {isCurrent ? "In use" : "Use this profile"}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="hidden overflow-x-auto rounded-2xl border border-line bg-paper md:block">
           <table className="min-w-[60rem] w-full border-collapse text-left text-sm">
             <caption className="sr-only">
               Comparison of dose, speech, behavior, sensory and daily-living focus for each age and
@@ -326,6 +366,7 @@ function Matrix() {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </section>
   );
@@ -366,7 +407,7 @@ export function HomeView() {
           </div>
           <p className="mt-5 text-sm text-ink-soft">
             Considering a new therapy or provider?{" "}
-            <Link href="/safety" className="font-semibold text-spruce-700 underline underline-offset-4">
+            <Link href="/safety" className="inline-flex min-h-11 items-center font-semibold text-spruce-700 underline underline-offset-4">
               Use the safety checklist first
             </Link>
           </p>

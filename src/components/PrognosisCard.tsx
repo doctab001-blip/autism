@@ -8,6 +8,7 @@ import {
   disciplineAccent,
   type Discipline,
 } from "@/components/ClinicalPills";
+import { PrintOpenDetails } from "@/components/PrintOpenDetails";
 import { BulletList, Card } from "@/components/ui";
 import type { Prognosis } from "@/data/clinicalMatrix";
 
@@ -23,8 +24,8 @@ function Drawer({
   children: ReactNode;
 }) {
   return (
-    <details open={defaultOpen} className="group border-t border-line first:border-t-0">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 py-3 text-base font-semibold text-spruce-800 [&::-webkit-details-marker]:hidden">
+    <details open={defaultOpen} className="group break-inside-avoid border-t border-line first:border-t-0">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 py-3 text-base font-semibold text-spruce-800 print:min-h-0 print:cursor-auto [&::-webkit-details-marker]:hidden">
         <span
           aria-hidden
           className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-wash font-mono text-sm text-spruce-700"
@@ -34,7 +35,7 @@ function Drawer({
         <span className="flex-1">{title}</span>
         <ChevronDown
           aria-hidden
-          className="h-5 w-5 text-ink-soft transition-transform group-open:rotate-180"
+          className="h-5 w-5 text-ink-soft transition-transform group-open:rotate-180 print:hidden"
         />
       </summary>
       <div className="pb-4 pl-10 pr-2 text-sm">{children}</div>
@@ -54,6 +55,7 @@ export function PrognosisCard({
 }) {
   return (
     <Card className={`border-l-4 ${disciplineAccent(discipline)}`}>
+      <PrintOpenDetails />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-2">
           <DisciplinePill discipline={discipline} />

@@ -27,6 +27,20 @@ export const metadata: Metadata = {
   description:
     "Educational, evidence-informed home support frameworks for autistic children (skill-building and communication access, not a cure), tailored to age group and DSM-5 support level. Data stays in your browser.",
   applicationName: "HomePath Autism",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://autism-nine-lac.vercel.app"),
+  openGraph: {
+    type: "website",
+    siteName: "HomePath Autism",
+    title: "HomePath Autism: Parent-Led Home Support",
+    description:
+      "Evidence-tiered, neurodiversity-affirming home support frameworks for autistic children.",
+  },
+  twitter: {
+    card: "summary",
+    title: "HomePath Autism: Parent-Led Home Support",
+    description:
+      "Evidence-tiered, neurodiversity-affirming home support frameworks for autistic children.",
+  },
   robots: { index: true, follow: true },
 };
 

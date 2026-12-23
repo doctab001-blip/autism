@@ -234,7 +234,7 @@ export function BoardView() {
   return (
     <div className="relative flex min-h-dvh select-none flex-col bg-sage-50 text-ink">
       {/* Quiet top bar (hidden when printing) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 p-3 print:hidden">
+      <header className="flex flex-wrap items-center justify-between gap-2 p-3 print:hidden">
         <Link href="/" className={chip}>
           ← Portal
         </Link>
@@ -258,15 +258,16 @@ export function BoardView() {
             ⚙️ Grown-ups
           </button>
         </div>
-      </div>
-      {notice ? (
-        <p role="status" className="mx-3 rounded-xl bg-sand-100 p-3 text-center print:hidden">
-          {notice}
-        </p>
-      ) : null}
+      </header>
 
       {/* Child-facing board */}
       <main className="flex flex-1 flex-col items-center justify-center gap-6 px-4 pb-6 print:hidden">
+        <h1 className="sr-only">My First–Then board</h1>
+        {notice ? (
+          <p role="status" className="rounded-xl bg-sand-100 p-3 text-center">
+            {notice}
+          </p>
+        ) : null}
         {!task || !reward ? (
           <p className="max-w-md rounded-2xl bg-paper p-6 text-center text-2xl">
             Ask a grown-up to add a task and a reward in ⚙️ Grown-ups.
@@ -300,9 +301,6 @@ export function BoardView() {
                 type="button"
                 onClick={chooseReward}
                 disabled={phase !== "first" || rewardCount < 2}
-                aria-label={`Then: ${reward.label}.${
-                  phase === "first" && rewardCount > 1 ? " Tap to choose a different reward." : ""
-                }`}
                 className={`rounded-3xl border-4 p-6 text-center transition-all disabled:cursor-default ${
                   phase === "then"
                     ? "soft-pop border-calm-600 bg-calm-50"
@@ -526,7 +524,7 @@ export function BoardView() {
 
       {/* Print-only visual schedule */}
       <div className="hidden p-6 print:block">
-        <h1 className="mb-1 text-3xl font-bold">My First–Then schedule</h1>
+        <p className="mb-1 text-3xl font-bold">My First–Then schedule</p>
         <p className="mb-4 text-sm">Tick each box when it is finished. Stars earned lead to: {config.bigReward.emoji} {config.bigReward.label}</p>
         <ol className="grid grid-cols-2 gap-4">
           {config.tasks.map((t) => (

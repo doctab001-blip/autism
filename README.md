@@ -34,3 +34,12 @@ use encrypted storage and keep identifiers out of the logs.
 ## Medical disclaimer
 Educational parent-coaching frameworks only. Not a substitute for individual diagnosis, a personalised plan from the
 child's clinicians, or emergency behavioral crisis care.
+
+## Deployment
+- Source: GitHub `doctab001-blip/autism`, branch `main`. Pushing to `main` triggers an automatic Vercel production deployment (project `autism`).
+- After pulling, run `npm install` (adds `lucide-react`), then `npm run build` and `npm run lint`.
+
+## Security, PWA and metadata
+- Security headers (CSP, X-Frame-Options, nosniff, Referrer-Policy, HSTS, Permissions-Policy) are set in `next.config.ts`.
+- Favicon, web app manifest, social-share tags, `robots.txt` and sitemap live under `src/app/`.
+- All child data stays in the browser (`localStorage` keys prefixed `homepath.`); there is no server storage.

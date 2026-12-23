@@ -126,7 +126,7 @@ export const AVOID: AvoidItem[] = [
     id: "offlabel",
     name: "Off-label leucovorin or bumetanide without a confirmed medical indication",
     claim: "Drugs promoted online as autism treatments.",
-    why: "Leucovorin may be appropriate for a specific confirmed condition (such as cerebral folate deficiency) when a specialist has tested for it. Bumetanide did not show benefit for autism in large trials. Medicines should be started and monitored by a doctor for a clear reason, not bought from a website or clinic selling a “protocol”.",
+    why: "Leucovorin is not an established autism treatment. In March 2026 the US FDA approved a label for one rare, confirmed condition only: cerebral folate transport deficiency due to a FOLR1 variant. That diagnosis needs specific testing and a specialist. Bumetanide did not show benefit for autism in large trials. Medicines should be started and monitored by a doctor for a clear reason, not bought from a website or clinic selling a “protocol”.",
   },
 ];
 

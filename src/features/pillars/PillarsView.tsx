@@ -120,10 +120,10 @@ function PromptTracker() {
             type="button"
             onClick={() => bump(key)}
             className="min-h-24 rounded-2xl border border-sage-300 bg-paper p-3 text-center hover:bg-sage-50"
-            aria-label={`${label}: ${count}. Tap to add one.`}
           >
             <span className="block text-3xl font-bold text-calm-700">{count}</span>
             <span className="block text-sm font-semibold">{label}</span>
+            <span className="sr-only"> trials. Tap to add one.</span>
           </button>
         ))}
       </div>

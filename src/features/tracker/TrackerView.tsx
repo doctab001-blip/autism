@@ -9,6 +9,7 @@ import {
   btnSecondary,
   inputClass,
 } from "@/components/ui";
+import { DisciplinePill } from "@/components/ClinicalPills";
 import { useProfile } from "@/context/ProfileContext";
 import { AGE_META, FUNCTION_META, LEVEL_META, type BehaviorFunction } from "@/data/clinicalMatrix";
 import {
@@ -200,6 +201,7 @@ export function TrackerView() {
 
   return (
     <div className="space-y-10">
+      <DisciplinePill discipline="behavior" />
       <PageTitle eyebrow={profile.title} title="ABC behavior tracker">
         Record what happened before (Antecedent), what the child did (Behavior) and what happened
         after (Consequence). The tracker looks for the likely function and suggests replacement

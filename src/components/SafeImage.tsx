@@ -64,6 +64,7 @@ export function SafeImage({
             fill
             sizes={sizes}
             priority={priority}
+            quality={70}
             onError={() => setFailed(true)}
             style={{ objectPosition: position }}
             className="object-cover"

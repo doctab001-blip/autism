@@ -9,6 +9,7 @@ import {
   btnSecondary,
   inputClass,
 } from "@/components/ui";
+import { DisciplinePill } from "@/components/ClinicalPills";
 import { SafeImage } from "@/components/SafeImage";
 import { useProfile } from "@/context/ProfileContext";
 import { IMAGERY } from "@/data/imagery";
@@ -185,6 +186,7 @@ function SensoryDiet() {
   return (
     <section aria-labelledby="diet-h" className="space-y-4">
       <div className="print:hidden">
+        <DisciplinePill discipline="sensory" />
         <h2 id="diet-h" className="text-2xl font-bold">
           Sensory diet builder
         </h2>
