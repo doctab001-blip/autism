@@ -11,6 +11,7 @@ import {
 } from "@/components/ui";
 import { DisciplinePill } from "@/components/ClinicalPills";
 import { SafeImage } from "@/components/SafeImage";
+import { CardStrip } from "@/components/PictureCard";
 import { useProfile } from "@/context/ProfileContext";
 import { IMAGERY } from "@/data/imagery";
 import {
@@ -24,6 +25,15 @@ import { useLocalStorage } from "@/lib/useLocalStorage";
 /* -------------------------- 6-point home setup checklist ------------------- */
 
 type Checked = Record<string, boolean>;
+/** Picture cards that go with each setup point. */
+const POINT_CARDS: Record<string, string[]> = {
+  visual: ["visual-timer", "transition-wait"],
+  calm: ["rest-beanbag", "quiet-break"],
+  sensory: ["sensory-play", "quiet-break"],
+  safety: ["stop-safety", "hold-hands"],
+  communication: ["help", "more", "all-done"],
+  learning: ["reading", "drawing-art"],
+};
 const EMPTY_CHECKED: Checked = {};
 function isChecked(v: unknown): v is Checked {
   return (
@@ -107,6 +117,7 @@ function Checklist() {
                 <p>
                   <strong>For this support level:</strong> {ENVIRONMENT_LEVEL_TIPS[level][i]}
                 </p>
+                <CardStrip title="Cards for this step" ids={POINT_CARDS[point.id] ?? []} />
               </div>
             </li>
           );

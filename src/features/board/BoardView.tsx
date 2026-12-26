@@ -2,10 +2,19 @@
 
 import Link from "next/link";
 import { createContext, useContext, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { sayCard } from "@/components/PictureCard";
 import { VisualTimer } from "@/components/VisualTimer";
 import { useProfile } from "@/context/ProfileContext";
 import { BOARD_PRESETS, type AgeGroup } from "@/data/clinicalMatrix";
-import { SYMBOLS, symbolIdForLabel, symbolSrc } from "@/data/symbols";
+import {
+  SYMBOL_CATEGORIES,
+  SYMBOLS,
+  spokenText,
+  symbolById,
+  symbolIdForLabel,
+  symbolSrc,
+  type SymbolCategory,
+} from "@/data/symbols";
 import { playChime } from "@/lib/chime";
 import { uid } from "@/lib/id";
 import { photoToDataUrl, recordVoice, say } from "@/lib/media";
@@ -240,12 +249,67 @@ function MediaControls({ item, update }: { item: BoardItem; update: (patch: Part
 
 /* ------------------------------ Settings editor ---------------------------- */
 
+/** The whole picture library, filtered by category. Tapping a card says it and adds it. */
+function LibraryPicker({
+  legend,
+  full,
+  sound,
+  onPick,
+}: {
+  legend: string;
+  full: boolean;
+  sound: boolean;
+  onPick: (card: (typeof SYMBOLS)[number]) => void;
+}) {
+  const [category, setCategory] = useState<SymbolCategory>("daily-routine");
+  return (
+    <div className="mt-3" role="group" aria-label={`Picture cards for ${legend}`}>
+      <p className="text-sm font-semibold text-ink-soft">Or add a picture card</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {SYMBOL_CATEGORIES.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            aria-pressed={category === c.id}
+            onClick={() => setCategory(c.id)}
+            className={`min-h-11 rounded-full border px-3 text-sm font-semibold ${
+              category === c.id ? "border-sage-600 bg-sage-600 text-white" : "border-line bg-paper text-sage-800"
+            }`}
+          >
+            {c.label}
+          </button>
+        ))}
+      </div>
+      <ul className="mt-2 flex flex-wrap gap-2">
+        {SYMBOLS.filter((c) => c.category === category).map((c) => (
+          <li key={c.id}>
+            <button
+              type="button"
+              onClick={() => {
+                if (sound) sayCard(c.id);
+                if (!full) onPick(c);
+              }}
+              className={`w-24 rounded-xl border border-line bg-paper p-1 text-sm hover:bg-sage-50 ${full ? "opacity-60" : ""}`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- small local card */}
+              <img src={c.src} alt="" width={64} height={64} className="mx-auto h-16 w-16 rounded-lg" />
+              <span className="block">{c.label}</span>
+              <span className="sr-only">{full ? " (list is full, tap to hear)" : " (add)"}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function ItemEditor({
   legend,
   items,
   onChange,
   min,
   max,
+  sound,
 }: {
   legend: string;
   items: BoardItem[];
@@ -253,6 +317,7 @@ function ItemEditor({
   onChange: (change: (items: BoardItem[]) => BoardItem[]) => void;
   min: number;
   max: number;
+  sound: boolean;
 }) {
   const update = (id: string, patch: Partial<BoardItem>) =>
     onChange((list) => list.map((i) => (i.id === id ? { ...i, ...patch } : i)));
@@ -266,7 +331,7 @@ function ItemEditor({
               <span className="sr-only">Picture for item {index + 1}</span>
               <select
                 className="min-h-12 max-w-40 rounded-xl border border-line bg-paper px-2 text-base"
-                value={item.symbol ? `s:${item.symbol}` : item.emoji}
+                value={symbolById(item.symbol) ? `s:${symbolById(item.symbol)?.id}` : item.emoji}
                 onChange={(e) => {
                   const value = e.target.value;
                   if (!value.startsWith("s:")) return update(item.id, { emoji: value, symbol: undefined });
@@ -277,13 +342,15 @@ function ItemEditor({
                   });
                 }}
               >
-                <optgroup label="Picture cards">
-                  {SYMBOLS.map((c) => (
-                    <option key={c.id} value={`s:${c.id}`}>
-                      {c.label}
-                    </option>
-                  ))}
-                </optgroup>
+                {SYMBOL_CATEGORIES.map((category) => (
+                  <optgroup key={category.id} label={category.label}>
+                    {SYMBOLS.filter((c) => c.category === category.id).map((c) => (
+                      <option key={c.id} value={`s:${c.id}`}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
                 <optgroup label="Emoji">
                   {(EMOJI_CHOICES.includes(item.emoji) ? EMOJI_CHOICES : [item.emoji, ...EMOJI_CHOICES]).map((e) => (
                     <option key={e} value={e}>
@@ -329,27 +396,12 @@ function ItemEditor({
         ＋ Add
       </button>
       {max > 1 ? (
-        <div className="mt-3">
-          <p className="text-sm font-semibold text-ink-soft">Or add a picture card</p>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {SYMBOLS.map((c) => (
-              <li key={c.id}>
-                <button
-                  type="button"
-                  disabled={items.length >= max}
-                  onClick={() =>
-                    onChange((list) => [...list, { id: uid(), label: c.label, emoji: "⭐", symbol: c.id }])
-                  }
-                  className="w-24 rounded-xl border border-line bg-paper p-1 text-sm hover:bg-sage-50 disabled:opacity-40"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element -- small local card */}
-                  <img src={c.src} alt="" className="mx-auto h-16 w-16 rounded-lg" />
-                  <span className="block">{c.label}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <LibraryPicker
+          legend={legend}
+          full={items.length >= max}
+          sound={sound}
+          onPick={(c) => onChange((list) => [...list, { id: uid(), label: c.label, emoji: "⭐", symbol: c.id }])}
+        />
       ) : null}
     </fieldset>
   );
@@ -410,7 +462,7 @@ export function BoardView() {
 
   /** Tapping a card says its name, unless sound is off. */
   const speak = (item: BoardItem) => {
-    if (config.sound) say(item.label, url(item.voice));
+    if (config.sound) say(spokenText(item.label, item.symbol), url(item.voice));
   };
 
   function done() {
@@ -563,7 +615,7 @@ export function BoardView() {
               <button
                 type="button"
                 aria-label={`Say “${reward.label}” again`}
-                onClick={() => say(reward.label, url(reward.voice))}
+                onClick={() => say(spokenText(reward.label, reward.symbol), url(reward.voice))}
                 className="absolute right-3 top-3 z-10 grid h-12 w-12 place-items-center rounded-full border border-sage-300 bg-paper text-2xl hover:bg-sage-50"
               >
                 🔊
@@ -591,7 +643,7 @@ export function BoardView() {
 
             {/* 5-star token economy */}
             <div
-              className="flex items-center gap-2 rounded-full bg-paper px-6 py-3"
+              className="flex items-center gap-1 rounded-full bg-paper px-3 py-3 sm:gap-2 sm:px-6"
               role="img"
               aria-label={`${stars} of ${goal} stars earned`}
             >
@@ -599,7 +651,7 @@ export function BoardView() {
                 <span
                   key={i}
                   aria-hidden
-                  className={`text-6xl transition-transform ${
+                  className={`text-5xl transition-transform sm:text-6xl ${
                     i < stars ? "soft-pop" : "opacity-30 grayscale"
                   }`}
                 >
@@ -726,6 +778,7 @@ export function BoardView() {
               <ItemEditor
                 legend="Tasks (First…)"
                 items={config.tasks}
+                sound={config.sound}
                 min={1}
                 max={8}
                 onChange={(fn) => change((c) => ({ ...c, tasks: fn(c.tasks) }))}
@@ -733,6 +786,7 @@ export function BoardView() {
               <ItemEditor
                 legend="Rewards (Then…)"
                 items={config.rewards}
+                sound={config.sound}
                 min={1}
                 max={4}
                 onChange={(fn) => change((c) => ({ ...c, rewards: fn(c.rewards) }))}
@@ -740,6 +794,7 @@ export function BoardView() {
               <ItemEditor
                 legend="Big reward (when all stars are earned)"
                 items={[config.bigReward]}
+                sound={config.sound}
                 min={1}
                 max={1}
                 onChange={(fn) => change((c) => ({ ...c, bigReward: fn([c.bigReward])[0] ?? c.bigReward }))}

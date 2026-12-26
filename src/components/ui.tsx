@@ -1,3 +1,5 @@
+import { CardThumb } from "@/components/PictureCard";
+import { symbolForText } from "@/data/symbolPairs";
 import type { ReactNode } from "react";
 
 /** Shared class strings and tiny presentational helpers (no state). */
@@ -55,10 +57,13 @@ export function BulletList({
   items,
   className = "",
   variant = "dot",
+  pictures = false,
 }: {
   items: string[];
   className?: string;
   variant?: "dot" | "check";
+  /** Shows the matching picture card beside each line that has one. */
+  pictures?: boolean;
 }) {
   return (
     <ul className={`space-y-2 ${className}`}>
@@ -74,7 +79,8 @@ export function BulletList({
           ) : (
             <span aria-hidden className="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-sage-500" />
           )}
-          <span>{item}</span>
+          <span className="flex-1">{item}</span>
+          {pictures ? <CardThumb id={symbolForText(item)} /> : null}
         </li>
       ))}
     </ul>

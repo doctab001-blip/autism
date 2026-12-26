@@ -1,5 +1,8 @@
 "use client";
 
+import { CardStrip, CardThumb } from "@/components/PictureCard";
+import { symbolForBlock } from "@/data/symbolPairs";
+import { symbolSrc } from "@/data/symbols";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { HeartHandshake, ShieldCheck, Timer } from "lucide-react";
@@ -159,6 +162,8 @@ function Routine({ profile }: { profile: ClinicalProfile }) {
         </button>
       </div>
 
+      <CardStrip title="Morning and leaving cards" ids={["getting-dressed", "put-on-shoes", "pack-bag", "hold-hands", "car-ride"]} />
+
       {/* Screen version */}
       <ol className="space-y-3 print:hidden">
         {profile.routine.map((block) => (
@@ -170,6 +175,7 @@ function Routine({ profile }: { profile: ClinicalProfile }) {
             <div>
               <h3 className="text-lg font-semibold">{block.title}</h3>
               <p className="text-ink-soft">{block.detail}</p>
+              <CardThumb id={symbolForBlock(block.title, block.pillar)} className="mt-2" />
             </div>
             <div className="col-span-2 flex items-center gap-2 text-sm text-ink-soft sm:col-span-1">
               <span aria-hidden>{PILLAR_META[block.pillar].emoji}</span>
@@ -191,9 +197,8 @@ function Routine({ profile }: { profile: ClinicalProfile }) {
               key={`p-${block.time}-${block.title}`}
               className="avoid-break rounded-xl border-2 border-black p-4 text-center"
             >
-              <div className="text-4xl" aria-hidden>
-                {PILLAR_META[block.pillar].emoji}
-              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element -- small local card */}
+              <img src={symbolSrc(symbolForBlock(block.title, block.pillar))} alt="" className="mx-auto h-24 w-24 rounded-xl" />
               <div className="mt-1 text-xl font-bold">{block.title}</div>
               <div className="text-base">{formatTime(block.time)}</div>
               <div className="mt-2 text-2xl" aria-hidden>

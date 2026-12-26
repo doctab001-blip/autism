@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { BulletList, Card, PageTitle, btnSecondary } from "@/components/ui";
+import { CardStrip, CardThumb } from "@/components/PictureCard";
 import {
   AVOID,
   CO_OCCURRING,
@@ -12,6 +13,15 @@ import {
 import { useLocalStorage } from "@/lib/useLocalStorage";
 
 type Ticks = Record<string, boolean>;
+/** Picture card for each co-occurring condition, to help show the child what is being talked about. */
+const SCREEN_CARDS: Record<string, string> = {
+  sleep: "sleep",
+  gi: "mealtime",
+  anxiety: "scared",
+  adhd: "listen",
+  epilepsy: "doctor-visit",
+  pain: "help",
+};
 const isTicks = (v: unknown): v is Ticks =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -75,14 +85,22 @@ export function SafetyView() {
         </PageTitle>
       </div>
 
+      <CardStrip
+        className={scope === "all" ? "" : "hidden"}
+        title="Safety cards to practise with your child"
+        ids={["stop-safety", "hold-hands", "help", "no"]}
+      />
+
       <section aria-labelledby="co-h" className={`space-y-4 ${hide("screen")}`}>
         <h2 id="co-h" className="text-2xl font-bold">
           1. Co-occurring conditions screen
         </h2>
         <p className="max-w-3xl text-ink-soft">{CO_OCCURRING_NOTE}</p>
+        <CardStrip title="Getting ready for a doctor’s visit" ids={["doctor-visit", "car-ride", "transition-wait", "scared", "hug-comfort", "all-done"]} />
         <div className="grid gap-4 lg:grid-cols-2">
           {CO_OCCURRING.map((item) => (
             <Card key={item.id}>
+              <CardThumb id={SCREEN_CARDS[item.id]} className="float-right ml-2 print:hidden" />
               <Check
                 id={`co-${item.id}`}
                 checked={Boolean(screen[item.id])}

@@ -14,6 +14,9 @@ import {
 import { DisciplinePill, type Discipline } from "@/components/ClinicalPills";
 import { PrognosisCard } from "@/components/PrognosisCard";
 import { SafeImage } from "@/components/SafeImage";
+import { CardStrip, CardThumb } from "@/components/PictureCard";
+import { symbolSrc } from "@/data/symbols";
+import { symbolForText } from "@/data/symbolPairs";
 import { useProfile } from "@/context/ProfileContext";
 import { FUNCTION_META, PILLAR_META, type ClinicalProfile } from "@/data/clinicalMatrix";
 import { IMAGERY } from "@/data/imagery";
@@ -172,7 +175,8 @@ function SpeechModule({ profile }: { profile: ClinicalProfile }) {
       <Card className="border-l-4 border-l-spruce-700">
         <h2 className="text-2xl font-semibold text-spruce-800">{profile.speech.headline}</h2>
         <SubHeading>Priority targets</SubHeading>
-        <BulletList items={profile.speech.targets} variant="check" />
+        <BulletList pictures items={profile.speech.targets} variant="check" />
+        <CardStrip className="mt-4" title="Asking and answering cards" ids={["more", "help", "yes", "no", "all-done", "water-drink", "listen"]} />
       </Card>
       <div className="grid gap-6 lg:grid-cols-3">
         <Card>
@@ -181,7 +185,7 @@ function SpeechModule({ profile }: { profile: ClinicalProfile }) {
             Naturalistic developmental behavioral interventions (JASPER, ESDM, PRT-style) teach inside
             play and daily routines.
           </p>
-          <BulletList items={profile.speech.ndbi} className="text-sm" />
+          <BulletList pictures items={profile.speech.ndbi} className="text-sm" />
         </Card>
         <Card>
           <h3 className="text-lg font-semibold text-sage-800">Manding: teaching “asking”</h3>
@@ -189,14 +193,14 @@ function SpeechModule({ profile }: { profile: ClinicalProfile }) {
             A mand is a request driven by what the child wants right now, the most functional
             communication skill.
           </p>
-          <BulletList items={profile.speech.manding} className="text-sm" />
+          <BulletList pictures items={profile.speech.manding} className="text-sm" />
         </Card>
         <Card>
           <h3 className="text-lg font-semibold text-sage-800">PECS and speech-generating devices</h3>
           <p className="mb-3 text-sm text-ink-soft">
             Aided communication supports speech; it does not replace it. Model it all day.
           </p>
-          <BulletList items={profile.speech.aac} className="text-sm" />
+          <BulletList pictures items={profile.speech.aac} className="text-sm" />
         </Card>
       </div>
       <PrognosisCard title="Speech & AAC" discipline="speech" data={profile.prognosis.speech} />
@@ -240,13 +244,17 @@ function BehaviorModule({ profile }: { profile: ClinicalProfile }) {
         <div className="mt-4 grid gap-6 md:grid-cols-2">
           <div>
             <SubHeading>Priorities for {profile.title}</SubHeading>
-            <BulletList items={profile.behavior.priorities} />
+            <BulletList pictures items={profile.behavior.priorities} />
           </div>
           <div>
             <SubHeading>Proactive strategies (do these every day)</SubHeading>
-            <BulletList items={profile.behavior.proactive} />
+            <BulletList pictures items={profile.behavior.proactive} />
           </div>
         </div>
+      </Card>
+
+      <Card>
+        <CardStrip title="Safety and change cards" ids={["stop-safety", "hold-hands", "transition-wait", "visual-timer", "quiet-break", "all-done"]} />
       </Card>
 
       <PrognosisCard title="ABA / Positive Behavior Support" discipline="behavior" data={profile.prognosis.behavior} />
@@ -313,7 +321,12 @@ function BehaviorModule({ profile }: { profile: ClinicalProfile }) {
           <h3 className="text-lg font-semibold text-calm-700">If it’s a meltdown ({profile.level === "level3" ? "safety-first" : "calm-first"})</h3>
           <ol className="mt-3 list-decimal space-y-2 pl-5">
             {profile.behavior.meltdown.map((step) => (
-              <li key={step}>{step}</li>
+              <li key={step}>
+              <span className="flex items-start gap-3">
+                <span className="flex-1">{step}</span>
+                <CardThumb id={symbolForText(step)} />
+              </span>
+            </li>
             ))}
           </ol>
         </Card>
@@ -321,7 +334,12 @@ function BehaviorModule({ profile }: { profile: ClinicalProfile }) {
           <h3 className="text-lg font-semibold text-clay-700">If it’s a tantrum</h3>
           <ol className="mt-3 list-decimal space-y-2 pl-5">
             {profile.behavior.tantrum.map((step) => (
-              <li key={step}>{step}</li>
+              <li key={step}>
+              <span className="flex items-start gap-3">
+                <span className="flex-1">{step}</span>
+                <CardThumb id={symbolForText(step)} />
+              </span>
+            </li>
             ))}
           </ol>
         </Card>
@@ -377,13 +395,14 @@ function SensoryModule({ profile }: { profile: ClinicalProfile }) {
           <Card key={g.title}>
             <h3 className="text-lg font-semibold text-sage-800">{g.title}</h3>
             <p className="mb-3 text-sm text-ink-soft">{g.note}</p>
-            <BulletList items={g.items} className="text-sm" />
+            <BulletList pictures items={g.items} className="text-sm" />
           </Card>
         ))}
       </div>
       <Card>
         <h3 className="text-lg font-semibold text-sage-800">Regulation toolkit</h3>
-        <BulletList items={profile.sensory.regulation} className="mt-2" />
+        <BulletList pictures items={profile.sensory.regulation} className="mt-2" />
+        <CardStrip className="mt-4" title="Calming cards" ids={["rest-beanbag", "sensory-play", "deep-breathing", "hug-comfort", "quiet-break"]} />
         <p className="mt-4 text-sm text-ink-soft">
           Safety: introduce brushing, weighted items or compression only under OT guidance. Stop any
           sensory activity that causes distress or discomfort.
@@ -432,12 +451,17 @@ function ChainingTool({ profile }: { profile: ClinicalProfile }) {
                 : "border-line bg-paper text-sage-800 hover:bg-sage-50"
             }`}
           >
-            {s.name}
+            <span className="flex items-center gap-2">
+              {/* eslint-disable-next-line @next/next/no-img-element -- small local card */}
+              <img src={symbolSrc(symbolForText(s.name))} alt="" width={32} height={32} className="h-8 w-8 rounded-lg" />
+              {s.name}
+            </span>
           </button>
         ))}
       </div>
 
       <div className="mt-4 flex items-center gap-3">
+        <CardThumb id={symbolForText(skill.name)} />
         <button
           type="button"
           className={btnSecondary}
@@ -473,6 +497,7 @@ function ChainingTool({ profile }: { profile: ClinicalProfile }) {
                 {i + 1}
               </span>
               <span className="flex-1">{step}</span>
+              <CardThumb id={symbolForText(step)} />
               <span className="text-sm font-semibold text-ink-soft">
                 {childDoes ? "👦 Child" : "🧑 Adult"}
               </span>
@@ -497,18 +522,20 @@ function SocialModule({ profile }: { profile: ClinicalProfile }) {
         <div className="mt-4 grid gap-6 md:grid-cols-2">
           <div>
             <SubHeading>Goals</SubHeading>
-            <BulletList items={profile.social.goals} />
+            <BulletList pictures items={profile.social.goals} />
           </div>
           <div>
             <SubHeading>How to teach it</SubHeading>
-            <BulletList items={profile.social.strategies} />
+            <BulletList pictures items={profile.social.strategies} />
           </div>
         </div>
+        <CardStrip className="mt-4" title="Play and feelings cards" ids={["share-play", "listen", "happy", "sad", "angry", "scared", "tired"]} />
       </Card>
       <Card>
         <h3 className="text-xl font-semibold text-sage-800">
           {PILLAR_META.adl.emoji} Life skills: {profile.adl.headline}
         </h3>
+        <CardStrip className="mt-4" title="Morning, leaving and outing cards" ids={["getting-dressed", "put-on-shoes", "pack-bag", "car-ride", "hold-hands"]} />
       </Card>
       <ChainingTool key={profile.key} profile={profile} />
     </div>
