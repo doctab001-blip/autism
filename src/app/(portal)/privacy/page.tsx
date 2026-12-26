@@ -27,7 +27,7 @@ export default function PrivacyPage() {
       <Card>
         <h2 className="text-xl font-semibold">What is saved on your device</h2>
         <ul className="mt-3 list-disc space-y-2 pl-5">
-          <li>Your chosen age group and support level.</li>
+          <li>Your chosen age group and support level, plus the setup answers you give: a nickname, communication style, ten support-check answers, your top concerns and any optional notes.</li>
           <li>Checklists, the safety screen and your provider questions.</li>
           <li>Behavior (ABC) logs and practice trials you record, including any sleep, food, mood and sensory notes.</li>
           <li>Child board settings, including any photos you add and voices you record.</li>

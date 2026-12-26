@@ -13,6 +13,8 @@ store's current policy pages before submitting.
 
 ## 2. Privacy answers (match /privacy exactly)
 - Data collected: **none**. No accounts, analytics, ads, crash reporters or third-party SDKs.
+  The setup wizard stores a child nickname, intake answers and daily check-ins **on the device only** (never sent anywhere), so keep
+  the answer "not collected" only while that stays true, and say so in the listing's privacy text.
 - Apple "App Privacy" label: Data Not Collected.
 - Google Play Data safety: no data collected, no data shared; data is processed on-device only.
 - Permissions the native shell will request: camera/photos (child-board pictures), microphone (voice clips),
@@ -24,6 +26,7 @@ A qualified clinician should review and approve, then record the reviewer name a
 - [ ] `src/data/clinicalMatrix.ts`: daily amounts, "first effect" and timeline wording for all 9 profiles.
 - [ ] `src/data/safetyContent.ts`: treatments-to-avoid list, red flags, co-occurring conditions screen.
 - [ ] Evidence tier labels (A/B) against the project evidence review.
+- [ ] `src/data/intake.ts` and `src/features/plan/buildPlan.ts`: question wording, the rough level cut-offs (unvalidated), plan step text, and the new home-safety tips (door chime, stop picture, neighbour/photo card).
 - [ ] Emergency wording is appropriate for each launch country (numbers differ by country).
 - [ ] Once reviewed, a "Reviewed by" line can be added to /about with the reviewer's own wording.
 

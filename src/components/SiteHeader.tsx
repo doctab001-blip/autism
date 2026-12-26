@@ -6,6 +6,7 @@ import { ProfileSwitcher } from "@/components/ProfileSwitcher";
 
 const NAV = [
   { href: "/", label: "Blueprint" },
+  { href: "/plan", label: "My plan" },
   { href: "/pillars", label: "Pillars" },
   { href: "/environment", label: "Environment" },
   { href: "/tracker", label: "ABC Tracker" },

@@ -17,6 +17,7 @@ import {
 } from "@/components/ui";
 import { IMAGERY } from "@/data/imagery";
 import { useProfile } from "@/context/ProfileContext";
+import { useIntake } from "@/lib/useIntake";
 import {
   ALL_PROFILES,
   LEVEL_META,
@@ -377,10 +378,32 @@ function Matrix() {
   );
 }
 
+function IntakeBanner() {
+  const { intake } = useIntake();
+  if (intake) return null;
+  return (
+    <section
+      aria-label="Set up a personal plan"
+      className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-sage-300 bg-sage-100 p-5 print:hidden"
+    >
+      <div>
+        <h2 className="text-xl font-semibold text-spruce-800">Get a plan that fits your child</h2>
+        <p className="mt-1 text-base text-ink-soft">
+          A 3-minute, private setup picks the age group, support level and goals. Your answers stay on this device.
+        </p>
+      </div>
+      <Link href="/start" className={btnPrimary}>
+        Start setup
+      </Link>
+    </section>
+  );
+}
+
 export function HomeView() {
   const { profile } = useProfile();
   return (
     <div className="space-y-14">
+      <IntakeBanner />
       <section
         aria-labelledby="hero-h"
         className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] print:hidden"
