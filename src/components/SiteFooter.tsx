@@ -29,6 +29,12 @@ export function SiteFooter() {
           <Link href="/summary" className="inline-flex min-h-11 items-center font-semibold text-spruce-700 underline">
             Summary for your child’s therapist
           </Link>
+          <Link href="/about" className="inline-flex min-h-11 items-center font-semibold text-spruce-700 underline">
+            About this tool
+          </Link>
+          <Link href="/privacy" className="inline-flex min-h-11 items-center font-semibold text-spruce-700 underline">
+            Privacy
+          </Link>
         </p>
         <InstallPrompt />
         <details className="rounded-xl border border-line bg-paper p-4">
