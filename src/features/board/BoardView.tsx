@@ -1,17 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
+import { VisualTimer } from "@/components/VisualTimer";
 import { useProfile } from "@/context/ProfileContext";
 import { BOARD_PRESETS, type AgeGroup } from "@/data/clinicalMatrix";
 import { playChime } from "@/lib/chime";
 import { uid } from "@/lib/id";
+import { photoToDataUrl, recordVoice, say } from "@/lib/media";
 import { useLocalStorage } from "@/lib/useLocalStorage";
 
 interface BoardItem {
   id: string;
   label: string;
   emoji: string;
+  /** Optional small JPEG (data URL) shown instead of the emoji. */
+  photo?: string;
+  /** Optional recorded voice (data URL) played instead of the computer voice. */
+  voice?: string;
 }
 interface BoardConfig {
   tasks: BoardItem[];
@@ -80,6 +86,111 @@ function presetConfig(age: AgeGroup, sound: boolean): BoardConfig {
   };
 }
 
+/** The item’s own photo if it has one, otherwise its emoji. */
+function ItemPicture({ item, className }: { item: BoardItem; className: string }) {
+  return item.photo ? (
+    // eslint-disable-next-line @next/next/no-img-element -- small user photo stored on this device
+    <img src={item.photo} alt="" className={`${className} mx-auto rounded-2xl object-cover`} />
+  ) : (
+    <span aria-hidden className={`block ${className.includes("h-") ? "text-8xl" : ""}`}>
+      {item.emoji}
+    </span>
+  );
+}
+
+function SpeakButton({ item }: { item: BoardItem }) {
+  return (
+    <button
+      type="button"
+      aria-label={`Say “${item.label}” out loud`}
+      onClick={() => say(item.label, item.voice)}
+      className="absolute right-3 top-3 grid h-12 w-12 place-items-center rounded-full border border-sage-300 bg-paper text-2xl hover:bg-sage-50"
+    >
+      🔊
+    </button>
+  );
+}
+
+function MediaControls({ item, update }: { item: BoardItem; update: (patch: Partial<BoardItem>) => void }) {
+  const photoRef = useRef<HTMLInputElement>(null);
+  const stopRef = useRef<(() => void) | null>(null);
+  const [recording, setRecording] = useState(false);
+  const [note, setNote] = useState("");
+  const btn =
+    "min-h-12 rounded-xl border border-sage-300 bg-paper px-3 text-sm font-semibold text-sage-800 hover:bg-sage-50";
+
+  async function onPhoto(file: File | undefined) {
+    if (!file) return;
+    try {
+      update({ photo: await photoToDataUrl(file) });
+      setNote("");
+    } catch {
+      setNote("That picture could not be used.");
+    }
+    if (photoRef.current) photoRef.current.value = "";
+  }
+
+  async function toggleRecord() {
+    if (recording) {
+      stopRef.current?.();
+      return;
+    }
+    try {
+      const rec = await recordVoice(4000);
+      stopRef.current = rec.stop;
+      setRecording(true);
+      setNote("Recording… speak now (up to 4 seconds). Tap again to stop.");
+      update({ voice: await rec.result });
+      setNote("Voice saved.");
+    } catch {
+      setNote("The microphone isn’t available. Check the browser’s permission.");
+    } finally {
+      setRecording(false);
+      stopRef.current = null;
+    }
+  }
+
+  return (
+    <div className="mt-1 flex flex-wrap items-center gap-2 pl-1">
+      <button type="button" className={btn} onClick={() => photoRef.current?.click()}>
+        {item.photo ? "Change photo" : "Add photo"}
+      </button>
+      <input
+        ref={photoRef}
+        type="file"
+        accept="image/*"
+        className="sr-only"
+        tabIndex={-1}
+        aria-label={`Choose a photo for ${item.label || "this item"}`}
+        onChange={(e) => void onPhoto(e.target.files?.[0])}
+      />
+      {item.photo ? (
+        <button type="button" className={btn} onClick={() => update({ photo: undefined })}>
+          Use emoji
+        </button>
+      ) : null}
+      <button type="button" className={btn} aria-pressed={recording} onClick={() => void toggleRecord()}>
+        {recording ? "■ Stop" : item.voice ? "Re-record voice" : "Record voice"}
+      </button>
+      {item.voice ? (
+        <>
+          <button type="button" className={btn} onClick={() => say(item.label, item.voice)}>
+            ▶ Play
+          </button>
+          <button type="button" className={btn} onClick={() => update({ voice: undefined })}>
+            Remove voice
+          </button>
+        </>
+      ) : null}
+      {note ? (
+        <span role="status" className="text-sm text-ink-soft">
+          {note}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 /* ------------------------------ Settings editor ---------------------------- */
 
 function ItemEditor({
@@ -102,7 +213,7 @@ function ItemEditor({
       <legend className="px-2 text-lg font-semibold">{legend}</legend>
       <ul className="space-y-2">
         {items.map((item, index) => (
-          <li key={item.id} className="flex items-center gap-2">
+          <li key={item.id} className="flex flex-wrap items-center gap-2">
             <label>
               <span className="sr-only">Picture for item {index + 1}</span>
               <select
@@ -137,6 +248,9 @@ function ItemEditor({
             >
               ×
             </button>
+            <div className="w-full">
+              <MediaControls item={item} update={(patch) => update(item.id, patch)} />
+            </div>
           </li>
         ))}
       </ul>
@@ -164,6 +278,7 @@ export function BoardView() {
   );
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [notice, setNotice] = useState("");
+  const [timerOpen, setTimerOpen] = useState(false);
 
   const config = stored ?? presetConfig(age, true);
   const updateConfig = (patch: Partial<BoardConfig>) => setStored({ ...config, ...patch });
@@ -251,6 +366,9 @@ export function BoardView() {
           >
             {config.sound ? "🔔 Sound on" : "🔕 Sound off"}
           </button>
+          <button type="button" className={chip} aria-pressed={timerOpen} onClick={() => setTimerOpen((o) => !o)}>
+            ⏳ Timer
+          </button>
           <button type="button" className={chip} onClick={toggleFullscreen}>
             ⛶ Full screen
           </button>
@@ -277,16 +395,23 @@ export function BoardView() {
             <div className="grid w-full max-w-5xl items-stretch gap-4 md:grid-cols-[1fr_auto_1fr]">
               <section
                 aria-label="First"
-                className={`rounded-3xl border-4 p-6 text-center transition-opacity ${
+                className={`relative rounded-3xl border-4 p-6 text-center transition-opacity ${
                   phase === "first"
                     ? "border-sage-600 bg-paper"
                     : "border-sage-200 bg-sage-100 opacity-70"
                 }`}
               >
                 <p className="text-3xl font-bold uppercase tracking-wide text-sage-700">First</p>
-                <p className="mt-3 text-8xl" aria-hidden>
-                  {phase === "first" ? task.emoji : "✅"}
-                </p>
+                <SpeakButton item={task} />
+                <div className="mt-3">
+                  {phase === "first" ? (
+                    <ItemPicture item={task} className="h-36 w-36" />
+                  ) : (
+                    <p className="text-8xl" aria-hidden>
+                      ✅
+                    </p>
+                  )}
+                </div>
                 <p className="mt-3 text-4xl font-bold">{task.label}</p>
               </section>
 
@@ -297,6 +422,8 @@ export function BoardView() {
                 ⬇
               </div>
 
+              <div className="relative">
+              <SpeakButton item={reward} />
               <button
                 type="button"
                 onClick={chooseReward}
@@ -308,14 +435,15 @@ export function BoardView() {
                 }`}
               >
                 <span className="block text-3xl font-bold uppercase tracking-wide text-calm-700">Then</span>
-                <span className="mt-3 block text-8xl" aria-hidden>
-                  {reward.emoji}
+                <span className="mt-3 block">
+                  <ItemPicture item={reward} className="h-36 w-36" />
                 </span>
                 <span className="mt-3 block text-4xl font-bold">{reward.label}</span>
                 {phase === "first" && rewardCount > 1 ? (
                   <span className="mt-2 block text-base text-ink-soft">Tap to choose</span>
                 ) : null}
               </button>
+              </div>
             </div>
 
             {/* 5-star token economy */}
@@ -336,6 +464,8 @@ export function BoardView() {
                 </span>
               ))}
             </div>
+
+            {timerOpen ? <VisualTimer sound={config.sound} onClose={() => setTimerOpen(false)} /> : null}
 
             {phase === "first" ? (
               <button
@@ -378,7 +508,12 @@ export function BoardView() {
                           : "border-line bg-paper/70"
                     }`}
                   >
-                    <span aria-hidden>{past ? "✅" : t.emoji}</span>
+                    {past || !t.photo ? (
+                      <span aria-hidden>{past ? "✅" : t.emoji}</span>
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element -- small user photo stored on this device
+                      <img src={t.photo} alt="" className="h-16 w-16 rounded-xl object-cover" />
+                    )}
                     <span className="sr-only">{t.label}</span>
                   </li>
                 );

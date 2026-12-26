@@ -9,6 +9,7 @@ const NAV = [
   { href: "/pillars", label: "Pillars" },
   { href: "/environment", label: "Environment" },
   { href: "/tracker", label: "ABC Tracker" },
+  { href: "/progress", label: "Progress" },
   { href: "/board", label: "Child Board" },
   { href: "/safety", label: "Safety" },
 ];

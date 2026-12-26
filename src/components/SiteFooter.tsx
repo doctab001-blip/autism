@@ -22,6 +22,14 @@ export function SiteFooter() {
           straight away (for example 911, 999 or 112, depending on where you live) and follow your
           child’s written crisis plan.
         </p>
+        <p className="flex flex-wrap gap-x-6 gap-y-1">
+          <Link href="/reminders" className="inline-flex min-h-11 items-center font-semibold text-spruce-700 underline">
+            Routine reminders
+          </Link>
+          <Link href="/summary" className="inline-flex min-h-11 items-center font-semibold text-spruce-700 underline">
+            Summary for your child’s therapist
+          </Link>
+        </p>
         <InstallPrompt />
         <details className="rounded-xl border border-line bg-paper p-4">
           <summary className="min-h-11 cursor-pointer py-2 text-base font-semibold text-ink">
@@ -34,11 +42,6 @@ export function SiteFooter() {
               date of birth or other identifying details. Use initials or nicknames in notes.
             </p>
             <DataBackup />
-            <p>
-              <Link href="/summary" className="font-semibold text-spruce-700 underline">
-                Open the printable summary for your child’s therapist
-              </Link>
-            </p>
             {confirming ? (
               <div className="flex flex-wrap items-center gap-3">
                 <span className="font-semibold text-clay-700">

@@ -2,8 +2,8 @@
    - Static build assets and images: cache-first (they never change for a given URL).
    - Pages and everything else: network-first, falling back to the last cached copy.
    Nothing the family types is ever sent anywhere; this only caches the app itself. */
-const CACHE = "homepath-v1";
-const PAGES = ["/", "/pillars", "/safety", "/tracker", "/board", "/environment", "/summary"];
+const CACHE = "homepath-v2";
+const PAGES = ["/", "/pillars", "/safety", "/tracker", "/board", "/environment", "/summary", "/progress", "/reminders"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
