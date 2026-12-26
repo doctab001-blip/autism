@@ -409,7 +409,7 @@ export function HomeView() {
             )}
           </div>
           <p className="mt-4 text-sm text-ink-soft">
-            Created by Dr Tabassum Akhtar, physician (MBBS, MRCP(UK)).{" "}
+            Created by Dr. T. Akhtar, physician (MBBS, MRCP(UK)).{" "}
             <Link href="/about" className="font-semibold text-spruce-700 underline underline-offset-4">
               About and review status
             </Link>
