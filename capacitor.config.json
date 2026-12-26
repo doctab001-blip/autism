@@ -1,0 +1,17 @@
+{
+  "appId": "com.homepath.autism",
+  "appName": "HomePath Autism",
+  "webDir": "out",
+  "backgroundColor": "#faf9f6",
+  "ios": {
+    "contentInset": "automatic"
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#1E4D3B"
+    }
+  }
+}

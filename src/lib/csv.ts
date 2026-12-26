@@ -1,3 +1,5 @@
+import { isNative, shareTextFile } from "@/lib/native";
+
 /** Safe CSV export helpers (RFC 4180 quoting + spreadsheet formula-injection guard). */
 
 function cell(value: string | number | null | undefined): string {
@@ -16,6 +18,10 @@ export function toCsv(headers: string[], rows: (string | number | null | undefin
 }
 
 export function downloadTextFile(filename: string, text: string, mime = "text/csv;charset=utf-8") {
+  if (isNative()) {
+    void shareTextFile(filename, text, filename).catch(() => undefined);
+    return;
+  }
   const blob = new Blob([text], { type: mime });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");

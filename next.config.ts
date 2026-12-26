@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV !== "production";
+// `npm run build:native` bundles the whole app as static files for the iOS/Android wrapper.
+const isNativeBuild = process.env.NATIVE_BUILD === "1";
 
 const csp = [
   "default-src 'self'",
@@ -25,25 +27,31 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  async headers() {
-    return [
-      { source: "/:path*", headers: securityHeaders },
-      {
-        source: "/sw.js",
-        headers: [
-          { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
-          { key: "Content-Type", value: "text/javascript; charset=utf-8" },
-        ],
-      },
-    ];
-  },
+  ...(isNativeBuild ? { output: "export" as const, trailingSlash: true } : {}),
+  ...(isNativeBuild
+    ? {}
+    : {
+        async headers() {
+          return [
+            { source: "/:path*", headers: securityHeaders },
+            {
+              source: "/sw.js",
+              headers: [
+                { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
+                { key: "Content-Type", value: "text/javascript; charset=utf-8" },
+              ],
+            },
+          ];
+        },
+      }),
   /* config options here */
   images: {
+    ...(isNativeBuild ? { unoptimized: true } : {}),
     qualities: [70, 75],
     remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
   },
-  cacheComponents: true,
-  partialPrefetching: true,
+  cacheComponents: !isNativeBuild,
+  partialPrefetching: !isNativeBuild,
   turbopack: {
     rules: {
       "*.css": {

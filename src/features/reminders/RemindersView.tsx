@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Card, PageTitle, btnPrimary, btnSecondary, inputClass } from "@/components/ui";
 import { downloadTextFile } from "@/lib/csv";
 import { uid } from "@/lib/id";
+import { isNative, requestNativeNotifications, syncNativeReminders } from "@/lib/native";
 import {
   DAY_NAMES,
   EMPTY_REMINDERS,
@@ -38,7 +39,12 @@ export function RemindersView() {
   const fired = useRef(new Set<string>());
 
   useEffect(() => {
-    if (!state.alerts || typeof Notification === "undefined" || Notification.permission !== "granted") return;
+    if (!isNative()) return;
+    void syncNativeReminders(state.items, state.alerts).catch(() => undefined);
+  }, [state.items, state.alerts]);
+
+  useEffect(() => {
+    if (isNative() || !state.alerts || typeof Notification === "undefined" || Notification.permission !== "granted") return;
     const id = window.setInterval(() => {
       const now = new Date();
       const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
@@ -66,6 +72,16 @@ export function RemindersView() {
   async function toggleAlerts() {
     if (state.alerts) {
       setState({ ...state, alerts: false });
+      return;
+    }
+    if (isNative()) {
+      const ok = await requestNativeNotifications().catch(() => false);
+      if (ok) {
+        setState({ ...state, alerts: true });
+        setMessage("Reminders are on. They will sound even when HomePath is closed.");
+      } else {
+        setMessage("Notifications were not allowed. You can turn them on in the phone’s Settings.");
+      }
       return;
     }
     if (typeof Notification === "undefined") {
@@ -178,10 +194,11 @@ export function RemindersView() {
             Download calendar file (.ics)
           </button>
           <p>
-            <strong>Also:</strong> browser alerts work only while HomePath is open on this device.
+            <strong>Also:</strong> reminder alerts. In the HomePath app they sound even when it is closed. On the
+            website they work only while HomePath is open on this device.
           </p>
           <button type="button" className={btnSecondary} aria-pressed={state.alerts} onClick={() => void toggleAlerts()}>
-            {state.alerts ? "Alerts are on (turn off)" : "Turn on alerts while HomePath is open"}
+            {state.alerts ? "Alerts are on (turn off)" : "Turn on reminder alerts"}
           </button>
         </div>
       </Card>

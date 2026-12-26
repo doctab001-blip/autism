@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { btnPrimary } from "@/components/ui";
+import { isNative } from "@/lib/native";
 
 interface InstallEvent extends Event {
   prompt: () => Promise<void>;
@@ -29,7 +30,7 @@ export function InstallPrompt() {
     } catch {
       /* ignore */
     }
-    if (dismissed || isStandalone()) return;
+    if (dismissed || isStandalone() || isNative()) return;
     const onPrompt = (e: Event) => {
       e.preventDefault();
       setEvent(e as InstallEvent);

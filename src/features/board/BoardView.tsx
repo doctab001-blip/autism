@@ -8,6 +8,7 @@ import { BOARD_PRESETS, type AgeGroup } from "@/data/clinicalMatrix";
 import { playChime } from "@/lib/chime";
 import { uid } from "@/lib/id";
 import { photoToDataUrl, recordVoice, say } from "@/lib/media";
+import { softTap } from "@/lib/native";
 import { useLocalStorage } from "@/lib/useLocalStorage";
 
 interface BoardItem {
@@ -293,6 +294,7 @@ export function BoardView() {
 
   function done() {
     if (phase !== "first" || !task) return;
+    void softTap();
     const nextStars = progress.stars + 1;
     if (nextStars >= goal) {
       playChime("celebrate", config.sound);
