@@ -1,13 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { ChildVoice, EvidenceBadge } from "@/components/Evidence";
 import { Icon3D } from "@/components/Icon3D";
 import { BulletList, Card, PageTitle, btnPrimary, btnSecondary, inputClass } from "@/components/ui";
 import { useProfile } from "@/context/ProfileContext";
+import { AGE_META } from "@/data/clinicalMatrix";
+import { gameForDay, GAME_MINUTES } from "@/data/games";
+import { CONCERNS } from "@/data/intake";
 import { PROTOCOL_META } from "@/data/pathEvidence";
 import { FEEL_STEADY, PRACTICES, weekOf, type Practice } from "@/data/paths";
-import { allCoreDone, usePathState } from "./usePathState";
+import { useIntake } from "@/lib/useIntake";
+import { SessionPlayer } from "./SessionPlayer";
+import { usePathState } from "./usePathState";
 
 function PracticeCard({
   practice,
@@ -88,12 +94,41 @@ function PracticeCard({
 
 export function TodayView() {
   const { state, start, togglePractice, setNote, finishDay, currentDay } = usePathState();
+  const { age } = useProfile();
+  const { intake } = useIntake();
+  // Held here so the closing screen stays up after the path moves on to the next day.
+  const [session, setSession] = useState<{ day: number; practiceId: string } | null>(null);
+  const concerns = intake?.concerns ?? [];
+
+  if (session) {
+    return (
+      <>
+        <PageTitle eyebrow={`Day ${session.day}`} title="Today’s session" icon="today">
+          One exercise, then one movement game. Go at your child’s pace.
+        </PageTitle>
+        <SessionPlayer
+          day={session.day}
+          age={age}
+          practice={PRACTICES[session.practiceId]}
+          game={gameForDay(session.day, concerns)}
+          onClose={() => setSession(null)}
+          onComplete={(feeling) => {
+            const { day, practiceId } = session;
+            if (!state.done[`${day}:${practiceId}`]) togglePractice(day, practiceId);
+            const old = state.notes[String(day)];
+            setNote(day, old ? `${old}\n${feeling}` : feeling);
+            finishDay(day);
+          }}
+        />
+      </>
+    );
+  }
 
   if (!state.started) {
     return (
       <>
         <PageTitle eyebrow="Today" title="Start your first path" icon="today">
-          Short daily practices, about 10–15 minutes. No login. Everything stays on this device.
+          One exercise and one movement game, about 10 minutes, done together. No login. Everything stays on this device.
         </PageTitle>
         <Card>
           <h2 className="text-2xl font-bold">{FEEL_STEADY.title}</h2>
@@ -136,7 +171,22 @@ export function TodayView() {
   }
 
   const week = FEEL_STEADY.weeks[weekOf(currentDay.day) - 1];
-  const ready = currentDay.review || allCoreDone(currentDay, state.done);
+  const [mainId, ...moreCore] = currentDay.core;
+  const extras = [...moreCore, ...(currentDay.optional ? [currentDay.optional] : [])];
+  const main = mainId ? PRACTICES[mainId] : null;
+  const game = gameForDay(currentDay.day, concerns);
+  const focus = CONCERNS.filter((c) => concerns.includes(c.id)).map((c) => c.label.toLowerCase());
+  const ready = currentDay.review || (!!mainId && !!state.done[`${currentDay.day}:${mainId}`]);
+  const card = (id: string, optional: boolean) => (
+    <PracticeCard
+      key={id}
+      optional={optional}
+      practice={PRACTICES[id]}
+      day={currentDay.day}
+      done={!!state.done[`${currentDay.day}:${id}`]}
+      onToggle={() => togglePractice(currentDay.day, id)}
+    />
+  );
   const note = state.notes[String(currentDay.day)] ?? "";
 
   return (
@@ -163,28 +213,62 @@ export function TodayView() {
             {week.milestone}
           </p>
         </Card>
-      ) : (
+      ) : main ? (
         <div className="space-y-4">
-          {currentDay.core.map((id) => (
-            <PracticeCard
-              key={id}
-              practice={PRACTICES[id]}
-              day={currentDay.day}
-              done={!!state.done[`${currentDay.day}:${id}`]}
-              onToggle={() => togglePractice(currentDay.day, id)}
-            />
-          ))}
-          {currentDay.optional ? (
-            <PracticeCard
-              optional
-              practice={PRACTICES[currentDay.optional]}
-              day={currentDay.day}
-              done={!!state.done[`${currentDay.day}:${currentDay.optional}`]}
-              onToggle={() => togglePractice(currentDay.day, currentDay.optional as string)}
-            />
+          <Card>
+            <h2 className="text-2xl font-bold">Your plan for today</h2>
+            <p className="mt-1 text-ink-soft">
+              About {main.minutes + GAME_MINUTES} minutes, done together. Matched to{" "}
+              {AGE_META[age].label.toLowerCase()}
+              {focus.length ? ` and your priorities: ${focus.join(", ")}` : ""}.
+            </p>
+            {intake ? null : (
+              <p className="mt-2 text-sm">
+                <Link href="/start" className="font-semibold text-spruce-700 underline underline-offset-4">
+                  Answer the 3-minute setup
+                </Link>{" "}
+                to match the plan to your child.
+              </p>
+            )}
+            <ol className="mt-4 grid gap-3 sm:grid-cols-2">
+              {[
+                { n: "1 · Exercise", title: main.title, icon: main.icon, mins: main.minutes },
+                { n: "2 · Movement game", title: game.title, icon: game.icon, mins: GAME_MINUTES },
+              ].map((part) => (
+                <li key={part.n} className="flex items-center gap-3 rounded-xl border border-line bg-canvas p-3">
+                  <Icon3D name={part.icon} size={64} />
+                  <div>
+                    <p className="text-sm font-semibold text-calm-700">{part.n}</p>
+                    <p className="font-bold">{part.title}</p>
+                    <p className="text-sm text-ink-soft">{part.mins} min</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <button
+              type="button"
+              className={`${btnPrimary} mt-5`}
+              onClick={() => setSession({ day: currentDay.day, practiceId: mainId })}
+            >
+              Start today’s session
+            </button>
+          </Card>
+          {extras.length ? (
+            <details>
+              <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-sage-800">
+                More, only if there is energy left
+              </summary>
+              <div className="mt-3 space-y-4">{extras.map((id) => card(id, true))}</div>
+            </details>
           ) : null}
+          <details>
+            <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-sage-800">
+              Read the whole exercise first
+            </summary>
+            <div className="mt-3">{card(mainId, false)}</div>
+          </details>
         </div>
-      )}
+      ) : null}
 
       <Card className="mt-6">
         <label htmlFor="day-note" className="text-lg font-semibold">
@@ -214,7 +298,7 @@ export function TodayView() {
           </Link>
         </div>
         {!ready ? (
-          <p className="mt-2 text-sm text-ink-soft">Mark the practices done to finish the day.</p>
+          <p className="mt-2 text-sm text-ink-soft">Run the session, or mark the exercise done, to finish the day.</p>
         ) : null}
       </Card>
 

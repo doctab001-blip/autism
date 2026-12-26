@@ -11,9 +11,10 @@
  * reports", nothing more.
  */
 
-import type { AgeGroup, Pillar, SupportLevel } from "@/data/clinicalMatrix";
+import { AGE_GROUPS, AGE_META, type AgeGroup, type Pillar, type SupportLevel } from "@/data/clinicalMatrix";
 
-export type AgeBand = "toddler" | "preschool" | "school" | "teen";
+/** The same three groups the rest of the app uses (see AGE_GROUPS). */
+export type AgeBand = AgeGroup;
 export type CommStyle = "nonspeaking" | "emerging" | "phrases" | "conversational";
 export type Domain = "social" | "behavior";
 export type ConcernId =
@@ -26,12 +27,21 @@ export type ConcernId =
   | "social-play"
   | "safety";
 
-export const AGE_BANDS: { id: AgeBand; label: string; range: string; matrixAge: AgeGroup }[] = [
-  { id: "toddler", label: "Toddler", range: "1–3 years", matrixAge: "early" },
-  { id: "preschool", label: "Early childhood", range: "4–6 years", matrixAge: "early" },
-  { id: "school", label: "School age", range: "7–11 years", matrixAge: "school" },
-  { id: "teen", label: "Teen", range: "12–17 years", matrixAge: "teen" },
-];
+export const AGE_BANDS: { id: AgeBand; label: string; range: string }[] = AGE_GROUPS.map((id) => ({
+  id,
+  label: AGE_META[id].label,
+  range: AGE_META[id].range,
+}));
+
+/** Answers saved by earlier versions used two younger groups; both are now "early". */
+const OLD_BANDS: Record<string, AgeBand> = { toddler: "early", preschool: "early" };
+
+export const toAgeBand = (value: unknown): AgeBand | undefined =>
+  typeof value !== "string"
+    ? undefined
+    : Object.hasOwn(OLD_BANDS, value)
+      ? OLD_BANDS[value]
+      : AGE_GROUPS.find((a) => a === value);
 
 export const COMM_STYLES: { id: CommStyle; label: string; hint: string }[] = [
   { id: "nonspeaking", label: "Non-speaking", hint: "Uses gestures, pictures, a device or leads you by the hand" },
@@ -158,7 +168,7 @@ export function isStoredIntake(value: unknown): value is StoredIntake {
   const v = value as Record<string, unknown>;
   return (
     typeof v.nickname === "string" &&
-    AGE_BANDS.some((b) => b.id === v.band) &&
+    toAgeBand(v.band) !== undefined &&
     COMM_STYLES.some((c) => c.id === v.comm) &&
     typeof v.answers === "object" &&
     v.answers !== null &&

@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { Card, PageTitle, btnPrimary, btnSecondary } from "@/components/ui";
 import { useProfile } from "@/context/ProfileContext";
 import { AGE_META, LEVEL_META } from "@/data/clinicalMatrix";
-import { AGE_BANDS, COMM_STYLES, DISCLAIMER } from "@/data/intake";
+import { AGE_BANDS, COMM_STYLES, DISCLAIMER, toAgeBand } from "@/data/intake";
 import { symbolFor } from "@/data/planSymbols";
 import { useIntake } from "@/lib/useIntake";
 import { CHECKPOINTS, buildPlan } from "./buildPlan";
@@ -31,7 +31,7 @@ export function PlanView() {
   const { intake } = useIntake();
   const goals = useMemo(() => buildPlan(profile, intake?.concerns ?? []), [profile, intake]);
   const name = intake?.nickname.trim();
-  const band = AGE_BANDS.find((b) => b.id === intake?.band);
+  const band = AGE_BANDS.find((b) => b.id === toAgeBand(intake?.band));
   const comm = COMM_STYLES.find((c) => c.id === intake?.comm);
   const usesAac = intake?.comm === "nonspeaking" || intake?.comm === "emerging";
 

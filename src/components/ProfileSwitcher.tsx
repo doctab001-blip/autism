@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useProfile } from "@/context/ProfileContext";
 import {
   AGE_GROUPS,
@@ -54,9 +55,28 @@ function Segmented<T extends string>({
 
 export function ProfileSwitcher() {
   const { age, level, setAge, setLevel, profile } = useProfile();
+  const [open, setOpen] = useState(false);
+  const short = `${AGE_META[age].label.split(" ")[0]} · ${LEVEL_META[level].short}`;
   return (
-    <div className="px-3 pt-4 print:hidden">
-      <div className="glass mx-auto flex max-w-6xl flex-col gap-3 rounded-[2rem] px-5 py-4 sm:flex-row sm:items-end sm:gap-5">
+    <section aria-label="Profile" className="px-3 pt-4 print:hidden">
+      {/* Phones: one button that opens the two selectors */}
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="profile-panel"
+        onClick={() => setOpen((o) => !o)}
+        className="glass mx-auto flex min-h-12 items-center gap-2 rounded-full px-5 font-semibold text-spruce-800 md:hidden"
+      >
+        <span className="sr-only">Change age group and support level. Showing </span>
+        {short}
+        <span aria-hidden>{open ? "▴" : "▾"}</span>
+      </button>
+      <div
+        id="profile-panel"
+        className={`glass mx-auto max-w-6xl flex-col gap-3 rounded-[2rem] px-5 py-4 max-md:mt-3 md:flex md:flex-row md:items-end md:gap-5 ${
+          open ? "flex" : "hidden"
+        }`}
+      >
         <Segmented<AgeGroup>
           label="Age group"
           value={age}
@@ -77,11 +97,11 @@ export function ProfileSwitcher() {
             sub: l === "level1" ? "Support" : l === "level2" ? "Substantial" : "Very substantial",
           }))}
         />
-        <p className="text-sm text-ink-soft sm:max-w-[16rem]" aria-live="polite">
+        <p className="text-sm text-ink-soft md:max-w-[16rem]" aria-live="polite">
           Showing: <strong className="text-ink">{profile.title}</strong>
           <span className="mt-0.5 block text-xs">{LEVEL_META[level].label}</span>
         </p>
       </div>
-    </div>
+    </section>
   );
 }

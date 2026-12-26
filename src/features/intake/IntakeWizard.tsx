@@ -8,6 +8,7 @@ import { useProfile } from "@/context/ProfileContext";
 import { LEVEL_META, type SupportLevel } from "@/data/clinicalMatrix";
 import {
   AGE_BANDS,
+  toAgeBand,
   ANSWER_OPTIONS,
   BAND_NOTE,
   COMM_STYLES,
@@ -30,7 +31,7 @@ const STEPS = ["About your child", "Support check", "Priorities", "Your result"]
 
 const DEFAULTS: StoredIntake = {
   nickname: "",
-  band: "preschool",
+  band: "early",
   comm: "emerging",
   answers: {},
   concerns: [],
@@ -136,13 +137,13 @@ export function IntakeWizard() {
     set("concerns", has ? data.concerns.filter((c) => c !== id) : [...data.concerns, id]);
   };
 
-  const band = AGE_BANDS.find((b) => b.id === data.band) ?? AGE_BANDS[1];
+  const band = AGE_BANDS.find((b) => b.id === toAgeBand(data.band)) ?? AGE_BANDS[0];
   const canNext = step === 0 ? true : step === 1 ? answeredAll : step === 2 ? data.concerns.length >= 1 : true;
 
   function finish() {
-    saveIntake({ ...data, nickname: data.nickname.trim(), level, completedAt: new Date().toISOString() });
-    setBoth(band.matrixAge, level);
-    router.push("/plan");
+    saveIntake({ ...data, band: band.id, nickname: data.nickname.trim(), level, completedAt: new Date().toISOString() });
+    setBoth(band.id, level);
+    router.push("/today");
   }
 
   return (
@@ -193,7 +194,7 @@ export function IntakeWizard() {
                     key={b.id}
                     type="radio"
                     name="band"
-                    checked={data.band === b.id}
+                    checked={band.id === b.id}
                     onChange={() => set("band", b.id as AgeBand)}
                     title={b.label}
                     hint={b.range}
@@ -373,7 +374,7 @@ export function IntakeWizard() {
             </button>
           ) : (
             <button type="button" className={btnPrimary} onClick={finish}>
-              Save and see my plan
+              Save and start today
             </button>
           )}
         </div>

@@ -14,6 +14,19 @@ export default function AboutPage() {
       </PageTitle>
 
       <Card>
+        <h2 className="text-xl font-semibold">Who made this</h2>
+        <p className="mt-2">
+          Autism Plan was created by Dr Tabassum Akhtar, a physician: MBBS (2012) and MRCP(UK) (2022), with a
+          background in internal medicine.
+        </p>
+        <h3 className="mt-4 text-lg font-semibold">Clinical review</h3>
+        <p className="mt-2">
+          An independent review by a named autism specialist has not been completed yet. The reviewer’s name,
+          role and review date will be shown here once it has.
+        </p>
+      </Card>
+
+      <Card>
         <h2 className="text-xl font-semibold">Educational support, not medical care</h2>
         <ul className="mt-3 list-disc space-y-2 pl-5">
           <li>Autism Plan offers educational frameworks for parents of autistic children. It is not a medical device.</li>

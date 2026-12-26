@@ -10,7 +10,6 @@ import { DisciplinePill } from "@/components/ClinicalPills";
 import {
   BulletList,
   Card,
-  btnAccent,
   btnPrimary,
   btnSecondary,
   inputClass,
@@ -286,7 +285,7 @@ function Matrix() {
                   <span className="text-xs text-ink-soft">{AGE_META[p.age].short}</span>
                   <span className="text-sm">{LEVEL_META[p.level].short}</span>
                   {isCurrent ? (
-                    <span className="rounded-full bg-calm-600 px-2 py-0.5 text-xs font-semibold text-white">Current</span>
+                    <span className="rounded-full bg-calm-700 px-2 py-0.5 text-xs font-semibold text-white">Current</span>
                   ) : null}
                 </div>
                 <dl className="mt-3 space-y-2 text-sm">
@@ -345,7 +344,7 @@ function Matrix() {
                       <div className="text-xs font-normal text-ink-soft">{AGE_META[p.age].short}</div>
                       <div className="mt-1">{LEVEL_META[p.level].short}</div>
                       {isCurrent ? (
-                        <span className="mt-1 inline-block rounded-full bg-calm-600 px-2 py-0.5 text-xs font-semibold text-white">
+                        <span className="mt-1 inline-block rounded-full bg-calm-700 px-2 py-0.5 text-xs font-semibold text-white">
                           Current
                         </span>
                       ) : null}
@@ -377,32 +376,11 @@ function Matrix() {
   );
 }
 
-function IntakeBanner() {
-  const { intake } = useIntake();
-  if (intake) return null;
-  return (
-    <section
-      aria-label="Set up a personal plan"
-      className="glass flex flex-wrap items-center justify-between gap-4 rounded-3xl !bg-gradient-to-br from-sand-100 to-white/60 p-6 print:hidden"
-    >
-      <div>
-        <h2 className="text-xl font-semibold text-spruce-800">Get a plan that fits your child</h2>
-        <p className="mt-1 text-base text-ink-soft">
-          A 3-minute, private setup picks the age group, support level and goals. Your answers stay on this device.
-        </p>
-      </div>
-      <Link href="/start" className={btnAccent}>
-        Start setup
-      </Link>
-    </section>
-  );
-}
-
 export function HomeView() {
   const { profile } = useProfile();
+  const { intake } = useIntake();
   return (
     <div className="space-y-14">
-      <IntakeBanner />
       <section
         aria-labelledby="hero-h"
         className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] print:hidden"
@@ -416,22 +394,26 @@ export function HomeView() {
             Autism Plan
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-soft">
-            Evidence-informed home support, shaped by a multidisciplinary lens (BCBA, SLP, OT) and
+            Evidence-informed home support that draws on BCBA, SLP and OT approaches,
             tailored to your child’s age group and DSM-5 support level. Autism is a lifelong
             neurodevelopmental difference: these tools build skills, communication access and
             comfort, and do not aim to cure it. Pick a profile above and every page adapts.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/pillars" className={btnPrimary}>
-              Explore the pillars
+          {/* One clear next step: set up first, then the daily practice */}
+          <div className="mt-8">
+            <Link href={intake ? "/today" : "/start"} className={btnPrimary}>
+              {intake ? "Open today’s practice" : "Start the 3-minute setup"}
             </Link>
-            <Link href="/tracker" className={btnAccent}>
-              Start an ABC log
-            </Link>
-            <Link href="/board" className={btnSecondary}>
-              Open the child’s board
-            </Link>
+            {intake ? null : (
+              <p className="mt-2 text-sm text-ink-soft">Private: your answers stay on this device.</p>
+            )}
           </div>
+          <p className="mt-4 text-sm text-ink-soft">
+            Created by Dr Tabassum Akhtar, physician (MBBS, MRCP(UK)).{" "}
+            <Link href="/about" className="font-semibold text-spruce-700 underline underline-offset-4">
+              About and review status
+            </Link>
+          </p>
           <p className="mt-5 text-sm text-ink-soft">
             Considering a new therapy or provider?{" "}
             <Link href="/safety" className="inline-flex min-h-11 items-center font-semibold text-spruce-700 underline underline-offset-4">
