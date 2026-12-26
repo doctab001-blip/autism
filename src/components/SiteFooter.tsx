@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { clearMedia } from "@/lib/mediaStore";
 import { eraseAllHomePathData } from "@/lib/useLocalStorage";
 import Link from "next/link";
 import { DataBackup } from "@/components/DataBackup";
@@ -58,6 +59,7 @@ export function SiteFooter() {
                   className={btnDanger}
                   onClick={() => {
                     eraseAllHomePathData();
+                    void clearMedia();
                     setConfirming(false);
                   }}
                 >

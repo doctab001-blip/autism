@@ -17,6 +17,7 @@ import { SafeImage } from "@/components/SafeImage";
 import { useProfile } from "@/context/ProfileContext";
 import { FUNCTION_META, PILLAR_META, type ClinicalProfile } from "@/data/clinicalMatrix";
 import { IMAGERY } from "@/data/imagery";
+import { EMPTY_TRIALS, isTrialState, type TrialState } from "@/lib/trials";
 import { useLocalStorage } from "@/lib/useLocalStorage";
 
 /* ----------------------------- Visual headers ----------------------------- */
@@ -58,23 +59,6 @@ function PillarBanner({
 
 /* ------------------------------ Speech & AAC ------------------------------ */
 
-interface TrialState {
-  independent: number;
-  prompted: number;
-  none: number;
-  history: number[]; // % independent for finished sessions (latest last)
-}
-const EMPTY_TRIALS: TrialState = { independent: 0, prompted: 0, none: 0, history: [] };
-function isTrialState(v: unknown): v is TrialState {
-  if (typeof v !== "object" || v === null) return false;
-  const t = v as TrialState;
-  return (
-    typeof t.independent === "number" &&
-    typeof t.prompted === "number" &&
-    typeof t.none === "number" &&
-    Array.isArray(t.history)
-  );
-}
 
 function PromptTracker() {
   const [trials, setTrials, resetTrials] = useLocalStorage<TrialState>(
@@ -164,6 +148,10 @@ function PromptTracker() {
               prompted: 0,
               none: 0,
               history: [...t.history, pct].slice(-12),
+              sessions: [
+                ...(t.sessions ?? []),
+                { at: new Date().toISOString(), independent: t.independent, prompted: t.prompted, none: t.none },
+              ].slice(-200),
             }))
           }
         >

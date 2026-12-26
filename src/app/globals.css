@@ -171,3 +171,42 @@ summary {
     background: transparent !important;
   }
 }
+
+/* Therapist summary: compact enough for one A4 or Letter sheet. */
+@media print {
+  .one-page {
+    font-size: 9.5pt;
+    line-height: 1.35;
+  }
+  .one-page > * {
+    margin-block: 0 7pt !important;
+  }
+  .one-page header p,
+  .one-page header > p {
+    display: none;
+  }
+  .one-page h1 {
+    font-size: 15pt;
+    margin: 0;
+  }
+  .one-page h2,
+  .one-page summary {
+    font-size: 11pt;
+    min-height: 0;
+    list-style: none;
+  }
+  .one-page section {
+    border: 0;
+    border-top: 1px solid #999;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 5pt 0 0;
+  }
+  .one-page li {
+    padding-block: 1pt;
+  }
+  body:has(.one-page) main {
+    max-width: none;
+    padding: 0;
+  }
+}

@@ -69,6 +69,9 @@ export function say(label: string, voice?: string): void {
   }
   if (!("speechSynthesis" in window) || !label.trim()) return;
   const utterance = new SpeechSynthesisUtterance(label);
+  // Prefer a voice installed on the device, so speech also works with no connection.
+  const local = window.speechSynthesis.getVoices().find((v) => v.localService && v.lang.startsWith("en"));
+  if (local) utterance.voice = local;
   utterance.rate = 0.85;
   utterance.pitch = 1;
   utterance.volume = 0.9;

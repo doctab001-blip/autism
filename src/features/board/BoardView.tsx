@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type KeyboardEvent } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { VisualTimer } from "@/components/VisualTimer";
 import { useProfile } from "@/context/ProfileContext";
 import { BOARD_PRESETS, type AgeGroup } from "@/data/clinicalMatrix";
+import { SYMBOLS, symbolIdForLabel, symbolSrc } from "@/data/symbols";
 import { playChime } from "@/lib/chime";
 import { uid } from "@/lib/id";
 import { photoToDataUrl, recordVoice, say } from "@/lib/media";
+import { deleteMedia, storeMedia, useMedia } from "@/lib/mediaStore";
 import { softTap } from "@/lib/native";
 import { useLocalStorage } from "@/lib/useLocalStorage";
 
@@ -15,9 +17,11 @@ interface BoardItem {
   id: string;
   label: string;
   emoji: string;
-  /** Optional small JPEG (data URL) shown instead of the emoji. */
+  /** Optional picture card id (see src/data/symbols.ts). */
+  symbol?: string;
+  /** Optional photo (IndexedDB reference, or an older inline data URL). Shown first. */
   photo?: string;
-  /** Optional recorded voice (data URL) played instead of the computer voice. */
+  /** Optional recorded voice (same storage) played instead of the computer voice. */
   voice?: string;
 }
 interface BoardConfig {
@@ -78,57 +82,74 @@ function isProgress(v: unknown): v is Progress {
 
 function presetConfig(age: AgeGroup, sound: boolean): BoardConfig {
   const preset = BOARD_PRESETS[age];
+  const item = (id: string, t: { label: string; emoji: string }): BoardItem => ({
+    id,
+    ...t,
+    symbol: symbolIdForLabel(t.label),
+  });
   return {
-    tasks: preset.tasks.map((t, i) => ({ id: `preset-${age}-t${i}`, ...t })),
-    rewards: preset.rewards.map((r, i) => ({ id: `preset-${age}-r${i}`, ...r })),
-    bigReward: { id: `preset-${age}-big`, ...preset.bigReward },
+    tasks: preset.tasks.map((t, i) => item(`preset-${age}-t${i}`, t)),
+    rewards: preset.rewards.map((r, i) => item(`preset-${age}-r${i}`, r)),
+    bigReward: item(`preset-${age}-big`, preset.bigReward),
     goal: 5,
     sound,
   };
 }
 
-/** The item’s own photo if it has one, otherwise its emoji. */
-function ItemPicture({ item, className }: { item: BoardItem; className: string }) {
-  return item.photo ? (
-    // eslint-disable-next-line @next/next/no-img-element -- small user photo stored on this device
-    <img src={item.photo} alt="" className={`${className} mx-auto rounded-2xl object-cover`} />
+const allItems = (c: BoardConfig) => [...c.tasks, ...c.rewards, c.bigReward];
+const forgetMedia = (item: BoardItem) => {
+  void deleteMedia(item.photo);
+  void deleteMedia(item.voice);
+};
+
+/** Turns a saved photo or voice reference into something the browser can show or play. */
+const MediaUrl = createContext<(value: string | undefined) => string | undefined>(() => undefined);
+
+/** The item’s own photo if it has one, then its picture card, otherwise its emoji. */
+function ItemPicture({
+  item,
+  size,
+  emojiClass = "text-8xl",
+}: {
+  item: BoardItem;
+  size: string;
+  emojiClass?: string;
+}) {
+  const url = useContext(MediaUrl);
+  const src = url(item.photo) ?? symbolSrc(item.symbol);
+  return src ? (
+    // eslint-disable-next-line @next/next/no-img-element -- small local picture, saved for offline use
+    <img src={src} alt="" className={`${size} mx-auto block rounded-2xl object-cover`} />
   ) : (
-    <span aria-hidden className={`block ${className.includes("h-") ? "text-8xl" : ""}`}>
+    <span aria-hidden className={`block ${emojiClass}`}>
       {item.emoji}
     </span>
   );
 }
 
-function SpeakButton({ item }: { item: BoardItem }) {
-  return (
-    <button
-      type="button"
-      aria-label={`Say “${item.label}” out loud`}
-      onClick={() => say(item.label, item.voice)}
-      className="absolute right-3 top-3 grid h-12 w-12 place-items-center rounded-full border border-sage-300 bg-paper text-2xl hover:bg-sage-50"
-    >
-      🔊
-    </button>
-  );
-}
-
 function MediaControls({ item, update }: { item: BoardItem; update: (patch: Partial<BoardItem>) => void }) {
-  const photoRef = useRef<HTMLInputElement>(null);
+  const url = useContext(MediaUrl);
+  const cameraRef = useRef<HTMLInputElement>(null);
+  const galleryRef = useRef<HTMLInputElement>(null);
   const stopRef = useRef<(() => void) | null>(null);
   const [recording, setRecording] = useState(false);
   const [note, setNote] = useState("");
   const btn =
     "min-h-12 rounded-xl border border-sage-300 bg-paper px-3 text-sm font-semibold text-sage-800 hover:bg-sage-50";
+  const name = item.label || "this item";
 
-  async function onPhoto(file: File | undefined) {
+  async function onPhoto(input: HTMLInputElement) {
+    const file = input.files?.[0];
     if (!file) return;
     try {
-      update({ photo: await photoToDataUrl(file) });
+      const ref = await storeMedia(await photoToDataUrl(file));
+      void deleteMedia(item.photo);
+      update({ photo: ref });
       setNote("");
     } catch {
       setNote("That picture could not be used.");
     }
-    if (photoRef.current) photoRef.current.value = "";
+    input.value = "";
   }
 
   async function toggleRecord() {
@@ -141,7 +162,9 @@ function MediaControls({ item, update }: { item: BoardItem; update: (patch: Part
       stopRef.current = rec.stop;
       setRecording(true);
       setNote("Recording… speak now (up to 4 seconds). Tap again to stop.");
-      update({ voice: await rec.result });
+      const ref = await storeMedia(await rec.result);
+      void deleteMedia(item.voice);
+      update({ voice: ref });
       setNote("Voice saved.");
     } catch {
       setNote("The microphone isn’t available. Check the browser’s permission.");
@@ -151,23 +174,39 @@ function MediaControls({ item, update }: { item: BoardItem; update: (patch: Part
     }
   }
 
+  const fileInput = (ref: React.RefObject<HTMLInputElement | null>, camera: boolean) => (
+    <input
+      ref={ref}
+      type="file"
+      accept="image/*"
+      capture={camera ? "environment" : undefined}
+      className="sr-only"
+      tabIndex={-1}
+      aria-label={`${camera ? "Take" : "Choose"} a photo for ${name}`}
+      onChange={(e) => void onPhoto(e.target)}
+    />
+  );
+
   return (
     <div className="mt-1 flex flex-wrap items-center gap-2 pl-1">
-      <button type="button" className={btn} onClick={() => photoRef.current?.click()}>
-        {item.photo ? "Change photo" : "Add photo"}
+      <button type="button" className={btn} aria-label={`Take photo for ${name}`} onClick={() => cameraRef.current?.click()}>
+        📷 Take photo
       </button>
-      <input
-        ref={photoRef}
-        type="file"
-        accept="image/*"
-        className="sr-only"
-        tabIndex={-1}
-        aria-label={`Choose a photo for ${item.label || "this item"}`}
-        onChange={(e) => void onPhoto(e.target.files?.[0])}
-      />
+      {fileInput(cameraRef, true)}
+      <button type="button" className={btn} aria-label={`Choose photo for ${name}`} onClick={() => galleryRef.current?.click()}>
+        🖼️ Choose photo
+      </button>
+      {fileInput(galleryRef, false)}
       {item.photo ? (
-        <button type="button" className={btn} onClick={() => update({ photo: undefined })}>
-          Use emoji
+        <button
+          type="button"
+          className={btn}
+          onClick={() => {
+            void deleteMedia(item.photo);
+            update({ photo: undefined });
+          }}
+        >
+          Remove photo
         </button>
       ) : null}
       <button type="button" className={btn} aria-pressed={recording} onClick={() => void toggleRecord()}>
@@ -175,10 +214,17 @@ function MediaControls({ item, update }: { item: BoardItem; update: (patch: Part
       </button>
       {item.voice ? (
         <>
-          <button type="button" className={btn} onClick={() => say(item.label, item.voice)}>
+          <button type="button" className={btn} onClick={() => say(item.label, url(item.voice))}>
             ▶ Play
           </button>
-          <button type="button" className={btn} onClick={() => update({ voice: undefined })}>
+          <button
+            type="button"
+            className={btn}
+            onClick={() => {
+              void deleteMedia(item.voice);
+              update({ voice: undefined });
+            }}
+          >
             Remove voice
           </button>
         </>
@@ -203,12 +249,13 @@ function ItemEditor({
 }: {
   legend: string;
   items: BoardItem[];
-  onChange: (items: BoardItem[]) => void;
+  /** Receives a function so that a slow photo or recording never overwrites newer edits. */
+  onChange: (change: (items: BoardItem[]) => BoardItem[]) => void;
   min: number;
   max: number;
 }) {
   const update = (id: string, patch: Partial<BoardItem>) =>
-    onChange(items.map((i) => (i.id === id ? { ...i, ...patch } : i)));
+    onChange((list) => list.map((i) => (i.id === id ? { ...i, ...patch } : i)));
   return (
     <fieldset className="rounded-2xl border border-line p-4">
       <legend className="px-2 text-lg font-semibold">{legend}</legend>
@@ -218,17 +265,32 @@ function ItemEditor({
             <label>
               <span className="sr-only">Picture for item {index + 1}</span>
               <select
-                className="min-h-12 rounded-xl border border-line bg-paper px-2 text-2xl"
-                value={item.emoji}
-                onChange={(e) => update(item.id, { emoji: e.target.value })}
+                className="min-h-12 max-w-40 rounded-xl border border-line bg-paper px-2 text-base"
+                value={item.symbol ? `s:${item.symbol}` : item.emoji}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  if (!value.startsWith("s:")) return update(item.id, { emoji: value, symbol: undefined });
+                  const chosen = SYMBOLS.find((c) => c.id === value.slice(2));
+                  update(item.id, {
+                    symbol: chosen?.id,
+                    ...(chosen && item.label === "New" ? { label: chosen.label } : {}),
+                  });
+                }}
               >
-                {(EMOJI_CHOICES.includes(item.emoji) ? EMOJI_CHOICES : [item.emoji, ...EMOJI_CHOICES]).map(
-                  (e) => (
+                <optgroup label="Picture cards">
+                  {SYMBOLS.map((c) => (
+                    <option key={c.id} value={`s:${c.id}`}>
+                      {c.label}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Emoji">
+                  {(EMOJI_CHOICES.includes(item.emoji) ? EMOJI_CHOICES : [item.emoji, ...EMOJI_CHOICES]).map((e) => (
                     <option key={e} value={e}>
                       {e}
                     </option>
-                  ),
-                )}
+                  ))}
+                </optgroup>
               </select>
             </label>
             <label className="flex-1">
@@ -245,7 +307,10 @@ function ItemEditor({
               aria-label={`Remove ${item.label || "item"}`}
               disabled={items.length <= min}
               className="min-h-12 min-w-12 rounded-xl border border-line text-xl hover:bg-clay-50 disabled:opacity-40"
-              onClick={() => onChange(items.filter((i) => i.id !== item.id))}
+              onClick={() => {
+                forgetMedia(item);
+                onChange((list) => list.filter((i) => i.id !== item.id));
+              }}
             >
               ×
             </button>
@@ -259,10 +324,33 @@ function ItemEditor({
         type="button"
         disabled={items.length >= max}
         className="mt-3 min-h-12 rounded-xl border border-sage-300 bg-paper px-4 font-semibold text-sage-800 hover:bg-sage-50 disabled:opacity-40"
-        onClick={() => onChange([...items, { id: uid(), label: "New", emoji: "⭐" }])}
+        onClick={() => onChange((list) => [...list, { id: uid(), label: "New", emoji: "⭐" }])}
       >
         ＋ Add
       </button>
+      {max > 1 ? (
+        <div className="mt-3">
+          <p className="text-sm font-semibold text-ink-soft">Or add a picture card</p>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {SYMBOLS.map((c) => (
+              <li key={c.id}>
+                <button
+                  type="button"
+                  disabled={items.length >= max}
+                  onClick={() =>
+                    onChange((list) => [...list, { id: uid(), label: c.label, emoji: "⭐", symbol: c.id }])
+                  }
+                  className="w-24 rounded-xl border border-line bg-paper p-1 text-sm hover:bg-sage-50 disabled:opacity-40"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element -- small local card */}
+                  <img src={c.src} alt="" className="mx-auto h-16 w-16 rounded-lg" />
+                  <span className="block">{c.label}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </fieldset>
   );
 }
@@ -282,7 +370,35 @@ export function BoardView() {
   const [timerOpen, setTimerOpen] = useState(false);
 
   const config = stored ?? presetConfig(age, true);
-  const updateConfig = (patch: Partial<BoardConfig>) => setStored({ ...config, ...patch });
+  const change = (next: (c: BoardConfig) => BoardConfig) =>
+    setStored((previous) => next(previous ?? presetConfig(age, true)));
+  const updateConfig = (patch: Partial<BoardConfig>) => change((c) => ({ ...c, ...patch }));
+  const url = useMedia(allItems(config).flatMap((i) => [i.photo, i.voice]));
+
+  // Move photos and voices saved by earlier versions out of localStorage.
+  const migrating = useRef(false);
+  useEffect(() => {
+    if (!stored || migrating.current) return;
+    const inline = new Set(
+      allItems(stored)
+        .flatMap((i) => [i.photo, i.voice])
+        .filter((v): v is string => !!v?.startsWith("data:")),
+    );
+    if (inline.size === 0) return;
+    migrating.current = true;
+    void (async () => {
+      const moved = new Map<string, string>();
+      for (const value of inline) moved.set(value, await storeMedia(value));
+      if ([...moved].every(([from, to]) => from === to)) return; // IndexedDB unavailable: leave as is
+      const swap = (i: BoardItem): BoardItem => ({
+        ...i,
+        ...(i.photo ? { photo: moved.get(i.photo) ?? i.photo } : {}),
+        ...(i.voice ? { voice: moved.get(i.voice) ?? i.voice } : {}),
+      });
+      setStored((c) => c && { ...c, tasks: c.tasks.map(swap), rewards: c.rewards.map(swap), bigReward: swap(c.bigReward) });
+      migrating.current = false;
+    })();
+  }, [stored, setStored]);
 
   const taskCount = config.tasks.length;
   const rewardCount = config.rewards.length;
@@ -291,6 +407,11 @@ export function BoardView() {
   const reward = rewardCount ? config.rewards[progress.rewardIdx % rewardCount] : null;
   const phase: Phase = progress.phase;
   const stars = Math.min(progress.stars, goal);
+
+  /** Tapping a card says its name, unless sound is off. */
+  const speak = (item: BoardItem) => {
+    if (config.sound) say(item.label, url(item.voice));
+  };
 
   function done() {
     if (phase !== "first" || !task) return;
@@ -325,10 +446,14 @@ export function BoardView() {
     });
   }
 
-  function chooseReward() {
-    if (phase !== "first" || rewardCount < 2) return;
-    playChime("tap", config.sound);
-    setProgress({ ...progress, rewardIdx: (progress.rewardIdx + 1) % rewardCount });
+  function tapReward() {
+    if (phase !== "first" || rewardCount < 2) {
+      if (reward) speak(reward);
+      return;
+    }
+    const rewardIdx = (progress.rewardIdx + 1) % rewardCount;
+    setProgress({ ...progress, rewardIdx });
+    speak(config.rewards[rewardIdx]);
   }
 
   async function toggleFullscreen() {
@@ -349,6 +474,7 @@ export function BoardView() {
     "inline-flex min-h-12 items-center gap-2 rounded-full border border-sage-300 bg-paper/90 px-4 text-base font-semibold text-sage-800 hover:bg-sage-50";
 
   return (
+    <MediaUrl value={url}>
     <div className="relative flex min-h-dvh select-none flex-col bg-sage-50 text-ink">
       {/* Quiet top bar (hidden when printing) */}
       <header className="flex flex-wrap items-center justify-between gap-2 p-3 print:hidden">
@@ -403,18 +529,27 @@ export function BoardView() {
                     : "border-sage-200 bg-sage-100 opacity-70"
                 }`}
               >
-                <p className="text-3xl font-bold uppercase tracking-wide text-sage-700">First</p>
-                <SpeakButton item={task} />
-                <div className="mt-3">
-                  {phase === "first" ? (
-                    <ItemPicture item={task} className="h-36 w-36" />
-                  ) : (
-                    <p className="text-8xl" aria-hidden>
-                      ✅
-                    </p>
-                  )}
-                </div>
-                <p className="mt-3 text-4xl font-bold">{task.label}</p>
+                <button
+                  type="button"
+                  onClick={() => speak(task)}
+                  aria-label={`First: ${task.label}. Tap to hear it.`}
+                  className="block w-full rounded-2xl"
+                >
+                  <span className="block text-3xl font-bold uppercase tracking-wide text-sage-700">First</span>
+                  <span aria-hidden className="absolute right-4 top-4 text-2xl">
+                    🔊
+                  </span>
+                  <span className="mt-3 block">
+                    {phase === "first" ? (
+                      <ItemPicture item={task} size="h-44 w-44" />
+                    ) : (
+                      <span aria-hidden className="block text-8xl">
+                        ✅
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-3 block text-4xl font-bold">{task.label}</span>
+                </button>
               </section>
 
               <div aria-hidden className="hidden items-center text-6xl text-sage-500 md:flex">
@@ -424,13 +559,19 @@ export function BoardView() {
                 ⬇
               </div>
 
-              <div className="relative">
-              <SpeakButton item={reward} />
+              <div className="relative flex">
               <button
                 type="button"
-                onClick={chooseReward}
-                disabled={phase !== "first" || rewardCount < 2}
-                className={`rounded-3xl border-4 p-6 text-center transition-all disabled:cursor-default ${
+                aria-label={`Say “${reward.label}” again`}
+                onClick={() => say(reward.label, url(reward.voice))}
+                className="absolute right-3 top-3 z-10 grid h-12 w-12 place-items-center rounded-full border border-sage-300 bg-paper text-2xl hover:bg-sage-50"
+              >
+                🔊
+              </button>
+              <button
+                type="button"
+                onClick={tapReward}
+                className={`w-full rounded-3xl border-4 p-6 text-center transition-all ${
                   phase === "then"
                     ? "soft-pop border-calm-600 bg-calm-50"
                     : "border-calm-200 bg-paper"
@@ -438,7 +579,7 @@ export function BoardView() {
               >
                 <span className="block text-3xl font-bold uppercase tracking-wide text-calm-700">Then</span>
                 <span className="mt-3 block">
-                  <ItemPicture item={reward} className="h-36 w-36" />
+                  <ItemPicture item={reward} size="h-44 w-44" />
                 </span>
                 <span className="mt-3 block text-4xl font-bold">{reward.label}</span>
                 {phase === "first" && rewardCount > 1 ? (
@@ -467,7 +608,7 @@ export function BoardView() {
               ))}
             </div>
 
-            {timerOpen ? <VisualTimer sound={config.sound} onClose={() => setTimerOpen(false)} /> : null}
+            <VisualTimer sound={config.sound} hidden={!timerOpen} onClose={() => setTimerOpen(false)} />
 
             {phase === "first" ? (
               <button
@@ -499,24 +640,27 @@ export function BoardView() {
                 const current = i === progress.taskIdx % taskCount;
                 const past = i < progress.taskIdx % taskCount;
                 return (
-                  <li
-                    key={t.id}
-                    aria-current={current ? "step" : undefined}
-                    className={`grid h-20 w-20 place-items-center rounded-2xl border-2 text-4xl ${
-                      current
-                        ? "border-sage-600 bg-paper"
-                        : past
-                          ? "border-sage-200 bg-sage-100 opacity-60"
-                          : "border-line bg-paper/70"
-                    }`}
-                  >
-                    {past || !t.photo ? (
-                      <span aria-hidden>{past ? "✅" : t.emoji}</span>
-                    ) : (
-                      // eslint-disable-next-line @next/next/no-img-element -- small user photo stored on this device
-                      <img src={t.photo} alt="" className="h-16 w-16 rounded-xl object-cover" />
-                    )}
-                    <span className="sr-only">{t.label}</span>
+                  <li key={t.id} aria-current={current ? "step" : undefined}>
+                    <button
+                      type="button"
+                      onClick={() => speak(t)}
+                      className={`grid h-20 w-20 place-items-center rounded-2xl border-2 ${
+                        current
+                          ? "border-sage-600 bg-paper"
+                          : past
+                            ? "border-sage-200 bg-sage-100 opacity-60"
+                            : "border-line bg-paper/70"
+                      }`}
+                    >
+                      {past ? (
+                        <span aria-hidden className="text-4xl">
+                          ✅
+                        </span>
+                      ) : (
+                        <ItemPicture item={t} size="h-16 w-16" emojiClass="text-4xl" />
+                      )}
+                      <span className="sr-only">{t.label}</span>
+                    </button>
                   </li>
                 );
               })}
@@ -535,10 +679,10 @@ export function BoardView() {
         >
           <div className="soft-pop max-w-2xl rounded-3xl border-4 border-calm-600 bg-paper p-10 text-center">
             <p className="text-3xl font-bold text-calm-700">All {goal} stars! 🎉</p>
-            <p className="mt-4 text-9xl" aria-hidden>
-              {config.bigReward.emoji}
-            </p>
-            <p className="mt-4 text-5xl font-bold">{config.bigReward.label}</p>
+            <button type="button" onClick={() => speak(config.bigReward)} className="mt-4 block w-full rounded-2xl">
+              <ItemPicture item={config.bigReward} size="h-48 w-48" emojiClass="text-9xl" />
+              <span className="mt-4 block text-5xl font-bold">{config.bigReward.label}</span>
+            </button>
             <button
               type="button"
               autoFocus
@@ -584,21 +728,21 @@ export function BoardView() {
                 items={config.tasks}
                 min={1}
                 max={8}
-                onChange={(tasks) => updateConfig({ tasks })}
+                onChange={(fn) => change((c) => ({ ...c, tasks: fn(c.tasks) }))}
               />
               <ItemEditor
                 legend="Rewards (Then…)"
                 items={config.rewards}
                 min={1}
                 max={4}
-                onChange={(rewards) => updateConfig({ rewards })}
+                onChange={(fn) => change((c) => ({ ...c, rewards: fn(c.rewards) }))}
               />
               <ItemEditor
                 legend="Big reward (when all stars are earned)"
                 items={[config.bigReward]}
                 min={1}
                 max={1}
-                onChange={(items) => items[0] && updateConfig({ bigReward: items[0] })}
+                onChange={(fn) => change((c) => ({ ...c, bigReward: fn([c.bigReward])[0] ?? c.bigReward }))}
               />
               <fieldset className="rounded-2xl border border-line p-4">
                 <legend className="px-2 text-lg font-semibold">Stars needed for the big reward</legend>
@@ -634,6 +778,7 @@ export function BoardView() {
                 type="button"
                 className="min-h-12 rounded-xl border border-sage-300 bg-paper px-4 font-semibold text-sage-800 hover:bg-sage-50"
                 onClick={() => {
+                  allItems(config).forEach(forgetMedia);
                   setStored(presetConfig(age, config.sound));
                   resetProgress();
                 }}
@@ -666,9 +811,7 @@ export function BoardView() {
         <ol className="grid grid-cols-2 gap-4">
           {config.tasks.map((t) => (
             <li key={t.id} className="avoid-break rounded-2xl border-2 border-black p-4 text-center">
-              <div className="text-5xl" aria-hidden>
-                {t.emoji}
-              </div>
+              <ItemPicture item={t} size="h-28 w-28" emojiClass="text-5xl" />
               <div className="mt-2 text-2xl font-bold">{t.label}</div>
               <div className="mt-2 text-3xl" aria-hidden>
                 ☐
@@ -686,5 +829,6 @@ export function BoardView() {
         </p>
       </div>
     </div>
+    </MediaUrl>
   );
 }

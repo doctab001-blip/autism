@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Card, PageTitle, btnPrimary, btnSecondary, inputClass } from "@/components/ui";
 import { downloadTextFile } from "@/lib/csv";
 import { uid } from "@/lib/id";
-import { isNative, requestNativeNotifications, syncNativeReminders } from "@/lib/native";
+import { isNative } from "@/lib/native";
+import { getNotifier } from "@/lib/notifications";
 import {
   DAY_NAMES,
   EMPTY_REMINDERS,
@@ -15,20 +16,12 @@ import {
 import { useLocalStorage } from "@/lib/useLocalStorage";
 
 const SUGGESTIONS = [
+  { label: "Daily medicine (as prescribed)", time: "08:00" },
   { label: "Visual schedule check-in", time: "07:30" },
   { label: "Daily home practice (about 20 minutes)", time: "16:00" },
   { label: "Sensory break", time: "11:00" },
   { label: "Wind-down routine", time: "19:30" },
 ];
-
-function notify(label: string) {
-  const body = "Time for: " + label;
-  if (navigator.serviceWorker?.controller) {
-    void navigator.serviceWorker.ready.then((reg) => reg.showNotification("HomePath", { body, icon: "/icons/icon-192.png", tag: label }));
-  } else {
-    new Notification("HomePath", { body, icon: "/icons/icon-192.png" });
-  }
-}
 
 export function RemindersView() {
   const [state, setState] = useLocalStorage<ReminderState>("homepath.reminders.v1", EMPTY_REMINDERS, isReminderState);
@@ -36,29 +29,6 @@ export function RemindersView() {
   const [time, setTime] = useState("16:00");
   const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
   const [message, setMessage] = useState("");
-  const fired = useRef(new Set<string>());
-
-  useEffect(() => {
-    if (!isNative()) return;
-    void syncNativeReminders(state.items, state.alerts).catch(() => undefined);
-  }, [state.items, state.alerts]);
-
-  useEffect(() => {
-    if (isNative() || !state.alerts || typeof Notification === "undefined" || Notification.permission !== "granted") return;
-    const id = window.setInterval(() => {
-      const now = new Date();
-      const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-      state.items.forEach((r) => {
-        const key = `${now.toDateString()}-${r.id}-${hhmm}`;
-        if (r.time === hhmm && r.days.includes(now.getDay()) && !fired.current.has(key)) {
-          fired.current.add(key);
-          notify(r.label);
-        }
-      });
-    }, 15_000);
-    return () => window.clearInterval(id);
-  }, [state.alerts, state.items]);
-
   function add(l: string, t: string, d: number[]) {
     if (!l.trim() || d.length === 0) {
       setMessage("Add a name and choose at least one day.");
@@ -74,26 +44,22 @@ export function RemindersView() {
       setState({ ...state, alerts: false });
       return;
     }
-    if (isNative()) {
-      const ok = await requestNativeNotifications().catch(() => false);
-      if (ok) {
-        setState({ ...state, alerts: true });
-        setMessage("Reminders are on. They will sound even when HomePath is closed.");
-      } else {
-        setMessage("Notifications were not allowed. You can turn them on in the phone’s Settings.");
-      }
-      return;
-    }
-    if (typeof Notification === "undefined") {
-      setMessage("This browser can’t show alerts. Use the calendar file below instead.");
-      return;
-    }
-    const permission = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
+    const permission = await getNotifier().requestPermission();
     if (permission === "granted") {
       setState({ ...state, alerts: true });
-      setMessage("Alerts are on while HomePath is open.");
+      setMessage(
+        isNative()
+          ? "Reminders are on. They will sound even when HomePath is closed."
+          : "Alerts are on while HomePath is open.",
+      );
+    } else if (permission === "unsupported") {
+      setMessage("This browser can’t show alerts. Use the calendar file below instead.");
     } else {
-      setMessage("Alerts were not allowed. You can use the calendar file instead.");
+      setMessage(
+        isNative()
+          ? "Notifications were not allowed. You can turn them on in the phone’s Settings."
+          : "Alerts were not allowed. You can use the calendar file instead.",
+      );
     }
   }
 
@@ -195,7 +161,8 @@ export function RemindersView() {
           </button>
           <p>
             <strong>Also:</strong> reminder alerts. In the HomePath app they sound even when it is closed. On the
-            website they work only while HomePath is open on this device.
+            website they work only while HomePath is open in a tab or installed window, and may be late if the phone
+            pauses it.
           </p>
           <button type="button" className={btnSecondary} aria-pressed={state.alerts} onClick={() => void toggleAlerts()}>
             {state.alerts ? "Alerts are on (turn off)" : "Turn on reminder alerts"}

@@ -29,7 +29,7 @@ export default function PrivacyPage() {
         <ul className="mt-3 list-disc space-y-2 pl-5">
           <li>Your chosen age group and support level.</li>
           <li>Checklists, the safety screen and your provider questions.</li>
-          <li>Behavior (ABC) logs and practice trials you record.</li>
+          <li>Behavior (ABC) logs and practice trials you record, including any sleep, food, mood and sensory notes.</li>
           <li>Child board settings, including any photos you add and voices you record.</li>
           <li>Routine reminders you create.</li>
         </ul>
@@ -59,7 +59,7 @@ export default function PrivacyPage() {
       <Card>
         <h2 className="text-xl font-semibold">Backups and sharing</h2>
         <p className="mt-2">
-          A backup file or a printed summary contains what you logged. Store it privately, and share it only with people who
+          A backup file, a printed summary or a shared report contains what you logged. Store it privately, and share it only with people who
           support your child, such as their clinicians. Clearing your browser data, or uninstalling the app, removes the saved
           information from the device. Without a backup it cannot be recovered.
         </p>

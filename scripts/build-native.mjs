@@ -3,7 +3,7 @@
 // with Cache Components and aren't needed inside the app, so they are set aside for the build
 // and always restored afterwards.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, renameSync } from "node:fs";
+import { existsSync, mkdirSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
 const aside = [".native-build-aside"];
@@ -24,6 +24,8 @@ try {
     shell: process.platform === "win32",
   });
   process.exitCode = result.status ?? 1;
+  // The app ships its files on the device, so the website's service worker is left out.
+  rmSync(join("out", "sw.js"), { force: true });
 } finally {
   for (const [from, to] of moved) renameSync(from, to);
 }

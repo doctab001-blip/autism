@@ -1,15 +1,19 @@
 "use client";
 
-import { useEffect } from "react";
+import { SerwistProvider } from "@serwist/next/react";
 import { isNative } from "@/lib/native";
 
-/** Registers the offline service worker in production builds only. */
+/**
+ * Registers the offline service worker (production website only).
+ * reloadOnOnline is off so a half-filled tracker entry is never lost when the connection returns.
+ */
 export function ServiceWorkerRegister() {
-  useEffect(() => {
-    if (process.env.NODE_ENV !== "production" || isNative() || !("serviceWorker" in navigator)) return;
-    navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {
-      /* offline support is a bonus; the site works without it */
-    });
-  }, []);
-  return null;
+  return (
+    <SerwistProvider
+      swUrl="/sw.js"
+      disable={process.env.NODE_ENV !== "production" || isNative()}
+      reloadOnOnline={false}
+      options={{ type: "classic" }}
+    />
+  );
 }

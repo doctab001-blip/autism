@@ -46,6 +46,47 @@ export const CONSEQUENCES: AbcOption[] = [
   { id: "other-c", label: "Other", weights: {} },
 ];
 
+export interface AbcOptionLabel {
+  id: string;
+  label: string;
+}
+
+/* Optional context about the day. Older logs simply do not have these fields. */
+export const SLEEP_QUALITIES: AbcOptionLabel[] = [
+  { id: "good", label: "Good" },
+  { id: "fragmented", label: "Broken / woke often" },
+  { id: "poor", label: "Poor" },
+];
+export const MOODS: AbcOptionLabel[] = [
+  { id: "calm", label: "Calm" },
+  { id: "happy", label: "Happy" },
+  { id: "irritable", label: "Irritable" },
+  { id: "dysregulated", label: "Dysregulated" },
+];
+export const SENSORY_LOADS: AbcOptionLabel[] = [
+  { id: "low", label: "Low" },
+  { id: "medium", label: "Medium" },
+  { id: "high", label: "High" },
+];
+
+export type SleepQuality = "good" | "fragmented" | "poor";
+export type Mood = "calm" | "happy" | "irritable" | "dysregulated";
+export type SensoryLoad = "low" | "medium" | "high";
+
+/** "Sleep: Poor · Mood: Calm …" for whatever was filled in; empty if nothing was. */
+export function contextSummary(log: AbcLog, includeFood = true): string {
+  const name = (options: AbcOptionLabel[], id?: string) => options.find((o) => o.id === id)?.label;
+  return [
+    ["Sleep", name(SLEEP_QUALITIES, log.sleepQuality)],
+    ["Mood", name(MOODS, log.mood)],
+    ["Sensory load", name(SENSORY_LOADS, log.sensoryLoad)],
+    ["Food", includeFood ? log.foodNotes : undefined],
+  ]
+    .filter(([, value]) => value)
+    .map(([key, value]) => `${key}: ${value}`)
+    .join(" · ");
+}
+
 export interface AbcLog {
   id: string;
   at: string; // ISO timestamp
@@ -60,6 +101,10 @@ export interface AbcLog {
   setting: string;
   age: AgeGroup;
   level: SupportLevel;
+  sleepQuality?: SleepQuality;
+  foodNotes?: string;
+  mood?: Mood;
+  sensoryLoad?: SensoryLoad;
 }
 
 export function isAbcLogList(value: unknown): value is AbcLog[] {

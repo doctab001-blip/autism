@@ -7,18 +7,18 @@ import { downloadTextFile } from "@/lib/csv";
 
 export function DataBackup() {
   const fileRef = useRef<HTMLInputElement>(null);
-  const [pending, setPending] = useState<{ data: Record<string, string>; exportedAt: string } | null>(null);
+  const [pending, setPending] = useState<{ data: Record<string, string>; media: Record<string, string>; exportedAt: string } | null>(null);
   const [message, setMessage] = useState("");
 
-  function save() {
-    const backup = buildBackup();
+  async function save() {
+    const backup = await buildBackup();
     const count = Object.keys(backup.data).length;
     if (count === 0) {
       setMessage("There is nothing saved on this device yet, so there is nothing to back up.");
       return;
     }
     const day = new Date().toISOString().slice(0, 10);
-    downloadTextFile(`homepath-backup-${day}.json`, JSON.stringify(backup, null, 2), "application/json");
+    downloadTextFile(`homepath-backup-${day}.json`, JSON.stringify(backup), "application/json");
     setMessage(`Backup saved (${count} items). Keep the file somewhere private, such as your own cloud drive.`);
   }
 
@@ -31,7 +31,7 @@ export function DataBackup() {
       setMessage(result.error);
       return;
     }
-    setPending({ data: result.data, exportedAt: result.exportedAt });
+    setPending({ data: result.data, media: result.media, exportedAt: result.exportedAt });
     setMessage("");
   }
 
@@ -40,14 +40,14 @@ export function DataBackup() {
       <p>
         Your information lives only on this device. Save a backup file now and then, so you can
         move to a new phone or recover if the browser is cleared. The file contains your child’s
-        logs, so store it privately.
+        logs, photos and voice clips, so store it privately.
       </p>
       <div className="flex flex-wrap gap-3">
-        <button type="button" className={btnPrimary} onClick={save}>
-          Save a backup file
+        <button type="button" className={btnPrimary} onClick={() => void save()}>
+          Export Full Backup
         </button>
         <button type="button" className={btnSecondary} onClick={() => fileRef.current?.click()}>
-          Restore from a backup
+          Restore Backup
         </button>
         <input
           ref={fileRef}
@@ -70,10 +70,14 @@ export function DataBackup() {
             <button
               type="button"
               className={btnPrimary}
-              onClick={() => {
-                restoreBackup(pending.data);
+              onClick={async () => {
+                try {
+                  await restoreBackup(pending.data, pending.media);
+                  setMessage("Restored. Your saved information is back.");
+                } catch {
+                  setMessage("The photos could not be saved on this device, so nothing was changed.");
+                }
                 setPending(null);
-                setMessage("Restored. Your saved information is back.");
               }}
             >
               Yes, restore

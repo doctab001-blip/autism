@@ -1,0 +1,70 @@
+/// <reference lib="webworker" />
+/**
+ * HomePath service worker. Every page, script (including the clinical content) and public
+ * asset is precached at install, so the portal and child board work with no connection.
+ * Nothing the family types passes through here; only the app itself is cached.
+ */
+import {
+  CacheFirst,
+  ExpirationPlugin,
+  NetworkFirst,
+  Serwist,
+  type PrecacheEntry,
+  type SerwistGlobalConfig,
+} from "serwist";
+
+declare global {
+  interface WorkerGlobalScope extends SerwistGlobalConfig {
+    __SW_MANIFEST: (PrecacheEntry | string)[] | undefined;
+  }
+}
+declare const self: ServiceWorkerGlobalScope;
+
+const serwist = new Serwist({
+  precacheEntries: self.__SW_MANIFEST,
+  precacheOptions: { cleanupOutdatedCaches: true },
+  skipWaiting: true,
+  clientsClaim: true,
+  // Same-origin only: the site's Content-Security-Policy blocks the worker from fetching elsewhere.
+  runtimeCaching: [
+    {
+      matcher: ({ sameOrigin, url }) => sameOrigin && url.pathname.startsWith("/_next/image"),
+      handler: new CacheFirst({
+        cacheName: "hp-images",
+        plugins: [new ExpirationPlugin({ maxEntries: 40 })],
+      }),
+    },
+    {
+      matcher: ({ sameOrigin, url }) => sameOrigin && url.pathname !== "/sw.js",
+      handler: new NetworkFirst({
+        cacheName: "hp-runtime",
+        networkTimeoutSeconds: 5,
+        plugins: [new ExpirationPlugin({ maxEntries: 80 })],
+      }),
+    },
+  ],
+  fallbacks: {
+    entries: [{ url: "/~offline", matcher: ({ request }) => request.destination === "document" }],
+  },
+});
+
+/** Remove caches left by the earlier hand-written worker. */
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("homepath-")).map((k) => caches.delete(k)))),
+  );
+});
+
+/** Tapping a routine reminder brings HomePath forward. */
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((open) => (open[0] ? open[0].focus() : self.clients.openWindow("/reminders"))),
+  );
+});
+
+serwist.addEventListeners();

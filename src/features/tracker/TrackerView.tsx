@@ -18,13 +18,21 @@ import {
   CONFIDENCE_LABEL,
   CONSEQUENCES,
   FUNCTIONS,
+  MOODS,
+  SENSORY_LOADS,
+  SLEEP_QUALITIES,
   analyse,
+  contextSummary,
   isAbcLogList,
   labelsFor,
   scoreLog,
   topFunctions,
   type AbcLog,
   type AbcOption,
+  type AbcOptionLabel,
+  type Mood,
+  type SensoryLoad,
+  type SleepQuality,
 } from "@/lib/abc";
 import { downloadTextFile, toCsv } from "@/lib/csv";
 import { uid } from "@/lib/id";
@@ -71,6 +79,32 @@ function ChipGroup({
   );
 }
 
+function OptionalSelect({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: AbcOptionLabel[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="block">
+      <span className="mb-1 block font-semibold">{label}</span>
+      <select className={inputClass} value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">Not recorded</option>
+        {options.map((o) => (
+          <option key={o.id} value={o.id}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 function toggle(list: string[], id: string): string[] {
   return list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
 }
@@ -98,6 +132,10 @@ export function TrackerView() {
   const [duration, setDuration] = useState(5);
   const [setting, setSetting] = useState("");
   const [whenLocal, setWhenLocal] = useState("");
+  const [sleep, setSleep] = useState("");
+  const [mood, setMood] = useState("");
+  const [sensory, setSensory] = useState("");
+  const [food, setFood] = useState("");
   const [confirmClear, setConfirmClear] = useState(false);
   const [formError, setFormError] = useState("");
 
@@ -128,6 +166,10 @@ export function TrackerView() {
       setting: setting.trim(),
       age,
       level,
+      ...(sleep ? { sleepQuality: sleep as SleepQuality } : {}),
+      ...(mood ? { mood: mood as Mood } : {}),
+      ...(sensory ? { sensoryLoad: sensory as SensoryLoad } : {}),
+      ...(food.trim() ? { foodNotes: food.trim() } : {}),
     };
     setLogs((prev) => [...prev, entry]);
     setAntecedents([]);
@@ -139,6 +181,10 @@ export function TrackerView() {
     setSeverity(3);
     setDuration(5);
     setWhenLocal("");
+    setSleep("");
+    setMood("");
+    setSensory("");
+    setFood("");
   }
 
   function exportCsv() {
@@ -163,6 +209,10 @@ export function TrackerView() {
       "score_tangible",
       "score_attention",
       "score_sensory",
+      "sleep_quality",
+      "food_notes",
+      "mood",
+      "sensory_load",
     ];
     const rows = [...logs]
       .sort((a, b) => a.at.localeCompare(b.at))
@@ -190,6 +240,10 @@ export function TrackerView() {
           s.tangible,
           s.attention,
           s.sensory,
+          l.sleepQuality,
+          l.foodNotes,
+          l.mood,
+          l.sensoryLoad,
         ];
       });
     const stamp = new Date().toISOString().slice(0, 10);
@@ -313,6 +367,25 @@ export function TrackerView() {
             </label>
           </div>
         </div>
+
+        <fieldset className="mt-8 rounded-2xl border border-line p-4">
+          <legend className="px-2 text-lg font-semibold">About the day (optional)</legend>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <OptionalSelect label="Sleep last night" options={SLEEP_QUALITIES} value={sleep} onChange={setSleep} />
+            <OptionalSelect label="Mood" options={MOODS} value={mood} onChange={setMood} />
+            <OptionalSelect label="Sensory load" options={SENSORY_LOADS} value={sensory} onChange={setSensory} />
+            <label className="block">
+              <span className="mb-1 block font-semibold">Food / meals</span>
+              <input
+                className={inputClass}
+                value={food}
+                maxLength={120}
+                onChange={(e) => setFood(e.target.value)}
+                placeholder="e.g. Skipped breakfast"
+              />
+            </label>
+          </div>
+        </fieldset>
 
         <div className="mt-6 rounded-xl bg-calm-50 p-4" role="status" aria-live="polite">
           <p className="font-semibold">Live function check for this entry</p>
@@ -477,6 +550,7 @@ export function TrackerView() {
                       {fnLabel(fns)}
                     </span>
                   </div>
+                  {contextSummary(l) ? <p className="mt-2 text-sm text-ink-soft">{contextSummary(l)}</p> : null}
                   <dl className="mt-3 grid gap-3 text-sm md:grid-cols-3">
                     <div>
                       <dt className="font-semibold">Antecedent</dt>

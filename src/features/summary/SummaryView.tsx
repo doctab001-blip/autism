@@ -1,157 +1,202 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { Card, PageTitle, btnPrimary } from "@/components/ui";
+import { useState } from "react";
+import { PrintOpenDetails } from "@/components/PrintOpenDetails";
+import { Card, PageTitle, btnPrimary, btnSecondary } from "@/components/ui";
 import { useProfile } from "@/context/ProfileContext";
-import { AGE_META, FUNCTION_META, LEVEL_META } from "@/data/clinicalMatrix";
-import {
-  ANTECEDENTS,
-  BEHAVIORS,
-  CONFIDENCE_LABEL,
-  CONSEQUENCES,
-  FUNCTIONS,
-  analyse,
-  isAbcLogList,
-  labelsFor,
-  type AbcLog,
-  type AbcOption,
-} from "@/lib/abc";
+import { isAbcLogList, type AbcLog } from "@/lib/abc";
+import { downloadTextFile } from "@/lib/csv";
+import { buildSummary, summaryToText, type Period } from "@/lib/report";
+import { shareReport } from "@/lib/share";
+import { EMPTY_TRIALS, isTrialState, type TrialState } from "@/lib/trials";
+import type { Point } from "@/lib/trends";
 import { useLocalStorage } from "@/lib/useLocalStorage";
+import { useToday } from "@/lib/useToday";
 
-interface TrialState {
-  independent: number;
-  prompted: number;
-  none: number;
-  history: number[];
-}
-const EMPTY_TRIALS: TrialState = { independent: 0, prompted: 0, none: 0, history: [] };
-function isTrialState(v: unknown): v is TrialState {
-  if (typeof v !== "object" || v === null) return false;
-  const t = v as TrialState;
+const EMPTY_LOGS: AbcLog[] = [];
+const PERIODS: { value: Period; label: string }[] = [
+  { value: 7, label: "Last 7 days" },
+  { value: 30, label: "Last 30 days" },
+  { value: "all", label: "Everything" },
+];
+/** Events listed on the printed page, so it stays a single sheet. */
+const PRINT_ROWS = 6;
+
+function List({ title, points }: { title: string; points: Point[] }) {
   return (
-    typeof t.independent === "number" &&
-    typeof t.prompted === "number" &&
-    typeof t.none === "number" &&
-    Array.isArray(t.history)
+    <div>
+      <h3 className="font-semibold">{title}</h3>
+      <ul className="mt-1 list-disc pl-5">
+        {points.map((p) => (
+          <li key={p.label}>
+            {p.label} ({p.value})
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
-
-function topLabels(logs: AbcLog[], pick: (l: AbcLog) => string[], options: AbcOption[], n = 3) {
-  const counts = new Map<string, number>();
-  logs.forEach((l) => labelsFor(pick(l), options).forEach((label) => counts.set(label, (counts.get(label) ?? 0) + 1)));
-  return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
-}
-
-const noopSubscribe = () => () => {};
-/** Today's date, available only in the browser (empty during the static build). */
-function useToday(): string {
-  return useSyncExternalStore(noopSubscribe, () => new Date().toLocaleDateString(), () => "");
-}
-
-const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
 export function SummaryView() {
   const { age, level } = useProfile();
   const today = useToday();
-  const [logs] = useLocalStorage<AbcLog[]>("homepath.abc.logs.v1", [], isAbcLogList);
+  const [logs] = useLocalStorage<AbcLog[]>("homepath.abc.logs.v1", EMPTY_LOGS, isAbcLogList);
   const [trials] = useLocalStorage<TrialState>("homepath.trials.v1", EMPTY_TRIALS, isTrialState);
+  const [period, setPeriod] = useState<Period>(30);
+  const [includeNotes, setIncludeNotes] = useState(false);
+  const [message, setMessage] = useState("");
 
-  const sorted = [...logs].sort((a, b) => a.at.localeCompare(b.at));
-  const analysis = analyse(logs);
-  const totalTrials = trials.independent + trials.prompted + trials.none;
-  const independentPct = totalTrials ? Math.round((trials.independent / totalTrials) * 100) : 0;
-  const first = sorted[0] ? new Date(sorted[0].at).toLocaleDateString() : "";
-  const last = sorted.at(-1) ? new Date(sorted.at(-1)!.at).toLocaleDateString() : "";
+  const summary = today ? buildSummary({ logs, trials, age, level, period, includeNotes, now: today }) : null;
+  const b = summary?.behaviour;
+  const p = summary?.practice;
+
+  const fileName = (ext: string) => `homepath-summary-${new Date().toISOString().slice(0, 10)}.${ext}`;
 
   return (
-    <div className="space-y-6">
+    <div className="one-page space-y-6">
+      <PrintOpenDetails />
       <PageTitle eyebrow="For your appointment" title="Summary for your child’s therapist">
         <p className="mt-2 max-w-2xl text-lg text-ink-soft">
-          A one-page snapshot of what you have logged, ready to print or save as a PDF. It shows
-          patterns for discussion. It is not a diagnosis.
+          A one-page snapshot of what you have logged, to print, save as a PDF or share. It shows patterns for
+          discussion. It is not a diagnosis.
         </p>
       </PageTitle>
 
-      <div className="print:hidden">
-        <button type="button" className={btnPrimary} onClick={() => window.print()}>
-          Print or save as PDF
-        </button>
-      </div>
-
-      <Card>
-        <h2 className="text-xl font-semibold">Profile used in HomePath</h2>
-        <p className="mt-2">
-          {AGE_META[age].label} ({AGE_META[age].range}) · {LEVEL_META[level].label}
+      <Card className="print:hidden">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Time period">
+          {PERIODS.map((o) => (
+            <button
+              key={o.value}
+              type="button"
+              aria-pressed={period === o.value}
+              onClick={() => setPeriod(o.value)}
+              className={`min-h-12 rounded-full border px-5 font-semibold ${
+                period === o.value ? "border-spruce-700 bg-spruce-700 text-white" : "border-sage-300 bg-paper text-spruce-700"
+              }`}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+        <label className="mt-3 flex min-h-11 items-center gap-3">
+          <input
+            type="checkbox"
+            className="h-5 w-5 accent-spruce-700"
+            checked={includeNotes}
+            onChange={(e) => setIncludeNotes(e.target.checked)}
+          />
+          Include my written notes (check them for names first)
+        </label>
+        <div className="mt-3 flex flex-wrap gap-3">
+          <button type="button" className={btnPrimary} onClick={() => window.print()}>
+            Print or save as PDF
+          </button>
+          <button
+            type="button"
+            className={btnSecondary}
+            disabled={!summary}
+            onClick={async () => summary && setMessage(await shareReport(fileName("txt"), summaryToText(summary)))}
+          >
+            Share report
+          </button>
+          <button
+            type="button"
+            className={btnSecondary}
+            disabled={!summary}
+            onClick={() => summary && downloadTextFile(fileName("json"), JSON.stringify(summary, null, 2), "application/json")}
+          >
+            Download data (.json)
+          </button>
+        </div>
+        <p className="mt-2 text-sm text-ink-soft">
+          Nothing is sent by HomePath. You choose who receives the file, and a copy you send cannot be taken back.
         </p>
-        <p className="mt-1 text-sm text-ink-soft">Prepared {today}. Please use initials or a nickname for your child.</p>
+        <p role="status" className="min-h-6 font-medium text-spruce-700">
+          {message}
+        </p>
       </Card>
 
-      <Card>
-        <h2 className="text-xl font-semibold">Behavior log (ABC)</h2>
-        {logs.length === 0 ? (
-          <p className="mt-2 text-ink-soft">No events logged yet. Use the Tracker to start.</p>
-        ) : (
-          <div className="mt-3 space-y-4">
-            <p>
-              <strong>{logs.length}</strong> events from {first} to {last}. Average severity{" "}
-              <strong>{mean(logs.map((l) => l.severity)).toFixed(1)}</strong> of 5; average length{" "}
-              <strong>{Math.round(mean(logs.map((l) => l.durationMin)))} min</strong>.
+      {summary && b && p ? (
+        <>
+          <Card>
+            <h2 className="text-xl font-semibold">{summary.period}</h2>
+            <p className="mt-1">{summary.profile}</p>
+            <p className="text-sm text-ink-soft">
+              Prepared {today?.toLocaleDateString()}. Please use initials or a nickname for your child.
             </p>
-            <div className="grid gap-4 md:grid-cols-3">
-              {(
-                [
-                  ["Most common triggers", topLabels(logs, (l) => l.antecedents, ANTECEDENTS)],
-                  ["Most common behaviors", topLabels(logs, (l) => l.behaviors, BEHAVIORS)],
-                  ["Most common responses", topLabels(logs, (l) => l.consequences, CONSEQUENCES)],
-                ] as const
-              ).map(([title, rows]) => (
-                <div key={title}>
-                  <h3 className="font-semibold">{title}</h3>
-                  <ul className="mt-1 list-disc space-y-1 pl-5">
-                    {rows.map(([label, n]) => (
-                      <li key={label}>
-                        {label} ({n})
-                      </li>
-                    ))}
-                  </ul>
+          </Card>
+
+          <Card>
+            <h2 className="text-xl font-semibold">Behavior patterns (ABC)</h2>
+            {b.events === 0 ? (
+              <p className="mt-2 text-ink-soft">No events logged in this period.</p>
+            ) : (
+              <div className="mt-2 space-y-3">
+                <p>
+                  <strong>{b.events}</strong> events. Average severity <strong>{b.averageSeverity}</strong> of 5;
+                  average length <strong>{b.averageMinutes} min</strong>.
+                </p>
+                <div className="grid gap-4 md:grid-cols-4 print:grid-cols-4">
+                  <List title="Triggers" points={b.triggers} />
+                  <List title="Behaviors" points={b.behaviours} />
+                  <List title="Responses" points={b.responses} />
+                  <List title="Time of day" points={b.timeOfDay} />
                 </div>
-              ))}
-            </div>
-            <div>
-              <h3 className="font-semibold">Likely purpose of the behavior (pooled)</h3>
-              <p className="text-sm text-ink-soft">{CONFIDENCE_LABEL[analysis.confidence]}</p>
-              <ul className="mt-1 space-y-1">
-                {FUNCTIONS.map((fn) => (
-                  <li key={fn}>
-                    {FUNCTION_META[fn].label}: <strong>{analysis.shares[fn]}%</strong>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        )}
-      </Card>
+                <p>
+                  <strong>Likely purpose</strong> ({b.confidence}):{" "}
+                  {b.likelyPurpose.map((x) => `${x.label} ${x.percent}%`).join(" · ")}
+                </p>
+              </div>
+            )}
+          </Card>
 
-      <Card>
-        <h2 className="text-xl font-semibold">Skill practice (prompt tracker)</h2>
-        {totalTrials === 0 && trials.history.length === 0 ? (
-          <p className="mt-2 text-ink-soft">No practice trials recorded yet.</p>
-        ) : (
-          <div className="mt-2 space-y-1">
-            <p>
-              Current session: {trials.independent} independent, {trials.prompted} prompted,{" "}
-              {trials.none} no response ({independentPct}% independent).
+          <Card>
+            <h2 className="text-xl font-semibold">Skill practice</h2>
+            <p className="mt-1">
+              {p.sessions} dated session{p.sessions === 1 ? "" : "s"}, {p.trials} trials
+              {p.independentPercent === null ? "" : `, ${p.independentPercent}% independent`}. Current session:{" "}
+              {p.currentSession}.
             </p>
-            {trials.history.length > 0 ? (
-              <p>Finished sessions, % independent (oldest to newest): {trials.history.join(", ")}.</p>
+            {p.recentPercents.length > 0 ? (
+              <p>Recent sessions, % independent (oldest to newest): {p.recentPercents.join(", ")}.</p>
             ) : null}
-          </div>
-        )}
-      </Card>
+          </Card>
+
+          {summary.log.length > 0 ? (
+            <Card>
+              <details>
+                <summary className="min-h-11 cursor-pointer py-1 text-xl font-semibold">
+                  Daily log ({summary.log.length})
+                </summary>
+                <ul className="mt-2 divide-y divide-line">
+                  {summary.log.slice(0, 30).map((l, i) => (
+                    <li key={i} className={`py-2 ${i >= PRINT_ROWS ? "print:hidden" : ""}`}>
+                      <strong>{l.date}</strong> · severity {l.severity}/5 · {l.minutes} min
+                      <span className="block print:truncate">
+                        {l.triggers} → {l.behaviours} → {l.responses}
+                      </span>
+                      {l.day || l.notes ? (
+                        <span className="block text-ink-soft print:truncate">
+                          {[l.day, l.notes].filter(Boolean).join(" · ")}
+                        </span>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+                {summary.log.length > PRINT_ROWS ? (
+                  <p className="hidden print:block">
+                    The {PRINT_ROWS} most recent of {summary.log.length} events. The full log is available as a CSV.
+                  </p>
+                ) : null}
+              </details>
+            </Card>
+          ) : null}
+        </>
+      ) : null}
 
       <p className="text-sm text-ink-soft">
-        Created by a parent with HomePath Autism, an educational tool. Please review these notes
-        with your child’s clinicians before changing any plan.
+        Created by a parent with HomePath Autism, an educational tool. Please review these notes with your child’s
+        clinicians before changing any plan.
       </p>
     </div>
   );

@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && serwist build serwist.config.mjs",
     "start": "next start",
     "lint": "eslint",
     "build:native": "node scripts/build-native.mjs",
@@ -19,6 +19,8 @@
     "@capacitor/haptics": "^9.0.0",
     "@capacitor/local-notifications": "^9.0.1",
     "@capacitor/share": "^9.0.3",
+    "@serwist/next": "^9.6.0",
+    "idb": "^8.0.4",
     "lucide-react": "^1.80.0",
     "next": "16.4.6",
     "react": "19.3.0",
@@ -28,12 +30,15 @@
     "@capacitor/android": "^9.2.1",
     "@capacitor/cli": "^9.2.1",
     "@capacitor/ios": "^9.2.1",
+    "@serwist/cli": "^9.6.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "^0.28.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "serwist": "^9.6.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
