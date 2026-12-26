@@ -1,21 +1,20 @@
 "use client";
 
-import { CardStrip, CardThumb } from "@/components/PictureCard";
+import { CardStrip, CardThumb, sayCard } from "@/components/PictureCard";
 import { symbolForBlock } from "@/data/symbolPairs";
-import { symbolSrc } from "@/data/symbols";
+import { symbolById, symbolSrc } from "@/data/symbols";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { HeartHandshake, ShieldCheck, Timer } from "lucide-react";
 import { DisciplinePill } from "@/components/ClinicalPills";
-import { SafeImage } from "@/components/SafeImage";
 import {
   BulletList,
   Card,
+  btnAccent,
   btnPrimary,
   btnSecondary,
   inputClass,
 } from "@/components/ui";
-import { IMAGERY } from "@/data/imagery";
 import { useProfile } from "@/context/ProfileContext";
 import { useIntake } from "@/lib/useIntake";
 import {
@@ -384,7 +383,7 @@ function IntakeBanner() {
   return (
     <section
       aria-label="Set up a personal plan"
-      className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-sage-300 bg-sage-100 p-5 print:hidden"
+      className="glass flex flex-wrap items-center justify-between gap-4 rounded-3xl !bg-gradient-to-br from-sand-100 to-white/60 p-6 print:hidden"
     >
       <div>
         <h2 className="text-xl font-semibold text-spruce-800">Get a plan that fits your child</h2>
@@ -392,7 +391,7 @@ function IntakeBanner() {
           A 3-minute, private setup picks the age group, support level and goals. Your answers stay on this device.
         </p>
       </div>
-      <Link href="/start" className={btnPrimary}>
+      <Link href="/start" className={btnAccent}>
         Start setup
       </Link>
     </section>
@@ -409,11 +408,11 @@ export function HomeView() {
         className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] print:hidden"
       >
         <div>
-          <p className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-1 text-sm font-medium text-spruce-700 shadow-card">
+          <p className="inline-flex items-center gap-2 glass rounded-full px-4 py-1.5 text-sm font-medium text-spruce-700">
             <HeartHandshake aria-hidden className="h-4 w-4" />
             Welcome, and take your time
           </p>
-          <h1 id="hero-h" className="mt-5 text-5xl font-semibold leading-[1.05] text-spruce-800 sm:text-6xl">
+          <h1 id="hero-h" className="mt-5 bg-gradient-to-b from-spruce-800 to-sage-600 bg-clip-text text-5xl font-semibold leading-[1.05] text-transparent sm:text-6xl">
             Autism Plan
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-soft">
@@ -426,7 +425,7 @@ export function HomeView() {
             <Link href="/pillars" className={btnPrimary}>
               Explore the pillars
             </Link>
-            <Link href="/tracker" className={btnSecondary}>
+            <Link href="/tracker" className={btnAccent}>
               Start an ABC log
             </Link>
             <Link href="/board" className={btnSecondary}>
@@ -440,21 +439,39 @@ export function HomeView() {
             </Link>
           </p>
         </div>
-        <div className="relative pb-6 pl-0 lg:pl-6">
-          <SafeImage
-            src={IMAGERY.hero.src}
-            alt={IMAGERY.hero.alt}
-            priority
-            rounded="rounded-tl-[2.5rem] rounded-tr-2xl rounded-br-[5rem] rounded-bl-2xl"
-            className="aspect-[4/3] w-full shadow-lift"
-            sizes="(min-width: 1024px) 45vw, 100vw"
-          />
-          <div className="absolute -bottom-0 left-0 flex max-w-[18rem] items-start gap-3 rounded-2xl border border-line bg-paper/90 p-4 shadow-lift backdrop-blur-md lg:left-0">
-            <ShieldCheck aria-hidden className="mt-0.5 h-6 w-6 shrink-0 text-spruce-700" />
-            <p className="text-sm font-semibold leading-snug text-spruce-800">
-              Parent-Mediated · Evidence-Tiered · Neurodiversity-Affirming
-            </p>
+        <div className="glass rounded-[2rem] p-5 sm:p-6">
+          <h2 className="font-serif text-xl font-semibold text-spruce-800">Visual routine &amp; communication board</h2>
+          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {["brush-teeth", "quiet-break", "play-toys", "snack-water"].map((id) => {
+              const sym = symbolById(id);
+              return sym ? (
+                <li key={id}>
+                  <button
+                    type="button"
+                    onClick={() => sayCard(id)}
+                    className="flex w-full flex-col items-center gap-1 rounded-2xl border border-white/80 bg-white/70 p-2 pb-3 shadow-card transition hover:-translate-y-0.5 hover:bg-white"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element -- small local card, saved for offline use */}
+                    <img src={sym.src} alt={`${sym.alt}. Tap to hear it.`} width={96} height={96} className="h-24 w-24 rounded-xl" />
+                    <span className="text-sm font-semibold text-spruce-800">{sym.label}</span>
+                  </button>
+                </li>
+              ) : null;
+            })}
+          </ul>
+          <div className="mt-4 overflow-hidden rounded-2xl border border-white/80 bg-white/55 p-4">
+            <p className="text-sm font-semibold text-spruce-800">Visual first–then board</p>
+            <div className="mt-2 flex items-center gap-3">
+              <CardThumb id="play-toys" className="!h-16 !w-16" />
+              <span aria-hidden className="text-2xl text-sage-500">→</span>
+              <CardThumb id="wash-hands" className="!h-16 !w-16" />
+              <span className="ml-auto text-sm text-ink-soft">First play, then wash hands</span>
+            </div>
           </div>
+          <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/70 px-4 py-1.5 text-sm font-semibold text-spruce-800">
+            <ShieldCheck aria-hidden className="h-5 w-5 text-spruce-700" />
+            Parent-Mediated · Evidence-Tiered · Neurodiversity-Affirming
+          </p>
         </div>
       </section>
       <div className="print:hidden">

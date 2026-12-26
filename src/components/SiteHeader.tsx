@@ -21,39 +21,41 @@ const NAV: { href: string; label: string; icon?: IconName }[] = [
 export function SiteHeader() {
   const pathname = usePathname();
   return (
-    <header className="sticky top-0 z-30 border-b border-line/80 bg-[#FAF9F6]/90 backdrop-blur-md print:hidden">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
-        <Link href="/" className="flex items-center gap-3 font-serif text-xl font-semibold tracking-tight text-spruce-800">
-          <span aria-hidden className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-sage-500 to-spruce-700 text-lg text-white shadow-card">
-            ∞
-          </span>
-          Autism Plan
-        </Link>
-        <nav aria-label="Main">
-          <ul className="flex flex-wrap gap-1">
-            {NAV.map((item) => {
-              const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`inline-flex min-h-11 items-center rounded-full px-4 text-base font-medium transition-colors ${
-                      active
-                        ? "bg-spruce-700 text-white"
-                        : "text-ink-soft hover:bg-sage-100 hover:text-spruce-800"
-                    }`}
-                  >
-                    {item.icon ? <Icon3D name={item.icon} size={28} className="mr-2" /> : null}
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      </div>
+    <>
+      <header className="px-3 pt-3 md:sticky md:top-0 md:z-30 print:hidden">
+        <div className="glass mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[2rem] px-4 py-2.5">
+          <Link href="/" className="flex items-center gap-3 font-serif text-xl font-semibold leading-tight tracking-tight text-spruce-800">
+            <span aria-hidden className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-white to-sage-100 shadow-card">
+              <Icon3D name="milestone" size={34} />
+            </span>
+            Autism Plan
+          </Link>
+          <nav aria-label="Main">
+            <ul className="flex flex-wrap gap-1">
+              {NAV.map((item) => {
+                const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={`inline-flex min-h-11 items-center rounded-full px-3 text-[15px] font-medium transition-all ${
+                        active
+                          ? "bg-gradient-to-b from-[#4a7fc9] to-[#244b8a] text-white shadow-lift"
+                          : "text-ink-soft hover:bg-white/70 hover:text-spruce-800"
+                      }`}
+                    >
+                      {item.icon ? <Icon3D name={item.icon} size={24} className="mr-1.5" /> : null}
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        </div>
+      </header>
       <ProfileSwitcher />
-    </header>
+    </>
   );
 }

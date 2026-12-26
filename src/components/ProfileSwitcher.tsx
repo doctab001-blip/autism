@@ -24,7 +24,7 @@ function Segmented<T extends string>({
   return (
     <div role="radiogroup" aria-label={label} className="flex flex-1 flex-col gap-1">
       <span className="text-sm font-semibold text-ink-soft">{label}</span>
-      <div className="grid grid-cols-3 gap-1 rounded-full border border-line bg-paper/70 p-1 shadow-card backdrop-blur-md">
+      <div className="grid grid-cols-3 gap-1 rounded-full border border-white/80 bg-white/55 p-1 shadow-card backdrop-blur-md">
         {options.map((option) => {
           const selected = option.value === value;
           return (
@@ -36,8 +36,8 @@ function Segmented<T extends string>({
               onClick={() => onChange(option.value)}
               className={`min-h-12 rounded-full px-2 py-1 text-center leading-tight transition-all duration-200 ${
                 selected
-                  ? "bg-spruce-700 text-white shadow-lift"
-                  : "text-sage-800 hover:bg-sage-50"
+                  ? "bg-gradient-to-b from-[#4a7fc9] to-[#244b8a] text-white shadow-lift"
+                  : "text-sage-800 hover:bg-white/70"
               }`}
             >
               <span className="block text-sm font-semibold">{option.title}</span>
@@ -55,8 +55,8 @@ function Segmented<T extends string>({
 export function ProfileSwitcher() {
   const { age, level, setAge, setLevel, profile } = useProfile();
   return (
-    <div className="border-t border-line/70 bg-[#FAF9F6]/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-end sm:gap-5">
+    <div className="px-3 pt-4 print:hidden">
+      <div className="glass mx-auto flex max-w-6xl flex-col gap-3 rounded-[2rem] px-5 py-4 sm:flex-row sm:items-end sm:gap-5">
         <Segmented<AgeGroup>
           label="Age group"
           value={age}

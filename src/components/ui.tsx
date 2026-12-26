@@ -7,8 +7,9 @@ import type { ReactNode } from "react";
 
 export const btn =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-2 text-base font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50";
-export const btnPrimary = `${btn} bg-spruce-700 text-white shadow-card hover:bg-spruce-800 hover:shadow-lift`;
-export const btnSecondary = `${btn} border border-sage-300 bg-paper text-spruce-700 hover:border-sage-500 hover:bg-sage-50`;
+export const btnPrimary = `${btn} bg-gradient-to-b from-[#4a7fc9] to-[#244b8a] text-white shadow-lift hover:brightness-110`;
+export const btnAccent = `${btn} bg-gradient-to-b from-[#f58a6c] to-[#e0583a] text-white shadow-[0_12px_26px_-12px_rgb(224_88_58_/_0.7),inset_0_1px_0_rgb(255_255_255_/_0.4)] hover:brightness-105`;
+export const btnSecondary = `${btn} border border-white/80 bg-white/70 text-spruce-700 shadow-card backdrop-blur-md hover:bg-white`;
 export const btnDanger = `${btn} border border-clay-100 bg-clay-50 text-clay-700 hover:bg-clay-100`;
 export const btnOnDark = `${btn} bg-white text-spruce-800 shadow-card hover:bg-sage-50`;
 export const btnGhostOnDark = `${btn} border border-white/30 text-white hover:bg-white/10`;
@@ -25,7 +26,7 @@ export function Card({
   as?: "section" | "div" | "article" | "li";
 }) {
   return (
-    <Tag className={`avoid-break rounded-3xl border border-line bg-paper p-6 shadow-card sm:p-7 ${className}`}>
+    <Tag className={`glass avoid-break rounded-3xl p-6 sm:p-7 ${className}`}>
       {children}
     </Tag>
   );
