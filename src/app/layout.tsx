@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { ProfileProvider } from "@/context/ProfileContext";
 import "./globals.css";
 
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${fraunces.variable} ${jakarta.variable} ${jetbrains.variable}`}>
       <body className="min-h-dvh antialiased">
         <ProfileProvider>{children}</ProfileProvider>
+        <ServiceWorkerRegister />
       </body>
     </html>
   );

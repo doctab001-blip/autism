@@ -101,3 +101,31 @@ export function eraseAllHomePathData(): void {
     .forEach((k) => memory.delete(k));
   listeners.forEach((listener) => listener());
 }
+
+const PREFIX = "homepath.";
+
+/** Every saved item this app owns, as raw JSON strings (for backup). */
+export function listHomePathData(): Record<string, string> {
+  const out: Record<string, string> = {};
+  try {
+    Object.keys(window.localStorage)
+      .filter((k) => k.startsWith(PREFIX))
+      .forEach((k) => {
+        const v = window.localStorage.getItem(k);
+        if (v !== null) out[k] = v;
+      });
+  } catch {
+    /* storage blocked: use the in-memory copy below */
+  }
+  memory.forEach((v, k) => {
+    if (k.startsWith(PREFIX) && !(k in out)) out[k] = v;
+  });
+  return out;
+}
+
+/** Write restored items back (replacing those keys) and refresh every screen. */
+export function importHomePathData(entries: Record<string, string>): void {
+  Object.entries(entries).forEach(([key, value]) => {
+    if (key.startsWith(PREFIX)) writeRaw(key, value);
+  });
+}

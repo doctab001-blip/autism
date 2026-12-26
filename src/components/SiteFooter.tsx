@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { eraseAllHomePathData } from "@/lib/useLocalStorage";
+import Link from "next/link";
+import { DataBackup } from "@/components/DataBackup";
+import { InstallPrompt } from "@/components/InstallPrompt";
 import { btnDanger, btnSecondary } from "@/components/ui";
 
 export function SiteFooter() {
@@ -19,6 +22,7 @@ export function SiteFooter() {
           straight away (for example 911, 999 or 112, depending on where you live) and follow your
           child’s written crisis plan.
         </p>
+        <InstallPrompt />
         <details className="rounded-xl border border-line bg-paper p-4">
           <summary className="min-h-11 cursor-pointer py-2 text-base font-semibold text-ink">
             Privacy: your data stays on this device
@@ -28,6 +32,12 @@ export function SiteFooter() {
               The profile, checklists, behavior logs and board settings are saved only in this
               browser’s local storage. Nothing is uploaded. Please do not enter a child’s full name,
               date of birth or other identifying details. Use initials or nicknames in notes.
+            </p>
+            <DataBackup />
+            <p>
+              <Link href="/summary" className="font-semibold text-spruce-700 underline">
+                Open the printable summary for your child’s therapist
+              </Link>
             </p>
             {confirming ? (
               <div className="flex flex-wrap items-center gap-3">
