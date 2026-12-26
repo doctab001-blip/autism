@@ -23,23 +23,23 @@ const jetbrains = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "HomePath Autism: Parent-Led Clinical Therapy Portal",
-    template: "%s · HomePath Autism",
+    default: "Autism Plan: Parent-Led Clinical Therapy Portal",
+    template: "%s · Autism Plan",
   },
   description:
     "Educational, evidence-informed home support frameworks for autistic children (skill-building and communication access, not a cure), tailored to age group and DSM-5 support level. Data stays in your browser.",
-  applicationName: "HomePath Autism",
+  applicationName: "Autism Plan",
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://autism-nine-lac.vercel.app"),
   openGraph: {
     type: "website",
-    siteName: "HomePath Autism",
-    title: "HomePath Autism: Parent-Led Home Support",
+    siteName: "Autism Plan",
+    title: "Autism Plan: Parent-Led Home Support",
     description:
       "Evidence-tiered, neurodiversity-affirming home support frameworks for autistic children.",
   },
   twitter: {
     card: "summary",
-    title: "HomePath Autism: Parent-Led Home Support",
+    title: "Autism Plan: Parent-Led Home Support",
     description:
       "Evidence-tiered, neurodiversity-affirming home support frameworks for autistic children.",
   },

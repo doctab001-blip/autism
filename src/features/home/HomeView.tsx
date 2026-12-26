@@ -414,7 +414,7 @@ export function HomeView() {
             Welcome, and take your time
           </p>
           <h1 id="hero-h" className="mt-5 text-5xl font-semibold leading-[1.05] text-spruce-800 sm:text-6xl">
-            HomePath Autism
+            Autism Plan
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-soft">
             Evidence-informed home support, shaped by a multidisciplinary lens (BCBA, SLP, OT) and

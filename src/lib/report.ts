@@ -106,7 +106,7 @@ export function summaryToText(s: Summary): string {
   const b = s.behaviour;
   const p = s.practice;
   return [
-    "HomePath Autism: summary for my child’s care team",
+    "Autism Plan: summary for my child’s care team",
     `${s.period} · prepared ${new Date(s.generatedAt).toLocaleDateString()}`,
     s.profile,
     "",

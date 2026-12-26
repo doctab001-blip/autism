@@ -10,7 +10,7 @@ npm run build:native        # creates ./out (the offline bundle)
 npx cap add ios             # creates ./ios
 npx cap add android         # creates ./android
 ```
-Then edit `capacitor.config.json`: set `appId` to a **new, unique** reverse-domain ID for HomePath
+Then edit `capacitor.config.json`: set `appId` to a **new, unique** reverse-domain ID for Autism Plan
 (it cannot be changed after release, and must differ from any other app you publish).
 Use the same ID when you create the app in App Store Connect and Google Play Console.
 

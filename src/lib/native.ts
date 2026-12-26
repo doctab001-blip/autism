@@ -67,7 +67,7 @@ export async function syncNativeReminders(items: Reminder[], enabled: boolean): 
     const [hour, minute] = r.time.split(":").map(Number);
     return r.days.map((day) => ({
       id: notificationId(r.id, day),
-      title: "HomePath",
+      title: "Autism Plan",
       body: `Time for: ${r.label}`,
       schedule: { on: { weekday: day + 1, hour, minute }, allowWhileIdle: true },
     }));

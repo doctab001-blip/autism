@@ -7,16 +7,16 @@ export const metadata: Metadata = { title: "About this tool" };
 export default function AboutPage() {
   return (
     <div className="space-y-6">
-      <PageTitle eyebrow="What HomePath is" title="About this tool">
+      <PageTitle eyebrow="What Autism Plan is" title="About this tool">
         <p className="mt-2 max-w-2xl text-lg text-ink-soft">
-          Please read this once. It explains what HomePath can and cannot do.
+          Please read this once. It explains what Autism Plan can and cannot do.
         </p>
       </PageTitle>
 
       <Card>
         <h2 className="text-xl font-semibold">Educational support, not medical care</h2>
         <ul className="mt-3 list-disc space-y-2 pl-5">
-          <li>HomePath offers educational frameworks for parents of autistic children. It is not a medical device.</li>
+          <li>Autism Plan offers educational frameworks for parents of autistic children. It is not a medical device.</li>
           <li>It does not diagnose, treat or monitor any condition, and it does not replace advice from your child’s clinicians.</li>
           <li>Please involve your child’s paediatrician, speech-language pathologist, occupational therapist and behavior specialist before starting or changing a programme.</li>
           <li>In an emergency or if anyone is in danger, contact your local emergency number first.</li>

@@ -1,3 +1,4 @@
+import { Icon3D, type IconName } from "@/components/Icon3D";
 import { CardThumb } from "@/components/PictureCard";
 import { symbolForText } from "@/data/symbolPairs";
 import type { ReactNode } from "react";
@@ -33,22 +34,27 @@ export function Card({
 export function PageTitle({
   eyebrow,
   title,
+  icon,
   children,
 }: {
   eyebrow?: string;
   title: string;
+  icon?: IconName;
   children?: ReactNode;
 }) {
   return (
-    <header className="mb-8">
-      {eyebrow ? (
-        <p className="inline-flex items-center gap-2 rounded-full bg-sage-100 px-3 py-1 text-sm font-medium text-spruce-700">
-          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-sage-500" />
-          {eyebrow}
-        </p>
-      ) : null}
-      <h1 className="mt-3 text-4xl font-semibold leading-[1.1] text-spruce-800 sm:text-5xl">{title}</h1>
-      {children ? <div className="mt-3 max-w-3xl text-lg text-ink-soft">{children}</div> : null}
+    <header className="mb-8 flex items-start gap-4">
+      {icon ? <Icon3D name={icon} size={72} className="hidden sm:block" /> : null}
+      <div>
+        {eyebrow ? (
+          <p className="inline-flex items-center gap-2 rounded-full bg-sage-100 px-3 py-1 text-sm font-medium text-spruce-700">
+            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-sage-500" />
+            {eyebrow}
+          </p>
+        ) : null}
+        <h1 className="mt-3 text-4xl font-semibold leading-[1.1] text-spruce-800 sm:text-5xl">{title}</h1>
+        {children ? <div className="mt-3 max-w-3xl text-lg text-ink-soft">{children}</div> : null}
+      </div>
     </header>
   );
 }

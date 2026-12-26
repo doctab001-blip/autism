@@ -1,4 +1,4 @@
-# HomePath Autism: Parent-Led Clinical Therapy Portal
+# Autism Plan: Parent-Led Clinical Therapy Portal
 
 Next.js (App Router) · TypeScript · Tailwind CSS v4. Deploys to Vercel with default settings.
 

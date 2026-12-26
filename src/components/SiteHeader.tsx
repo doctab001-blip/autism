@@ -2,17 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Icon3D, type IconName } from "@/components/Icon3D";
 import { ProfileSwitcher } from "@/components/ProfileSwitcher";
 
-const NAV = [
+const NAV: { href: string; label: string; icon?: IconName }[] = [
   { href: "/", label: "Blueprint" },
-  { href: "/plan", label: "My plan" },
+  { href: "/today", label: "Today", icon: "today" },
+  { href: "/path", label: "Goal path", icon: "collection" },
+  { href: "/plan", label: "Home plan" },
   { href: "/pillars", label: "Pillars" },
   { href: "/environment", label: "Environment" },
   { href: "/tracker", label: "ABC Tracker" },
   { href: "/progress", label: "Progress" },
   { href: "/board", label: "Child Board" },
-  { href: "/safety", label: "Safety" },
+  { href: "/safety", label: "Safety", icon: "safety" },
 ];
 
 export function SiteHeader() {
@@ -24,7 +27,7 @@ export function SiteHeader() {
           <span aria-hidden className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-sage-500 to-spruce-700 text-lg text-white shadow-card">
             ∞
           </span>
-          HomePath Autism
+          Autism Plan
         </Link>
         <nav aria-label="Main">
           <ul className="flex flex-wrap gap-1">
@@ -41,6 +44,7 @@ export function SiteHeader() {
                         : "text-ink-soft hover:bg-sage-100 hover:text-spruce-800"
                     }`}
                   >
+                    {item.icon ? <Icon3D name={item.icon} size={28} className="mr-2" /> : null}
                     {item.label}
                   </Link>
                 </li>

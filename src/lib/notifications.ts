@@ -34,8 +34,8 @@ async function show(label: string, tag: string) {
   const options = { body: `Time for: ${label}`, icon: "/icons/icon-192.png", tag };
   try {
     const registration = await navigator.serviceWorker?.getRegistration();
-    if (registration) await registration.showNotification("HomePath", options);
-    else new Notification("HomePath", options);
+    if (registration) await registration.showNotification("Autism Plan", options);
+    else new Notification("Autism Plan", options);
   } catch {
     /* some browsers refuse; the calendar file remains the reliable route */
   }

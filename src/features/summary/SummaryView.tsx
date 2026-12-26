@@ -109,7 +109,7 @@ export function SummaryView() {
           </button>
         </div>
         <p className="mt-2 text-sm text-ink-soft">
-          Nothing is sent by HomePath. You choose who receives the file, and a copy you send cannot be taken back.
+          Nothing is sent by Autism Plan. You choose who receives the file, and a copy you send cannot be taken back.
         </p>
         <p role="status" className="min-h-6 font-medium text-spruce-700">
           {message}
@@ -195,7 +195,7 @@ export function SummaryView() {
       ) : null}
 
       <p className="text-sm text-ink-soft">
-        Created by a parent with HomePath Autism, an educational tool. Please review these notes with your child’s
+        Created by a parent with Autism Plan, an educational tool. Please review these notes with your child’s
         clinicians before changing any plan.
       </p>
     </div>

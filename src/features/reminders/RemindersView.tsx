@@ -49,8 +49,8 @@ export function RemindersView() {
       setState({ ...state, alerts: true });
       setMessage(
         isNative()
-          ? "Reminders are on. They will sound even when HomePath is closed."
-          : "Alerts are on while HomePath is open.",
+          ? "Reminders are on. They will sound even when Autism Plan is closed."
+          : "Alerts are on while Autism Plan is open.",
       );
     } else if (permission === "unsupported") {
       setMessage("This browser can’t show alerts. Use the calendar file below instead.");
@@ -149,7 +149,7 @@ export function RemindersView() {
         <div className="mt-3 space-y-3">
           <p>
             <strong>Most reliable:</strong> download a calendar file and open it on your phone. Your
-            calendar app then repeats each reminder every week and alerts you even when HomePath is closed.
+            calendar app then repeats each reminder every week and alerts you even when Autism Plan is closed.
           </p>
           <button
             type="button"
@@ -160,8 +160,8 @@ export function RemindersView() {
             Download calendar file (.ics)
           </button>
           <p>
-            <strong>Also:</strong> reminder alerts. In the HomePath app they sound even when it is closed. On the
-            website they work only while HomePath is open in a tab or installed window, and may be late if the phone
+            <strong>Also:</strong> reminder alerts. In the Autism Plan app they sound even when it is closed. On the
+            website they work only while Autism Plan is open in a tab or installed window, and may be late if the phone
             pauses it.
           </p>
           <button type="button" className={btnSecondary} aria-pressed={state.alerts} onClick={() => void toggleAlerts()}>

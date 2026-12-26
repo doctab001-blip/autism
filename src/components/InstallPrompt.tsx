@@ -64,7 +64,7 @@ export function InstallPrompt() {
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-paper p-4">
       <p className="flex-1 basis-64 text-ink">
-        <strong>Keep HomePath on your home screen.</strong> It opens like an app and works without
+        <strong>Keep Autism Plan on your home screen.</strong> It opens like an app and works without
         internet.
         {ios && !event ? " On iPhone or iPad: tap Share, then “Add to Home Screen”." : ""}
       </p>

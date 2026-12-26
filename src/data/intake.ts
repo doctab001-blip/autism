@@ -1,5 +1,5 @@
 /**
- * HomePath intake: original, parent-friendly questions. NOT a diagnostic tool.
+ * Autism Plan intake: original, parent-friendly questions. NOT a diagnostic tool.
  *
  * The questions are written for this app. They are organised under the two
  * DSM-5-TR autism domains (social communication and interaction; restricted,
