@@ -55,7 +55,7 @@ export function DataBackup() {
           accept="application/json,.json"
           className="sr-only"
           tabIndex={-1}
-          aria-label="Choose a Autism Plan backup file"
+          aria-label="Choose a NextStep backup file"
           onChange={(e) => void onFile(e.target.files?.[0])}
         />
       </div>

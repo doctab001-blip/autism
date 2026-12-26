@@ -391,7 +391,7 @@ export function HomeView() {
             Welcome, and take your time
           </p>
           <h1 id="hero-h" className="mt-5 bg-gradient-to-b from-spruce-800 to-sage-600 bg-clip-text text-5xl font-semibold leading-[1.05] text-transparent sm:text-6xl">
-            Autism Plan
+            NextStep
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-soft">
             Evidence-informed home support that draws on BCBA, SLP and OT approaches,

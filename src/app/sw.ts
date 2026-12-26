@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 /**
- * Autism Plan service worker. Every page, script (including the clinical content) and public
+ * NextStep service worker. Every page, script (including the clinical content) and public
  * asset is precached at install, so the portal and child board work with no connection.
  * Nothing the family types passes through here; only the app itself is cached.
  */
@@ -57,7 +57,7 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-/** Tapping a routine reminder brings Autism Plan forward. */
+/** Tapping a routine reminder brings NextStep forward. */
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   event.waitUntil(

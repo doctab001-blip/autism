@@ -3,7 +3,7 @@ import { isNative, shareTextFile } from "@/lib/native";
 
 /** Opens the device's share sheet; falls back to saving a file. Returns a message for the screen. */
 export async function shareReport(filename: string, text: string): Promise<string> {
-  const title = "Autism Plan summary";
+  const title = "NextStep summary";
   try {
     if (isNative()) {
       await shareTextFile(filename, text, title);

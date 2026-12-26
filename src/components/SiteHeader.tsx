@@ -57,7 +57,7 @@ export function SiteHeader() {
             <span aria-hidden className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-white to-sage-100 shadow-card">
               <Icon3D name="milestone" size={34} />
             </span>
-            Autism Plan
+            NextStep
           </Link>
           {tabs("hidden md:block", "inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 font-medium", 24)}
           <Link

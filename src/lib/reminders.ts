@@ -41,12 +41,12 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
  * A calendar file (.ics) with one weekly repeating event per reminder, each with an alert at the
- * start time. Phones fire these reliably even when Autism Plan is closed. Times are “floating”, so
+ * start time. Phones fire these reliably even when NextStep is closed. Times are “floating”, so
  * they follow the phone’s own time zone.
  */
 export function remindersToIcs(items: Reminder[], now: Date): string {
   const stamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}00Z`;
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Autism Plan//Routine reminders//EN", "CALSCALE:GREGORIAN"];
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//NextStep//Routine reminders//EN", "CALSCALE:GREGORIAN"];
   items.forEach((r) => {
     const first = new Date(now);
     for (let i = 0; i < 7 && !r.days.includes(first.getDay()); i++) first.setDate(first.getDate() + 1);

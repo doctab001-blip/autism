@@ -4,7 +4,7 @@ import type { ProtocolKey } from "@/data/pathEvidence";
 
 /**
  * Goal paths: short daily practices grouped into a 4-week plan.
- * All wording is original to Autism Plan. Each practice points at an evidence-labelled
+ * All wording is original to NextStep. Each practice points at an evidence-labelled
  * protocol (see evidence.ts) so the badge and child-voice line stay consistent.
  * Educational content only; review with your child's clinical team.
  */

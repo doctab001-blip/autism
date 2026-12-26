@@ -22,7 +22,7 @@ export interface BackupFile {
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
-/** Every saved key Autism Plan owns, with a shape check. Anything else is refused. */
+/** Every saved key NextStep owns, with a shape check. Anything else is refused. */
 const CHECKS: Record<string, (v: unknown) => boolean> = {
   "homepath.profile.v1": (v) => isObject(v) && typeof v.age === "string" && typeof v.level === "string",
   "homepath.abc.logs.v1": isAbcLogList,
@@ -77,22 +77,22 @@ const fail = (error: string): ParsedBackup => ({ ok: false, error });
 
 /** Checks a chosen file before anything is written, so a bad file can never damage saved data. */
 export function parseBackup(text: string): ParsedBackup {
-  if (text.length > MAX_BYTES) return fail("That file is too large to be a Autism Plan backup.");
+  if (text.length > MAX_BYTES) return fail("That file is too large to be a NextStep backup.");
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch {
-    return fail("That file is not a Autism Plan backup (it could not be read).");
+    return fail("That file is not a NextStep backup (it could not be read).");
   }
   if (!isObject(raw) || (raw.app !== APP && raw.app !== LEGACY_APP) || raw.version !== 1 || !isObject(raw.data)) {
-    return fail("That file is not a Autism Plan backup, or it is from a newer version.");
+    return fail("That file is not a NextStep backup, or it is from a newer version.");
   }
   const entries = Object.entries(raw.data);
   if (entries.length === 0) return fail("This backup has no saved items in it.");
   const data: Record<string, string> = {};
   for (const [key, value] of entries) {
     if (!(key in CHECKS) || typeof value !== "string") {
-      return fail("This backup contains items that don’t belong to Autism Plan.");
+      return fail("This backup contains items that don’t belong to NextStep.");
     }
     let parsed: unknown;
     try {

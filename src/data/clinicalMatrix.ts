@@ -1,5 +1,5 @@
 /**
- * Autism Plan — typed clinical data layer.
+ * NextStep — typed clinical data layer.
  *
  * 3 age groups × 3 DSM-5 support levels = 9 profiles.
  * Content is an educational, parent-coaching framework drawn from commonly used,

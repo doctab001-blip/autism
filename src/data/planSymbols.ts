@@ -1,6 +1,6 @@
 /**
  * Registry of the flat-vector routine symbols in public/plan-symbols/.
- * All were drawn for Autism Plan from plain shapes. They are not taken from any
+ * All were drawn for NextStep from plain shapes. They are not taken from any
  * existing AAC symbol set. Add a file, add one line here.
  */
 

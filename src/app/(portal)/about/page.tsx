@@ -7,16 +7,16 @@ export const metadata: Metadata = { title: "About this tool" };
 export default function AboutPage() {
   return (
     <div className="space-y-6">
-      <PageTitle eyebrow="What Autism Plan is" title="About this tool" icon="first-then">
+      <PageTitle eyebrow="What NextStep is" title="About this tool" icon="first-then">
         <p className="mt-2 max-w-2xl text-lg text-ink-soft">
-          Please read this once. It explains what Autism Plan can and cannot do.
+          Please read this once. It explains what NextStep can and cannot do.
         </p>
       </PageTitle>
 
       <Card>
         <h2 className="text-xl font-semibold">Who made this</h2>
         <p className="mt-2">
-          Autism Plan was created by Dr Tabassum Akhtar, a physician: MBBS (2012) and MRCP(UK) (2022), with a
+          NextStep was created by Dr Tabassum Akhtar, a physician: MBBS (2012) and MRCP(UK) (2022), with a
           background in internal medicine.
         </p>
         <h3 className="mt-4 text-lg font-semibold">Clinical review</h3>
@@ -29,7 +29,7 @@ export default function AboutPage() {
       <Card>
         <h2 className="text-xl font-semibold">Educational support, not medical care</h2>
         <ul className="mt-3 list-disc space-y-2 pl-5">
-          <li>Autism Plan offers educational frameworks for parents of autistic children. It is not a medical device.</li>
+          <li>NextStep offers educational frameworks for parents of autistic children. It is not a medical device.</li>
           <li>It does not diagnose, treat or monitor any condition, and it does not replace advice from your child’s clinicians.</li>
           <li>Please involve your child’s paediatrician, speech-language pathologist, occupational therapist and behavior specialist before starting or changing a programme.</li>
           <li>In an emergency or if anyone is in danger, contact your local emergency number first.</li>

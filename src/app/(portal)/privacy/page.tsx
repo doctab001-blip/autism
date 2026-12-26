@@ -10,7 +10,7 @@ export default function PrivacyPage() {
     <div className="space-y-6">
       <PageTitle eyebrow="Your family’s information" title="Privacy" icon="safety">
         <p className="mt-2 max-w-2xl text-lg text-ink-soft">
-          Autism Plan is built so your child’s information never leaves your device. Last updated December 2026.
+          NextStep is built so your child’s information never leaves your device. Last updated December 2026.
         </p>
       </PageTitle>
 
@@ -50,9 +50,9 @@ export default function PrivacyPage() {
       <Card>
         <h2 className="text-xl font-semibold">What the website host can see</h2>
         <p className="mt-2">
-          When you open Autism Plan on the web, the company that hosts the site receives the usual technical request details,
+          When you open NextStep on the web, the company that hosts the site receives the usual technical request details,
           such as your IP address and browser type, in order to deliver the pages. That is separate from anything you enter in
-          Autism Plan, which stays on your device. Reminders in your phone’s calendar are handled by your own calendar app.
+          NextStep, which stays on your device. Reminders in your phone’s calendar are handled by your own calendar app.
         </p>
       </Card>
 
@@ -68,7 +68,7 @@ export default function PrivacyPage() {
       <Card>
         <h2 className="text-xl font-semibold">Children and your choices</h2>
         <p className="mt-2">
-          Autism Plan is for parents and carers. It does not collect anything from children or from adults, so there is no personal
+          NextStep is for parents and carers. It does not collect anything from children or from adults, so there is no personal
           data for us to access, correct or delete. You hold the only copy, and you control it with the backup, restore and erase
           buttons in the footer.
         </p>

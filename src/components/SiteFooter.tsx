@@ -14,7 +14,7 @@ export function SiteFooter() {
     <footer className="mt-16 border-t border-line bg-sage-50 max-md:pb-24 print:hidden">
       <div className="mx-auto max-w-6xl space-y-4 px-4 py-8 text-sm text-ink-soft">
         <p className="text-base text-ink">
-          <strong>Medical disclaimer.</strong> Autism Plan offers educational parent-coaching
+          <strong>Medical disclaimer.</strong> NextStep offers educational parent-coaching
           frameworks. It does not replace an individual diagnosis, a personalised support plan from
           your child’s clinicians, or emergency behavioral crisis care.
         </p>

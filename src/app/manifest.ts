@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Autism Plan",
-    short_name: "Autism Plan",
+    name: "NextStep",
+    short_name: "NextStep",
     description: "Parent-led, evidence-tiered home support for autistic children.",
     start_url: "/",
     display: "standalone",

@@ -1,4 +1,4 @@
-# Store readiness checklist (Autism Plan)
+# Store readiness checklist (NextStep)
 
 Internal notes for preparing App Store / Google Play submissions. Requirements change: re-check each
 store's current policy pages before submitting.
