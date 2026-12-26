@@ -8,7 +8,7 @@ const CONTACT = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 export default function PrivacyPage() {
   return (
     <div className="space-y-6">
-      <PageTitle eyebrow="Your family’s information" title="Privacy">
+      <PageTitle eyebrow="Your family’s information" title="Privacy" icon="safety">
         <p className="mt-2 max-w-2xl text-lg text-ink-soft">
           Autism Plan is built so your child’s information never leaves your device. Last updated December 2026.
         </p>

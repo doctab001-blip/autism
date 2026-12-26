@@ -13,7 +13,7 @@ import {
 } from "@/components/ui";
 import { DisciplinePill, type Discipline } from "@/components/ClinicalPills";
 import { PrognosisCard } from "@/components/PrognosisCard";
-import { SafeImage } from "@/components/SafeImage";
+import { Icon3D, type IconName } from "@/components/Icon3D";
 import { CardStrip, CardThumb } from "@/components/PictureCard";
 import { symbolSrc } from "@/data/symbols";
 import { symbolForText } from "@/data/symbolPairs";
@@ -25,37 +25,28 @@ import { useLocalStorage } from "@/lib/useLocalStorage";
 
 /* ----------------------------- Visual headers ----------------------------- */
 
+const BANNER_ICON: Record<Discipline, IconName> = {
+  speech: "ask-card",
+  behavior: "first-then",
+  sensory: "heavy-work",
+  social: "follow-lead",
+};
+
 function PillarBanner({
-  photo,
   discipline,
   caption,
 }: {
-  photo?: { src: string; alt: string; position?: string };
+  photo?: unknown;
   discipline: Discipline;
   caption: string;
 }) {
   return (
-    <div className="print:hidden">
-      {photo ? (
-        <div className="relative">
-          <SafeImage
-            src={photo.src}
-            alt={photo.alt}
-            position={photo.position}
-            className="h-40 w-full rounded-xl"
-            sizes="(min-width: 1152px) 1100px, 100vw"
-          />
-          <div className="absolute bottom-3 left-3 flex flex-wrap items-center gap-2 rounded-full bg-paper/90 p-1 pr-3 backdrop-blur-md">
-            <DisciplinePill discipline={discipline} />
-            <span className="text-sm font-medium text-ink">{caption}</span>
-          </div>
-        </div>
-      ) : (
-        <div className="flex flex-wrap items-center gap-2">
-          <DisciplinePill discipline={discipline} />
-          <span className="text-sm font-medium text-ink-soft">{caption}</span>
-        </div>
-      )}
+    <div className="glass flex flex-wrap items-center gap-4 rounded-3xl p-4 print:hidden">
+      <Icon3D name={BANNER_ICON[discipline]} size={64} />
+      <div className="flex flex-col items-start gap-1.5">
+        <DisciplinePill discipline={discipline} />
+        <span className="text-sm font-medium text-ink-soft">{caption}</span>
+      </div>
     </div>
   );
 }
@@ -557,7 +548,7 @@ export function PillarsView() {
 
   return (
     <div>
-      <PageTitle eyebrow={profile.title} title="Clinical pillars">
+      <PageTitle eyebrow={profile.title} title="Clinical pillars" icon="collection">
         Four interactive modules, adapted to your child’s age group and support level.
       </PageTitle>
       <Tabs tabs={tabs} active={active} onChange={setActive} label="Clinical pillars" />

@@ -65,7 +65,7 @@ export function RemindersView() {
 
   return (
     <div className="space-y-6">
-      <PageTitle eyebrow="Predictable days" title="Routine reminders">
+      <PageTitle eyebrow="Predictable days" title="Routine reminders" icon="timer">
         <p className="mt-2 max-w-2xl text-lg text-ink-soft">
           Set gentle reminders for the home routine. Everything stays on this device.
         </p>

@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "About this tool" };
 export default function AboutPage() {
   return (
     <div className="space-y-6">
-      <PageTitle eyebrow="What Autism Plan is" title="About this tool">
+      <PageTitle eyebrow="What Autism Plan is" title="About this tool" icon="first-then">
         <p className="mt-2 max-w-2xl text-lg text-ink-soft">
           Please read this once. It explains what Autism Plan can and cannot do.
         </p>

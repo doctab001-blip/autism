@@ -147,7 +147,7 @@ export function IntakeWizard() {
 
   return (
     <div>
-      <PageTitle eyebrow="About 3 minutes" title="Set up your child’s home plan">
+      <PageTitle eyebrow="About 3 minutes" title="Set up your child’s home plan" icon="choose-two">
         <p>
           Your answers stay on this device. Nothing is sent anywhere, and you can change or erase them at any time.
         </p>

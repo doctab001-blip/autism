@@ -37,7 +37,7 @@ export function PlanView() {
 
   return (
     <div className="space-y-10">
-      <PageTitle eyebrow="Home plan" title={name ? `${name}’s home plan` : "Your home plan"}>
+      <PageTitle eyebrow="Home plan" title={name ? `${name}’s home plan` : "Your home plan"} icon="plan">
         <p>
           Short steps for each day, matched to {profile.title}. These are suggestions to try, not promises. Every
           child is different.

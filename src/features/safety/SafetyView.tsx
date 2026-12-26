@@ -78,7 +78,7 @@ export function SafetyView() {
   return (
     <div className="space-y-10">
       <div className={scope === "all" ? "" : "print:hidden"}>
-        <PageTitle eyebrow="Safety & safeguards" title="Clinical safety, co-occurring conditions and provider checks">
+        <PageTitle eyebrow="Safety & safeguards" title="Clinical safety, co-occurring conditions and provider checks" icon="safety">
           Autism is a lifelong neurodevelopmental difference. Good support builds skills and
           communication access, and checks for health needs that sit alongside autism. These tools
           help you ask good questions. They do not replace your child’s clinicians.

@@ -55,7 +55,7 @@ export function SummaryView() {
   return (
     <div className="one-page space-y-6">
       <PrintOpenDetails />
-      <PageTitle eyebrow="For your appointment" title="Summary for your child’s therapist">
+      <PageTitle eyebrow="For your appointment" title="Summary for your child’s therapist" icon="ask-card">
         <p className="mt-2 max-w-2xl text-lg text-ink-soft">
           A one-page snapshot of what you have logged, to print, save as a PDF or share. It shows patterns for
           discussion. It is not a diagnosis.

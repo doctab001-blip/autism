@@ -10,10 +10,8 @@ import {
   inputClass,
 } from "@/components/ui";
 import { DisciplinePill } from "@/components/ClinicalPills";
-import { SafeImage } from "@/components/SafeImage";
 import { CardStrip } from "@/components/PictureCard";
 import { useProfile } from "@/context/ProfileContext";
-import { IMAGERY } from "@/data/imagery";
 import {
   ENVIRONMENT_AGE_TIPS,
   ENVIRONMENT_LEVEL_TIPS,
@@ -358,16 +356,10 @@ export function EnvironmentView() {
   return (
     <div className="space-y-14">
       <div className="print:hidden">
-        <PageTitle eyebrow={profile.title} title="Home environment">
+        <PageTitle eyebrow={profile.title} title="Home environment" icon="calm-corner">
           A predictable, low-sensory home makes every therapy minute work harder. Complete the
           checklist, then build a daily sensory diet.
         </PageTitle>
-        <SafeImage
-          src={IMAGERY.environment.src}
-          alt={IMAGERY.environment.alt}
-          className="mt-6 h-56 w-full sm:h-72"
-          sizes="(min-width: 1152px) 1100px, 100vw"
-        />
       </div>
       <div className="print:hidden">
         <Checklist />

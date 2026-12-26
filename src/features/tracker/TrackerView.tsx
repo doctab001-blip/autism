@@ -256,7 +256,7 @@ export function TrackerView() {
   return (
     <div className="space-y-10">
       <DisciplinePill discipline="behavior" />
-      <PageTitle eyebrow={profile.title} title="ABC behavior tracker">
+      <PageTitle eyebrow={profile.title} title="ABC behavior tracker" icon="feeling-faces">
         Record what happened before (Antecedent), what the child did (Behavior) and what happened
         after (Consequence). The tracker looks for the likely function and suggests replacement
         skills for {profile.title}. Logs stay on this device.

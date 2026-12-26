@@ -31,7 +31,7 @@ export function ProgressView() {
 
   return (
     <div className="space-y-6">
-      <PageTitle eyebrow="Seeing the change" title="Progress">
+      <PageTitle eyebrow="Seeing the change" title="Progress" icon="milestone">
         <p className="mt-2 max-w-2xl text-lg text-ink-soft">
           Small steps add up. These charts come only from what you have logged on this device.
           Patterns are for discussion with your child’s clinicians, not a verdict.
