@@ -215,6 +215,37 @@ export function TodayView() {
         </Card>
       ) : main ? (
         <div className="space-y-4">
+          <div className="glass rounded-3xl p-4">
+            <p className="font-semibold text-spruce-800">
+              <span aria-hidden>⭐ </span>
+              {Object.keys(state.finished).length} of {FEEL_STEADY.days.length} stars collected
+            </p>
+            <ol aria-label={`Week ${week.week}`} className="mt-2 grid grid-cols-7 gap-1">
+              {FEEL_STEADY.days
+                .filter((d) => weekOf(d.day) === week.week)
+                .map((d) => {
+                  const done = !!state.finished[String(d.day)];
+                  const now = d.day === currentDay.day;
+                  return (
+                    <li
+                      key={d.day}
+                      aria-current={now ? "step" : undefined}
+                      className={`grid h-10 place-items-center rounded-full text-sm font-bold ${
+                        done
+                          ? "bg-sage-100 text-spruce-800"
+                          : now
+                            ? "bg-spruce-700 text-white"
+                            : "border border-line text-ink-soft"
+                      }`}
+                    >
+                      <span className="sr-only">Day </span>
+                      {done ? "⭐" : d.day}
+                      {done ? <span className="sr-only"> {d.day} done</span> : null}
+                    </li>
+                  );
+                })}
+            </ol>
+          </div>
           <Card>
             <h2 className="text-2xl font-bold">Your plan for today</h2>
             <p className="mt-1 text-ink-soft">
@@ -271,7 +302,9 @@ export function TodayView() {
       ) : null}
 
       <Card className="mt-6">
-        <label htmlFor="day-note" className="text-lg font-semibold">
+        <details>
+        <summary className="min-h-11 cursor-pointer text-lg font-semibold">Add a note or finish the day yourself</summary>
+        <label htmlFor="day-note" className="mt-2 block font-semibold">
           Today’s note
         </label>
         <p className="text-sm text-ink-soft">
@@ -300,6 +333,7 @@ export function TodayView() {
         {!ready ? (
           <p className="mt-2 text-sm text-ink-soft">Run the session, or mark the exercise done, to finish the day.</p>
         ) : null}
+        </details>
       </Card>
 
       <ChildVoice />

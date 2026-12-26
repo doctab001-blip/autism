@@ -3,7 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Card, PageTitle, btnPrimary, btnSecondary, inputClass } from "@/components/ui";
+import { Icon3D } from "@/components/Icon3D";
+import { usePathState } from "@/features/path/usePathState";
+import { gameForDay, GAME_MINUTES } from "@/data/games";
+import { FEEL_STEADY, PRACTICES } from "@/data/paths";
+import { Card, btnPrimary, btnSecondary, inputClass } from "@/components/ui";
 import { useProfile } from "@/context/ProfileContext";
 import { LEVEL_META, type SupportLevel } from "@/data/clinicalMatrix";
 import {
@@ -19,15 +23,13 @@ import {
   QUESTIONS,
   scoreIntake,
   type Answer,
-  type AgeBand,
-  type CommStyle,
   type ConcernId,
-  type Domain,
   type StoredIntake,
 } from "@/data/intake";
 import { useIntake } from "@/lib/useIntake";
 
-const STEPS = ["About your child", "Support check", "Priorities", "Your result"] as const;
+/** One screen per step, so there is only ever one thing to answer. */
+const STEPS = ["name", "band", "comm", ...QUESTIONS.map((q) => q.id), "concerns", "extras", "result"];
 
 const DEFAULTS: StoredIntake = {
   nickname: "",
@@ -42,43 +44,33 @@ const DEFAULTS: StoredIntake = {
   completedAt: "",
 };
 
-/** Native radio styled as a card. The input stays focusable and visible on focus. */
-function ChoiceCard({
-  type,
-  name,
-  checked,
+/** A big tappable answer. */
+function Choice({
+  selected,
   disabled,
-  onChange,
+  onClick,
   title,
   hint,
 }: {
-  type: "radio" | "checkbox";
-  name: string;
-  checked: boolean;
+  selected: boolean;
   disabled?: boolean;
-  onChange: () => void;
+  onClick: () => void;
   title: string;
   hint?: string;
 }) {
   return (
-    <label
-      className={`relative flex min-h-12 cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-spruce-700 ${
-        checked ? "border-spruce-700 bg-sage-100" : "border-line bg-paper hover:border-sage-500"
-      } ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
+    <button
+      type="button"
+      aria-pressed={selected}
+      disabled={disabled}
+      onClick={onClick}
+      className={`block min-h-14 w-full rounded-2xl border p-4 text-left transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${
+        selected ? "border-spruce-700 bg-sage-100" : "border-line bg-paper hover:border-sage-500"
+      }`}
     >
-      <input
-        type={type}
-        name={name}
-        checked={checked}
-        disabled={disabled}
-        onChange={onChange}
-        className="mt-1 h-5 w-5 shrink-0 accent-[#1e4d3b]"
-      />
-      <span>
-        <span className="block text-base font-semibold text-spruce-800">{title}</span>
-        {hint ? <span className="block text-sm text-ink-soft">{hint}</span> : null}
-      </span>
-    </label>
+      <span className="block text-lg font-semibold text-spruce-800">{title}</span>
+      {hint ? <span className="block text-sm text-ink-soft">{hint}</span> : null}
+    </button>
   );
 }
 
@@ -111,6 +103,7 @@ export function IntakeWizard() {
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<Partial<StoredIntake>>({});
   const [levelChoice, setLevelChoice] = useState<SupportLevel | null>(null);
+  const { start } = usePathState();
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   // Saved answers show first so a parent can edit them; unsaved edits sit on top.
@@ -124,7 +117,6 @@ export function IntakeWizard() {
   }, [step]);
 
   const result = useMemo(() => scoreIntake(data.answers), [data.answers]);
-  const answeredAll = QUESTIONS.every((q) => data.answers[q.id] !== undefined);
   const level = levelChoice ?? result.overall;
 
   const set = <K extends keyof StoredIntake>(key: K, value: StoredIntake[K]) =>
@@ -138,251 +130,204 @@ export function IntakeWizard() {
   };
 
   const band = AGE_BANDS.find((b) => b.id === toAgeBand(data.band)) ?? AGE_BANDS[0];
-  const canNext = step === 0 ? true : step === 1 ? answeredAll : step === 2 ? data.concerns.length >= 1 : true;
+  const id = STEPS[step];
+  const q = QUESTIONS.find((x) => x.id === id);
+  const next = () => setStep((n) => Math.min(n + 1, STEPS.length - 1));
+  const first = PRACTICES[FEEL_STEADY.days[0].core[0]];
+  const game = gameForDay(1, data.concerns);
 
   function finish() {
     saveIntake({ ...data, band: band.id, nickname: data.nickname.trim(), level, completedAt: new Date().toISOString() });
     setBoth(band.id, level);
+    start();
     router.push("/today");
   }
 
+  const title =
+    q?.text ??
+    {
+      name: "What should we call your child?",
+      band: "How old is your child?",
+      comm: "How does your child mostly communicate?",
+      concerns: `What would help most? Choose 1 to ${MAX_CONCERNS}.`,
+      extras: "Anything else we should know?",
+      result: "Your plan is ready",
+    }[id];
+
   return (
-    <div>
-      <PageTitle eyebrow="About 3 minutes" title="Set up your child’s home plan" icon="choose-two">
-        <p>
-          Your answers stay on this device. Nothing is sent anywhere, and you can change or erase them at any time.
-        </p>
-      </PageTitle>
-
-      <nav aria-label="Progress" className="mb-6">
-        <ol className="flex flex-wrap gap-2">
-          {STEPS.map((label, i) => (
-            <li
-              key={label}
-              aria-current={i === step ? "step" : undefined}
-              className={`rounded-full px-4 py-2 text-sm font-medium ${
-                i === step ? "bg-spruce-700 text-white" : i < step ? "bg-sage-100 text-spruce-800" : "border border-line text-ink-soft"
-              }`}
-            >
-              {i + 1}. {label}
-            </li>
-          ))}
-        </ol>
-      </nav>
-
-      <Card>
-        <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold text-spruce-800 outline-none">
-          {STEPS[step]}
+    <div className="mx-auto max-w-xl">
+      <h1 className="sr-only">Set up your child’s home plan</h1>
+      <progress
+        className="h-2 w-full appearance-none overflow-hidden rounded-full bg-line [&::-moz-progress-bar]:bg-[#244b8a] [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:bg-[#244b8a]"
+        max={STEPS.length}
+        value={step + 1}
+        aria-label={`Step ${step + 1} of ${STEPS.length}`}
+      />
+      <Card className="mt-4">
+        {q ? (
+          <p className="text-sm font-semibold text-calm-700">
+            {DOMAIN_LABEL[q.domain]} · last month, compared with children the same age
+          </p>
+        ) : null}
+        <h2 ref={headingRef} tabIndex={-1} className="mt-1 text-2xl font-semibold text-spruce-800 outline-none">
+          {title}
         </h2>
 
-        {step === 0 ? (
-          <div className="mt-5 space-y-6">
-            <Field label="First name or nickname" hint="Optional. Used only to personalise this plan on your device.">
+        <div className="mt-5 space-y-3">
+          {id === "name" ? (
+            <Field label="First name or nickname" hint="Optional. Stays on this device.">
               <input
                 className={inputClass}
                 value={data.nickname}
                 maxLength={30}
                 autoComplete="off"
                 onChange={(e) => set("nickname", e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && next()}
               />
             </Field>
-            <fieldset>
-              <legend className="text-base font-semibold text-spruce-800">Age group</legend>
-              <div className="mt-2 grid gap-3 sm:grid-cols-2">
-                {AGE_BANDS.map((b) => (
-                  <ChoiceCard
-                    key={b.id}
-                    type="radio"
-                    name="band"
-                    checked={band.id === b.id}
-                    onChange={() => set("band", b.id as AgeBand)}
-                    title={b.label}
-                    hint={b.range}
-                  />
-                ))}
-              </div>
-            </fieldset>
-            <fieldset>
-              <legend className="text-base font-semibold text-spruce-800">How does your child mostly communicate?</legend>
-              <div className="mt-2 grid gap-3 sm:grid-cols-2">
-                {COMM_STYLES.map((c) => (
-                  <ChoiceCard
-                    key={c.id}
-                    type="radio"
-                    name="comm"
-                    checked={data.comm === c.id}
-                    onChange={() => set("comm", c.id as CommStyle)}
-                    title={c.label}
-                    hint={c.hint}
-                  />
-                ))}
-              </div>
-            </fieldset>
-          </div>
-        ) : null}
+          ) : null}
 
-        {step === 1 ? (
-          <div className="mt-5 space-y-6">
-            <Disclaimer />
-            <p className="text-base text-ink-soft">
-              Think about the last month and about children of the same age. Choose the answer that fits best. “Not
-              sure” is fine.
-            </p>
-            {(["social", "behavior"] as Domain[]).map((domain) => (
-              <section key={domain} aria-labelledby={`dom-${domain}`}>
-                <h3 id={`dom-${domain}`} className="text-xl font-semibold text-spruce-800">
-                  {DOMAIN_LABEL[domain]}
-                </h3>
-                <div className="mt-3 space-y-4">
-                  {QUESTIONS.filter((q) => q.domain === domain).map((q) => (
-                    <fieldset key={q.id} className="rounded-2xl border border-line p-4">
-                      <legend className="px-1 text-base font-medium text-ink">{q.text}</legend>
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        {ANSWER_OPTIONS.map((o) => (
-                          <label
-                            key={String(o.value)}
-                            className={`inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full border px-4 text-base has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-spruce-700 ${
-                              data.answers[q.id] === o.value
-                                ? "border-spruce-700 bg-sage-100 font-semibold text-spruce-800"
-                                : "border-line bg-paper text-ink-soft hover:border-sage-500"
-                            }`}
-                          >
-                            <input
-                              type="radio"
-                              name={q.id}
-                              checked={data.answers[q.id] === o.value}
-                              onChange={() => setAnswer(q.id, o.value)}
-                              className="h-4 w-4 accent-[#1e4d3b]"
-                            />
-                            {o.label}
-                          </label>
-                        ))}
-                      </div>
-                    </fieldset>
-                  ))}
-                </div>
-              </section>
-            ))}
-            <p className="text-sm text-ink-soft" role="status">
-              {QUESTIONS.filter((q) => data.answers[q.id] !== undefined).length} of {QUESTIONS.length} answered
-            </p>
-          </div>
-        ) : null}
+          {id === "band"
+            ? AGE_BANDS.map((b) => (
+                <Choice
+                  key={b.id}
+                  selected={band.id === b.id}
+                  onClick={() => {
+                    set("band", b.id);
+                    next();
+                  }}
+                  title={b.label}
+                  hint={b.range}
+                />
+              ))
+            : null}
 
-        {step === 2 ? (
-          <div className="mt-5 space-y-6">
-            <fieldset>
-              <legend className="text-base font-semibold text-spruce-800">
-                What would help most right now? Choose 1 to {MAX_CONCERNS}.
-              </legend>
-              <div className="mt-2 grid gap-3 sm:grid-cols-2">
-                {CONCERNS.map((c) => (
-                  <ChoiceCard
-                    key={c.id}
-                    type="checkbox"
-                    name="concerns"
-                    checked={data.concerns.includes(c.id)}
-                    disabled={!data.concerns.includes(c.id) && data.concerns.length >= MAX_CONCERNS}
-                    onChange={() => toggleConcern(c.id)}
-                    title={c.label}
-                    hint={c.hint}
-                  />
+          {id === "comm"
+            ? COMM_STYLES.map((c) => (
+                <Choice
+                  key={c.id}
+                  selected={data.comm === c.id}
+                  onClick={() => {
+                    set("comm", c.id);
+                    next();
+                  }}
+                  title={c.label}
+                  hint={c.hint}
+                />
+              ))
+            : null}
+
+          {q
+            ? ANSWER_OPTIONS.map((o) => (
+                <Choice
+                  key={`${q.id}-${o.value}`}
+                  selected={data.answers[q.id] === o.value}
+                  onClick={() => {
+                    setAnswer(q.id, o.value);
+                    next();
+                  }}
+                  title={o.label}
+                />
+              ))
+            : null}
+
+          {id === "concerns"
+            ? CONCERNS.map((c) => (
+                <Choice
+                  key={c.id}
+                  selected={data.concerns.includes(c.id)}
+                  disabled={!data.concerns.includes(c.id) && data.concerns.length >= MAX_CONCERNS}
+                  onClick={() => toggleConcern(c.id)}
+                  title={`${data.concerns.includes(c.id) ? "✓ " : ""}${c.label}`}
+                  hint={c.hint}
+                />
+              ))
+            : null}
+
+          {id === "extras" ? (
+            <>
+              <p className="text-ink-soft">All optional. Skip if you like.</p>
+              <Field label="Current therapies or supports" hint="For example speech therapy once a week">
+                <textarea className={inputClass} rows={2} maxLength={300} value={data.therapies} onChange={(e) => set("therapies", e.target.value)} />
+              </Field>
+              <Field label="Home or time limits" hint="For example small flat, two other children, evenings only">
+                <textarea className={inputClass} rows={2} maxLength={300} value={data.constraints} onChange={(e) => set("constraints", e.target.value)} />
+              </Field>
+              <Field label="Known triggers" hint="For example hand dryers, supermarket, leaving the park">
+                <textarea className={inputClass} rows={2} maxLength={300} value={data.triggers} onChange={(e) => set("triggers", e.target.value)} />
+              </Field>
+            </>
+          ) : null}
+
+          {id === "result" ? (
+            <div className="space-y-5">
+              <ul className="space-y-3">
+                {[
+                  { icon: first.icon, label: "Day 1 exercise", title: first.title, mins: first.minutes },
+                  { icon: game.icon, label: "Day 1 movement game", title: game.title, mins: GAME_MINUTES },
+                ].map((p) => (
+                  <li key={p.label} className="flex items-center gap-3 rounded-2xl border border-line bg-canvas p-3">
+                    <Icon3D name={p.icon} size={56} />
+                    <div>
+                      <p className="text-sm font-semibold text-calm-700">
+                        {p.label} · {p.mins} min
+                      </p>
+                      <p className="font-bold">{p.title}</p>
+                    </div>
+                  </li>
                 ))}
-              </div>
-              <p className="mt-2 text-sm text-ink-soft" role="status">
-                {data.concerns.length} of {MAX_CONCERNS} chosen
-              </p>
-            </fieldset>
-            <Field label="Current therapies or supports (optional)" hint="For example speech therapy once a week">
-              <textarea className={inputClass} rows={2} maxLength={300} value={data.therapies} onChange={(e) => set("therapies", e.target.value)} />
-            </Field>
-            <Field label="Home or time limits (optional)" hint="For example small flat, two other children, evenings only">
-              <textarea className={inputClass} rows={2} maxLength={300} value={data.constraints} onChange={(e) => set("constraints", e.target.value)} />
-            </Field>
-            <Field label="Known triggers (optional)" hint="For example hand dryers, supermarket, leaving the park">
-              <textarea className={inputClass} rows={2} maxLength={300} value={data.triggers} onChange={(e) => set("triggers", e.target.value)} />
-            </Field>
-          </div>
-        ) : null}
-
-        {step === 3 ? (
-          <div className="mt-5 space-y-6">
-            <Disclaimer />
-            <div>
-              <p className="text-lg text-ink">
-                Based on your answers, the closest plan is{" "}
-                <strong className="text-spruce-800">{LEVEL_META[result.overall].short}</strong>
-                {data.nickname.trim() ? ` for ${data.nickname.trim()}` : ""} in the {band.label.toLowerCase()} age group.
-              </p>
-              <ul className="mt-3 space-y-1 text-base text-ink-soft">
-                {(["social", "behavior"] as Domain[]).map((d) => {
-                  const r = result[d];
-                  return (
-                    <li key={d}>
-                      {DOMAIN_LABEL[d]}: <strong className="text-ink">{LEVEL_META[r.level].short}</strong>
-                      {r.score === null ? " (no answers)" : ` (${r.answered} of ${r.total} answered)`}
-                    </li>
-                  );
-                })}
               </ul>
-              <p className="mt-3 text-sm text-ink-soft">
-                The higher of the two areas sets the plan. {BAND_NOTE}
+              <p>
+                The closest match is <strong>{LEVEL_META[result.overall].short}</strong>
+                {data.nickname.trim() ? ` for ${data.nickname.trim()}` : ""}, {band.label.toLowerCase()}. {BAND_NOTE}
               </p>
               {result.lowConfidence ? (
-                <p className="mt-3 rounded-xl bg-sage-50 p-3 text-base text-spruce-800">
-                  Several answers were “not sure”, so this estimate is less reliable. Choose the level that feels closest
-                  below.
+                <p className="rounded-xl bg-sage-50 p-3 text-spruce-800">
+                  Several answers were missing or “not sure”, so choose the level that feels closest.
                 </p>
               ) : null}
-            </div>
-            <fieldset>
-              <legend className="text-base font-semibold text-spruce-800">
-                Use this level for the plan (you know your child best)
-              </legend>
-              <div className="mt-2 grid gap-3 sm:grid-cols-3">
+              <div role="group" aria-label="Level to use (you know your child best)" className="grid gap-2 sm:grid-cols-3">
                 {(["level1", "level2", "level3"] as SupportLevel[]).map((l) => (
-                  <ChoiceCard
+                  <Choice
                     key={l}
-                    type="radio"
-                    name="level"
-                    checked={level === l}
-                    onChange={() => setLevelChoice(l)}
+                    selected={level === l}
+                    onClick={() => setLevelChoice(l)}
                     title={LEVEL_META[l].short}
                     hint={LEVEL_META[l].label.split("— ")[1]}
                   />
                 ))}
               </div>
-            </fieldset>
-          </div>
-        ) : null}
+              <Disclaimer />
+            </div>
+          ) : null}
+        </div>
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex gap-3">
-            {step > 0 ? (
-              <button type="button" className={btnSecondary} onClick={() => setStep(step - 1)}>
-                Back
-              </button>
-            ) : (
-              <Link href="/" className={btnSecondary}>
-                Skip for now
-              </Link>
-            )}
-          </div>
-          {step < STEPS.length - 1 ? (
-            <button type="button" className={btnPrimary} disabled={!canNext} onClick={() => setStep(step + 1)}>
-              Next
+        <div className="mt-6 flex flex-wrap justify-between gap-3">
+          {step > 0 ? (
+            <button type="button" className={btnSecondary} onClick={() => setStep(step - 1)}>
+              Back
             </button>
           ) : (
-            <button type="button" className={btnPrimary} onClick={finish}>
-              Save and start today
-            </button>
+            <Link href="/" className={btnSecondary}>
+              Not now
+            </Link>
           )}
+          {id === "result" ? (
+            <button type="button" className={btnPrimary} onClick={finish}>
+              Start day 1
+            </button>
+          ) : id === "name" || id === "extras" || id === "concerns" || (q && data.answers[q.id] !== undefined) ? (
+            <button
+              type="button"
+              className={btnPrimary}
+              disabled={id === "concerns" && data.concerns.length < 1}
+              onClick={next}
+            >
+              Next
+            </button>
+          ) : null}
         </div>
-        {!canNext ? (
-          <p className="mt-3 text-sm text-ink-soft" role="status">
-            {step === 1 ? "Answer every question to continue. “Not sure” counts." : "Choose at least one priority to continue."}
-          </p>
-        ) : null}
+        {q && step === 3 ? <p className="mt-4 text-sm text-ink-soft">{DISCLAIMER}</p> : null}
       </Card>
     </div>
   );

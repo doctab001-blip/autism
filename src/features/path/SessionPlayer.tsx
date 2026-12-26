@@ -8,7 +8,11 @@ import { GAME_MINUTES, type MovementGame } from "@/data/games";
 import type { Practice } from "@/data/paths";
 
 export type Feeling = "Enjoyed it" | "It was OK" | "It was hard";
-const FEELINGS: Feeling[] = ["Enjoyed it", "It was OK", "It was hard"];
+const FEELINGS: { label: Feeling; face: string }[] = [
+  { label: "Enjoyed it", face: "😊" },
+  { label: "It was OK", face: "😐" },
+  { label: "It was hard", face: "😟" },
+];
 
 /** A quiet optional timer: no alarm, it just says when the time is up. */
 function GameTimer() {
@@ -74,7 +78,7 @@ export function SessionPlayer({
         <div className="flex flex-col items-center gap-4 text-center">
           <Icon3D name="milestone" size={96} />
           <h2 ref={heading} tabIndex={-1} className="text-3xl font-bold">
-            Day {day} done
+            <span aria-hidden>⭐ </span>Day {day} done
           </h2>
           <p className="max-w-md text-lg text-ink-soft">
             You showed up and practised together. That counts, however it went.
@@ -159,18 +163,22 @@ export function SessionPlayer({
           <h2 ref={heading} tabIndex={-1} className="text-2xl font-bold">
             How did it go for your child?
           </h2>
-          <div className="mt-4 flex flex-wrap gap-3">
+          <p className="mt-1 text-ink-soft">Let your child point or tap if they want to.</p>
+          <div className="mt-4 grid grid-cols-3 gap-3">
             {FEELINGS.map((f) => (
               <button
-                key={f}
+                key={f.label}
                 type="button"
-                className={btnSecondary}
+                className={`${btnSecondary} !flex-col !rounded-2xl !px-2 !py-4`}
                 onClick={() => {
-                  setFeeling(f);
-                  onComplete(f);
+                  setFeeling(f.label);
+                  onComplete(f.label);
                 }}
               >
-                {f}
+                <span aria-hidden className="text-4xl">
+                  {f.face}
+                </span>
+                {f.label}
               </button>
             ))}
           </div>

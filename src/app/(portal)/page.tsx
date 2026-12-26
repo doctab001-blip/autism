@@ -1,5 +1,5 @@
-import { HomeView } from "@/features/home/HomeView";
+import { WelcomeView } from "@/features/home/WelcomeView";
 
 export default function HomePage() {
-  return <HomeView />;
+  return <WelcomeView />;
 }
