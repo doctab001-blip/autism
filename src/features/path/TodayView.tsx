@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ChildVoice, EvidenceBadge } from "@/components/Evidence";
 import { Icon3D } from "@/components/Icon3D";
+import { StepPicture } from "@/components/StepPicture";
 import { BulletList, Card, PageTitle, btnPrimary, btnSecondary, inputClass } from "@/components/ui";
 import { useProfile } from "@/context/ProfileContext";
 import { AGE_META } from "@/data/clinicalMatrix";
@@ -34,7 +35,7 @@ function PracticeCard({
     <Card as="article" className={done ? "border-sage-300 bg-sage-50" : ""}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-4">
-          <Icon3D name={practice.icon} size={72} />
+          <StepPicture id={practice.id} step={0} className="h-24 w-24 shrink-0" />
           <div>
             <p className="text-sm font-semibold uppercase tracking-wide text-calm-700">
               {optional ? "Optional · " : ""}
@@ -59,8 +60,11 @@ function PracticeCard({
           <div>
             <h4 className="font-semibold">Steps</h4>
             <ol className="mt-1 list-decimal space-y-2 pl-6">
-              {practice.steps.map((s) => (
-                <li key={s}>{s}</li>
+              {practice.steps.map((s, i) => (
+                <li key={s}>
+                  {s}
+                  <StepPicture id={practice.id} step={i + 1} className="mt-2 w-full max-w-60" />
+                </li>
               ))}
             </ol>
           </div>
@@ -261,13 +265,13 @@ export function TodayView() {
                 to match the plan to your child.
               </p>
             )}
-            <ol className="mt-4 grid gap-3 sm:grid-cols-2">
+            <ol className="mt-4 grid grid-cols-2 gap-3">
               {[
-                { n: "1 · Exercise", title: main.title, icon: main.icon, mins: main.minutes },
-                { n: "2 · Movement game", title: game.title, icon: game.icon, mins: GAME_MINUTES },
+                { n: "1 · Exercise", title: main.title, id: main.id, mins: main.minutes },
+                { n: "2 · Movement", title: game.title, id: game.id, mins: GAME_MINUTES },
               ].map((part) => (
-                <li key={part.n} className="flex items-center gap-3 rounded-xl border border-line bg-canvas p-3">
-                  <Icon3D name={part.icon} size={64} />
+                <li key={part.n} className="overflow-hidden rounded-2xl border border-line bg-canvas p-2">
+                  <StepPicture id={part.id} step={0} className="mb-3 w-full" />
                   <div>
                     <p className="text-sm font-semibold text-calm-700">{part.n}</p>
                     <p className="font-bold">{part.title}</p>

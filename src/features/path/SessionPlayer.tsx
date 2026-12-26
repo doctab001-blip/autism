@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Icon3D } from "@/components/Icon3D";
+import { StepPicture } from "@/components/StepPicture";
 import { Card, btnPrimary, btnSecondary } from "@/components/ui";
 import type { AgeGroup } from "@/data/clinicalMatrix";
 import { GAME_MINUTES, type MovementGame } from "@/data/games";
@@ -77,7 +78,7 @@ export function SessionPlayer({
       <Card>
         <div className="flex flex-col items-center gap-4 text-center">
           <Icon3D name="milestone" size={96} />
-          <h2 ref={heading} tabIndex={-1} className="text-3xl font-bold">
+          <h2 ref={heading} tabIndex={-1} className="text-3xl font-bold outline-none">
             <span aria-hidden>⭐ </span>Day {day} done
           </h2>
           <p className="max-w-md text-lg text-ink-soft">
@@ -108,7 +109,7 @@ export function SessionPlayer({
               <p className="text-sm font-semibold uppercase tracking-wide text-calm-700">
                 {exercise ? "1 of 2 · Exercise" : "2 of 2 · Movement game"}
               </p>
-              <h2 ref={heading} tabIndex={-1} className="text-xl font-bold">
+              <h2 ref={heading} tabIndex={-1} className="text-xl font-bold outline-none">
                 {exercise ? practice.title : game.title}
                 <span className="sr-only">
                   , step {screen.i + 1} of {exercise ? practice.steps.length : game.steps.length}
@@ -128,6 +129,12 @@ export function SessionPlayer({
               </p>
             </div>
           ) : null}
+          <StepPicture
+            key={`${exercise ? practice.id : game.id}-${screen.i}`}
+            id={exercise ? practice.id : game.id}
+            step={screen.i + 1}
+            className="mx-auto mt-4 w-full max-w-sm"
+          />
           <p className="mt-5 text-2xl leading-relaxed" aria-live="polite">
             {screen.text}
           </p>
@@ -160,7 +167,7 @@ export function SessionPlayer({
         </>
       ) : (
         <div className="mt-4">
-          <h2 ref={heading} tabIndex={-1} className="text-2xl font-bold">
+          <h2 ref={heading} tabIndex={-1} className="text-2xl font-bold outline-none">
             How did it go for your child?
           </h2>
           <p className="mt-1 text-ink-soft">Let your child point or tap if they want to.</p>
