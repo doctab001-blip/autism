@@ -10,8 +10,8 @@ export function StepPicture({ id, step, className = "" }: { id: string; step: nu
     <img
       src={`/steps/${id}-${step}.webp`}
       alt=""
-      width={390}
-      height={390}
+      width={768}
+      height={768}
       className={`aspect-square rounded-2xl object-cover ${className}`}
     />
   );
