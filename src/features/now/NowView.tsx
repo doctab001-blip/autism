@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { StepPicture } from "@/components/StepPicture";
+import { StepPicture, hasStepPictures } from "@/components/StepPicture";
 import { Card, PageTitle, btnSecondary } from "@/components/ui";
 import { useProfile } from "@/context/ProfileContext";
 import { ACTIVITIES, NEEDS, type Activity, type NeedId } from "@/data/activities";
@@ -92,7 +92,7 @@ export function NowView() {
           key={a.id}
           activity={a}
           helped={tried[a.id]?.helped ?? 0}
-          picture={age === "early"}
+          picture={hasStepPictures(age)}
           onOpen={() => {
             setMessage("");
             setOpen(a);

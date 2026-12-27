@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ChildVoice, EvidenceBadge } from "@/components/Evidence";
 import { Icon3D } from "@/components/Icon3D";
-import { StepPicture } from "@/components/StepPicture";
+import { StepPicture, hasStepPictures } from "@/components/StepPicture";
 import { BulletList, Card, PageTitle, btnPrimary, btnSecondary, inputClass } from "@/components/ui";
 import { useProfile } from "@/context/ProfileContext";
 import { AGE_META } from "@/data/clinicalMatrix";
@@ -35,7 +35,7 @@ function PracticeCard({
     <Card as="article" className={done ? "border-sage-300 bg-sage-50" : ""}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-4">
-          {age === "early" ? (
+          {hasStepPictures(age) ? (
             <StepPicture id={practice.id} step={0} className="h-24 w-24 shrink-0" />
           ) : (
             <Icon3D name={practice.icon} size={72} className="shrink-0" />
@@ -67,7 +67,7 @@ function PracticeCard({
               {practice.steps.map((s, i) => (
                 <li key={s}>
                   {s}
-                  {age === "early" ? (
+                  {hasStepPictures(age) ? (
                     <StepPicture id={practice.id} step={i + 1} className="mt-2 w-full max-w-60" />
                   ) : null}
                 </li>
@@ -295,7 +295,7 @@ export function TodayView() {
                 { n: "2 · Movement", title: game.title, id: game.id, icon: game.icon, mins: GAME_MINUTES },
               ].map((part) => (
                 <li key={part.n} className="overflow-hidden rounded-2xl border border-line bg-canvas p-2">
-                  {age === "early" ? (
+                  {hasStepPictures(age) ? (
                     <StepPicture id={part.id} step={0} className="mb-3 w-full max-w-sm" />
                   ) : (
                     <Icon3D name={part.icon} size={72} className="mb-2" />

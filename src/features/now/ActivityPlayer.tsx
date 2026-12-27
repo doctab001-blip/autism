@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChildVoice, EvidenceBadge } from "@/components/Evidence";
-import { StepPicture } from "@/components/StepPicture";
+import { StepPicture, hasStepPictures } from "@/components/StepPicture";
 import { Card, btnPrimary, btnSecondary } from "@/components/ui";
 import type { Activity } from "@/data/activities";
 import type { AgeGroup } from "@/data/clinicalMatrix";
@@ -73,7 +73,7 @@ export function ActivityPlayer({
           <p className="text-sm text-ink-soft">
             Step {index + 1} of {activity.steps.length}
           </p>
-          {age === "early" ? (
+          {hasStepPictures(age) ? (
             <StepPicture
               key={index}
               id={activity.id}

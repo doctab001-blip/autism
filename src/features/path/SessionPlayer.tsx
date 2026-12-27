@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Icon3D } from "@/components/Icon3D";
-import { StepPicture } from "@/components/StepPicture";
+import { StepPicture, hasStepPictures } from "@/components/StepPicture";
 import { Card, btnPrimary, btnSecondary } from "@/components/ui";
 import type { AgeGroup } from "@/data/clinicalMatrix";
 import { GAME_MINUTES, type MovementGame } from "@/data/games";
@@ -118,7 +118,7 @@ export function SessionPlayer({
               </h2>
             </div>
           </div>
-          {age === "early" ? (
+          {hasStepPictures(age) ? (
             <StepPicture
               key={`${exercise ? practice.id : game.id}-${screen.i}`}
               id={exercise ? practice.id : game.id}

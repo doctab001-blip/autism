@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { EvidenceBadge } from "@/components/Evidence";
 import { Icon3D } from "@/components/Icon3D";
-import { StepPicture } from "@/components/StepPicture";
+import { StepPicture, hasStepPictures } from "@/components/StepPicture";
 import { Card, PageTitle, btnDanger, btnPrimary } from "@/components/ui";
 import { useProfile } from "@/context/ProfileContext";
 import { GAME_MINUTES } from "@/data/games";
@@ -37,7 +37,7 @@ function PlanCard({ plan, onStart }: { plan: WeekPlan; onStart: (day: number) =>
       {practice && game ? (
         <div className="mt-3 rounded-2xl border border-line bg-canvas p-3">
           <div className="flex items-start gap-3">
-            {age === "early" ? (
+            {hasStepPictures(age) ? (
               <StepPicture id={practice.id} step={0} className="h-24 w-24 shrink-0" />
             ) : (
               <Icon3D name={practice.icon} size={64} className="shrink-0" />
