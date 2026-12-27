@@ -21,9 +21,10 @@ export default function AboutPage() {
         </p>
         <h3 className="mt-4 text-lg font-semibold">Clinical review</h3>
         <p className="mt-2">
-          An independent review by a named autism specialist has not been completed yet. The reviewer’s name,
-          role and review date will be shown here once it has.
+          Clinical reviewer: Dr. T. Akhtar (MBBS, MRCP-UK), who also created NextStep. Review date: not yet
+          recorded.
         </p>
+        <p className="mt-2">No independent autism specialist has reviewed NextStep yet.</p>
       </Card>
 
       <Card>

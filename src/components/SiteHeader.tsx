@@ -14,7 +14,7 @@ const TABS: { href: string; label: string; icon: IconName }[] = [
 ];
 
 /** Pages whose content changes with age and level, so the selector is useful there. */
-const PROFILE_PAGES = ["/now", "/more", "/blueprint", "/pillars", "/environment"];
+const PROFILE_PAGES = ["/now", "/weeks", "/more", "/blueprint", "/pillars", "/environment"];
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -22,8 +22,8 @@ export function SiteHeader() {
   const quiz = pathname === "/start";
   const isActive = (href: string) =>
     href === "/more"
-      ? !["/", "/today", "/now", "/path", "/board", "/start", "/safety"].includes(pathname)
-      : pathname === href || (href === "/today" && pathname === "/now");
+      ? !["/", "/today", "/now", "/weeks", "/path", "/board", "/start", "/safety"].includes(pathname)
+      : pathname === href || (href === "/today" && pathname === "/now") || (href === "/path" && pathname === "/weeks");
 
   const tabs = (className: string, itemClass: string, size: number) => (
     <nav aria-label="Main" className={className}>

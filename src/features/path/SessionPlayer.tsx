@@ -129,6 +129,11 @@ export function SessionPlayer({
           <p className="mt-3 text-xl leading-relaxed sm:text-2xl" aria-live="polite">
             {screen.text}
           </p>
+          {exercise && practice.say ? (
+            <p className="mt-2 text-ink-soft">
+              <span className="font-semibold">You can say: </span>“{practice.say}”
+            </p>
+          ) : null}
           <div className="mt-4 flex flex-wrap gap-3">
             <button type="button" className={btnPrimary} onClick={() => setIndex(index + 1)}>
               {index === screens.length - 1

@@ -37,6 +37,14 @@ export function PlanView() {
         </div>
       </Card>
 
+      <Link href="/weeks" className="glass mb-6 flex min-h-16 items-center justify-between gap-3 rounded-3xl px-5 py-3">
+        <span>
+          <span className="block font-bold text-spruce-800">One-week plans</span>
+          <span className="block text-sm text-ink-soft">Asking and communicating · Bedtime and screens</span>
+        </span>
+        <span aria-hidden>›</span>
+      </Link>
+
       <div className="space-y-6">
         {FEEL_STEADY.weeks.map((w) => {
           const days = FEEL_STEADY.days.filter((d) => Math.ceil(d.day / 7) === w.week);

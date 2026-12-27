@@ -20,6 +20,8 @@ export interface Practice {
   icon: IconName;
   materials: string[];
   steps: string[];
+  /** A short line the parent can say (activities used in weekly plans). */
+  say?: string;
   /** One extra line by age group. */
   ageTip: Record<AgeGroup, string>;
   /** Signs that mean stop for today. */

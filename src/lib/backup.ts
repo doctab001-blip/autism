@@ -1,4 +1,6 @@
 import { isTriedState } from "@/lib/tried";
+import { weekStorageKey } from "@/data/weekPlans";
+import { isWeekState } from "@/features/weeks/weekState";
 import { isAbcLogList } from "@/lib/abc";
 import { importMedia, isMediaRef, mediaId, readMedia } from "@/lib/mediaStore";
 import { isReminderState } from "@/lib/reminders";
@@ -38,6 +40,8 @@ const CHECKS: Record<string, (v: unknown) => boolean> = {
   "homepath.sensorydiet.v1": (v) => typeof v === "object" && v !== null,
   "homepath.tried.v1": isTriedState,
   "homepath.path.feel-steady.v1": (v) => isObject(v) && typeof v.started === "boolean",
+  [weekStorageKey("asking")]: isWeekState,
+  [weekStorageKey("bedtime-screens")]: isWeekState,
 };
 
 /** Every "idb:…" reference inside the saved items. */
