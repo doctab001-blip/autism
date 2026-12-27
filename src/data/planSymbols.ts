@@ -1,7 +1,6 @@
 /**
- * Registry of the flat-vector routine symbols in public/plan-symbols/.
- * All were drawn for NextStep from plain shapes. They are not taken from any
- * existing AAC symbol set. Add a file, add one line here.
+ * Routine symbols for the daily plan. Each one reuses a 3D picture card from
+ * public/symbols/. They are not taken from any existing AAC symbol set.
  */
 
 export interface RoutineSymbol {
@@ -12,31 +11,31 @@ export interface RoutineSymbol {
   match: RegExp;
 }
 
-const s = (id: string, label: string, match: RegExp): RoutineSymbol => ({
+const s = (id: string, label: string, card: string, match: RegExp): RoutineSymbol => ({
   id,
   label,
-  src: `/plan-symbols/${id}.svg`,
+  src: `/symbols/${card}.webp`,
   match,
 });
 
 /** Order matters: the first match wins, so put the more specific words first. */
 export const SYMBOLS: RoutineSymbol[] = [
-  s("brush-teeth", "Brush teeth", /brush(ing)? (your |their )?teeth|teeth|toothbrush/i),
-  s("wash-hands", "Wash hands", /wash|hands|bath|shower/i),
-  s("toilet", "Toilet", /toilet|potty|nappy|diaper|toileting/i),
-  s("sleep", "Sleep", /sleep|bed(time)?|night|wind[- ]?down|wake/i),
-  s("school", "School", /school|homework|class|bag|study/i),
-  s("timer", "Visual timer", /timer|countdown|wait|transition|heads-up|first[–-]then/i),
-  s("headphones", "Quiet and headphones", /headphone|ear defender|noise|loud/i),
-  s("break", "Break", /break|calm|quiet|rest|recharge|regulat|squeeze|breathe/i),
-  s("snack-water", "Snack and water", /snack|water|drink/i),
-  s("eat", "Meal", /breakfast|lunch|dinner|meal|eat|food|table/i),
-  s("get-dressed", "Get dressed", /dress|clothes|shirt|trousers|pants|socks|laundry/i),
-  s("shoes", "Shoes and going out", /shoes|outing|outside|park|leave|walk|community|go out/i),
-  s("play", "Play", /play|game|toy|swing|music|song|social|friend|build/i),
-  s("help", "Help", /help|ask|request|communicat|speech|aac|talk|sign/i),
-  s("more", "More", /\bmore\b/i),
-  s("happy", "Happy", /happy|praise|reward|celebrate|enjoy/i),
+  s("brush-teeth", "Brush teeth", "brush-teeth", /brush(ing)? (your |their )?teeth|teeth|toothbrush/i),
+  s("wash-hands", "Wash hands", "wash-hands", /wash|hands|bath|shower/i),
+  s("toilet", "Toilet", "toilet", /toilet|potty|nappy|diaper|toileting/i),
+  s("sleep", "Sleep", "sleep", /sleep|bed(time)?|night|wind[- ]?down|wake/i),
+  s("school", "School", "school", /school|homework|class|bag|study/i),
+  s("timer", "Visual timer", "visual-timer", /timer|countdown|wait|transition|heads-up|first[–-]then/i),
+  s("headphones", "Quiet and headphones", "quiet-break", /headphone|ear defender|noise|loud/i),
+  s("break", "Break", "quiet-break", /break|calm|quiet|rest|recharge|regulat|squeeze|breathe/i),
+  s("snack-water", "Snack and water", "snack-water", /snack|water|drink/i),
+  s("eat", "Meal", "mealtime", /breakfast|lunch|dinner|meal|eat|food|table/i),
+  s("get-dressed", "Get dressed", "getting-dressed", /dress|clothes|shirt|trousers|pants|socks|laundry/i),
+  s("shoes", "Shoes and going out", "put-on-shoes", /shoes|outing|outside|park|leave|walk|community|go out/i),
+  s("play", "Play", "play-toys", /play|game|toy|swing|music|song|social|friend|build/i),
+  s("help", "Help", "help", /help|ask|request|communicat|speech|aac|talk|sign/i),
+  s("more", "More", "more", /\bmore\b/i),
+  s("happy", "Happy", "happy", /happy|praise|reward|celebrate|enjoy/i),
 ];
 
 export const SYMBOL_BY_ID: Record<string, RoutineSymbol> = Object.fromEntries(SYMBOLS.map((x) => [x.id, x]));

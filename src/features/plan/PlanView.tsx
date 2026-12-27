@@ -13,7 +13,7 @@ import { CHECKPOINTS, buildPlan } from "./buildPlan";
 function Symbol({ text, size = 64 }: { text: string; size?: number }) {
   const sym = symbolFor(text);
   return (
-    // Small local SVG shipped with the app, shown next to its own text label.
+    // Small local picture shipped with the app, shown next to its own text label.
     // eslint-disable-next-line @next/next/no-img-element
     <img src={sym.src} alt="" width={size} height={size} className="shrink-0 rounded-2xl" />
   );
