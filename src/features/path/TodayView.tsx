@@ -102,6 +102,18 @@ function PracticeCard({
   );
 }
 
+function NowLink() {
+  return (
+    <Link href="/now" className="glass mt-4 flex min-h-16 items-center justify-between gap-3 rounded-3xl px-5 py-3">
+      <span>
+        <span className="block font-bold text-spruce-800">Need something right now?</span>
+        <span className="block text-sm text-ink-soft">Calm, move, focus, screens off, bedtime, waiting</span>
+      </span>
+      <span aria-hidden>›</span>
+    </Link>
+  );
+}
+
 export function TodayView() {
   const { state, start, togglePractice, setNote, finishDay, currentDay } = usePathState();
   const { age } = useProfile();
@@ -140,6 +152,9 @@ export function TodayView() {
         <PageTitle eyebrow="Today" title="Start your first path" icon="today">
           One exercise and one movement game, about 10 minutes, done together. No login. Everything stays on this device.
         </PageTitle>
+        <div className="-mt-6 mb-4">
+          <NowLink />
+        </div>
         <Card>
           <h2 className="text-2xl font-bold">{FEEL_STEADY.title}</h2>
           <p className="mt-2 max-w-2xl text-lg text-ink-soft">{FEEL_STEADY.summary}</p>
@@ -301,6 +316,7 @@ export function TodayView() {
               Start today’s session
             </button>
           </Card>
+          <NowLink />
           {extras.length ? (
             <details>
               <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-sage-800">

@@ -8,6 +8,7 @@ const GROUPS: { title: string; links: [string, string, string][] }[] = [
   {
     title: "Your child",
     links: [
+      ["/now", "Right now", "A short activity for this moment"],
       ["/start", "Redo the quiz", "Change age, priorities or level"],
       ["/plan", "Home plan", "Your picture plan for the week"],
     ],

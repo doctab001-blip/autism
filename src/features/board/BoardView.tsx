@@ -4,6 +4,7 @@ import Link from "next/link";
 import { createContext, useContext, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { sayCard } from "@/components/PictureCard";
 import { VisualTimer } from "@/components/VisualTimer";
+import { FeelingsScale } from "./FeelingsScale";
 import { useProfile } from "@/context/ProfileContext";
 import { BOARD_PRESETS, type AgeGroup } from "@/data/clinicalMatrix";
 import {
@@ -420,6 +421,7 @@ export function BoardView() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const [timerOpen, setTimerOpen] = useState(false);
+  const [feelingsOpen, setFeelingsOpen] = useState(false);
 
   const config = stored ?? presetConfig(age, true);
   const change = (next: (c: BoardConfig) => BoardConfig) =>
@@ -528,6 +530,7 @@ export function BoardView() {
   return (
     <MediaUrl value={url}>
     <div className="relative flex min-h-dvh select-none flex-col bg-sage-50 text-ink">
+      {feelingsOpen ? <FeelingsScale age={age} sound={config.sound} onClose={() => setFeelingsOpen(false)} /> : null}
       {/* Quiet top bar (hidden when printing) */}
       <header className="flex flex-wrap items-center justify-between gap-2 p-3 print:hidden">
         <Link href="/today" className={chip}>
@@ -545,6 +548,9 @@ export function BoardView() {
             }}
           >
             {config.sound ? "🔔 Sound on" : "🔕 Sound off"}
+          </button>
+          <button type="button" className={chip} onClick={() => setFeelingsOpen(true)}>
+            💬 Feelings
           </button>
           <button type="button" className={chip} aria-pressed={timerOpen} onClick={() => setTimerOpen((o) => !o)}>
             ⏳ Timer

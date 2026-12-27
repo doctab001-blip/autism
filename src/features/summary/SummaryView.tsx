@@ -1,5 +1,6 @@
 "use client";
 
+import { EMPTY_TRIED, TRIED_KEY, isTriedState, triedLine, workedForUs, type TriedState } from "@/lib/tried";
 import { useState } from "react";
 import { PrintOpenDetails } from "@/components/PrintOpenDetails";
 import { Card, PageTitle, btnPrimary, btnSecondary } from "@/components/ui";
@@ -42,6 +43,8 @@ export function SummaryView() {
   const today = useToday();
   const [logs] = useLocalStorage<AbcLog[]>("homepath.abc.logs.v1", EMPTY_LOGS, isAbcLogList);
   const [trials] = useLocalStorage<TrialState>("homepath.trials.v1", EMPTY_TRIALS, isTrialState);
+  const [tried] = useLocalStorage<TriedState>(TRIED_KEY, EMPTY_TRIED, isTriedState);
+  const helped = workedForUs(tried).slice(0, 8).map((w) => triedLine(w.activity, w.tried));
   const [period, setPeriod] = useState<Period>(30);
   const [includeNotes, setIncludeNotes] = useState(false);
   const [message, setMessage] = useState("");
@@ -95,7 +98,10 @@ export function SummaryView() {
             type="button"
             className={btnSecondary}
             disabled={!summary}
-            onClick={async () => summary && setMessage(await shareReport(fileName("txt"), summaryToText(summary)))}
+            onClick={async () => summary && setMessage(await shareReport(
+                fileName("txt"),
+                summaryToText(summary) + (helped.length ? `\n\nWhat has helped at home\n${helped.join("\n")}` : ""),
+              ))}
           >
             Share report
           </button>
@@ -103,7 +109,7 @@ export function SummaryView() {
             type="button"
             className={btnSecondary}
             disabled={!summary}
-            onClick={() => summary && downloadTextFile(fileName("json"), JSON.stringify(summary, null, 2), "application/json")}
+            onClick={() => summary && downloadTextFile(fileName("json"), JSON.stringify({ ...summary, helpedAtHome: helped }, null, 2), "application/json")}
           >
             Download data (.json)
           </button>
@@ -161,6 +167,18 @@ export function SummaryView() {
               <p>Recent sessions, % independent (oldest to newest): {p.recentPercents.join(", ")}.</p>
             ) : null}
           </Card>
+
+          {helped.length > 0 ? (
+            <Card>
+              <h2 className="text-xl font-semibold">What has helped at home</h2>
+              <ul className="mt-2 list-disc pl-6">
+                {helped.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+              <p className="text-sm text-ink-soft">All time, as marked by the parent. Not filtered by the period above.</p>
+            </Card>
+          ) : null}
 
           {summary.log.length > 0 ? (
             <Card>
