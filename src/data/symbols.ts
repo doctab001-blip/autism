@@ -85,6 +85,15 @@ export const SYMBOLS: SymbolCard[] = [
   card("music-sing", "Music", "leisure", "I want music please", "A child singing with headphones on"),
   card("drawing-art", "Drawing", "leisure", "I want to draw", "Crayons and a sketchbook with a sun drawing"),
   card("screen-time", "Tablet", "leisure", "Can I have the tablet?", "A tablet showing a star"),
+  card("play-dough", "Play Dough", "leisure", "I want to play with play dough", "A child rolling play dough at a table"),
+  card("homework", "Homework", "daily-routine", "Time to do my homework", "A child writing at a desk"),
+  card("bubbles", "Bubbles", "leisure", "I want bubbles please", "A child blowing soap bubbles"),
+  card("tickles", "Tickles", "social", "I want tickles please", "A grown-up gently tickling a laughing child"),
+  card("family-movie", "Movie", "leisure", "Let us watch a film", "A parent and child watching a film with popcorn"),
+  card("laundry", "Laundry", "daily-routine", "Time to fold the laundry", "A teenager folding clothes from a basket"),
+  card("help-cook", "Cooking", "daily-routine", "I will help to cook", "A teenager stirring a pot beside a parent"),
+  card("take-walk", "Walk", "community", "We are going for a walk", "A teenager walking along a path with trees"),
+  card("video-game", "Gaming", "leisure", "Can I play my game?", "A teenager holding a game controller"),
 ];
 
 /** Ids used by earlier versions, so saved boards keep their pictures. */
@@ -109,6 +118,13 @@ const ALSO_CALLED: Record<string, string> = {
   "tablet 10 min": "screen-time",
   "park time": "swing-outdoor",
   "quiet time": "quiet-break",
+  "family movie": "family-movie",
+  "help cook": "help-cook",
+  "take a walk": "take-walk",
+  "gaming 20 min": "video-game",
+  "set table": "mealtime",
+  lego: "play-toys",
+  "outing of choice": "car-ride",
 };
 
 /** Card used by default when a suggested task or reward has this name. */

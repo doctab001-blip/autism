@@ -530,8 +530,8 @@ export function BoardView() {
     <div className="relative flex min-h-dvh select-none flex-col bg-sage-50 text-ink">
       {/* Quiet top bar (hidden when printing) */}
       <header className="flex flex-wrap items-center justify-between gap-2 p-3 print:hidden">
-        <Link href="/" className={chip}>
-          ← Portal
+        <Link href="/today" className={chip}>
+          ← Back
         </Link>
         <div className="flex flex-wrap gap-2">
           <button

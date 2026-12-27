@@ -18,7 +18,7 @@ import { useLocalStorage } from "@/lib/useLocalStorage";
 const SUGGESTIONS = [
   { label: "Daily medicine (as prescribed)", time: "08:00" },
   { label: "Visual schedule check-in", time: "07:30" },
-  { label: "Daily home practice (about 20 minutes)", time: "16:00" },
+  { label: "Today’s session (about 10 minutes)", time: "16:00" },
   { label: "Sensory break", time: "11:00" },
   { label: "Wind-down routine", time: "19:30" },
 ];

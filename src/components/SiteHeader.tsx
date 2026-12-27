@@ -18,6 +18,8 @@ const PROFILE_PAGES = ["/more", "/blueprint", "/pillars", "/environment"];
 
 export function SiteHeader() {
   const pathname = usePathname();
+  // No tabs during the quiz, so a new parent is not pulled away before finishing.
+  const quiz = pathname === "/start";
   const isActive = (href: string) =>
     href === "/more"
       ? !["/", "/today", "/path", "/board", "/start", "/safety"].includes(pathname)
@@ -59,7 +61,7 @@ export function SiteHeader() {
             </span>
             NextStep
           </Link>
-          {tabs("hidden md:block", "inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 font-medium", 24)}
+          {quiz ? null : tabs("hidden md:block", "inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 font-medium", 24)}
           <Link
             href="/safety"
             aria-current={pathname === "/safety" ? "page" : undefined}
@@ -71,7 +73,7 @@ export function SiteHeader() {
         </div>
       </header>
       {/* Outside the glass header, so it can sit at the bottom of a phone screen */}
-      {tabs(
+      {quiz ? null : tabs(
         "fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1 md:hidden print:hidden",
         "flex min-h-14 flex-col items-center justify-center rounded-2xl text-xs font-semibold",
         28,

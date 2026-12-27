@@ -15,7 +15,7 @@ const GROUPS: { title: string; links: [string, string, string][] }[] = [
   {
     title: "Track",
     links: [
-      ["/tracker", "Behaviour log", "Note what happened before and after"],
+      ["/tracker", "Behavior log", "Note what happened before and after"],
       ["/progress", "Progress", "7 and 30 day charts"],
       ["/summary", "Therapist summary", "One page to share"],
     ],
@@ -23,7 +23,7 @@ const GROUPS: { title: string; links: [string, string, string][] }[] = [
   {
     title: "Learn",
     links: [
-      ["/pillars", "Skill areas", "Speech, behaviour, sensory and more"],
+      ["/pillars", "Skill areas", "Speech, behavior, sensory and more"],
       ["/environment", "Home setup", "Make rooms easier"],
       ["/blueprint", "Full blueprint", "Everything for this age and level"],
     ],

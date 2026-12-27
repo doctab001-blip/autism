@@ -89,6 +89,10 @@ function Blueprint({ profile }: { profile: ClinicalProfile }) {
           <p className="text-sm text-ink-soft">
             Structured practice, plus embedded practice through the day. {profile.dose.weekly}
           </p>
+          <p className="text-sm text-ink-soft">
+            This is a fuller programme total. Today’s guided session (about 10 minutes) is a starting
+            point that counts towards it. Agree the right amount with your child’s team.
+          </p>
         </Card>
         <Card className="flex flex-col gap-3">
           <DisciplinePill discipline="speech" label="Primary Communication Focus" />

@@ -70,7 +70,8 @@ export function SessionPlayer({
 
   // Keyboard and screen-reader users follow along as the step changes.
   useEffect(() => {
-    heading.current?.focus();
+    heading.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
   }, [index, feeling]);
 
   if (feeling) {
@@ -103,8 +104,8 @@ export function SessionPlayer({
       />
       {screen ? (
         <>
-          <div className="mt-4 flex items-center gap-4">
-            <Icon3D name={exercise ? practice.icon : game.icon} size={72} />
+          <div className="mt-3 flex items-center gap-3">
+            <Icon3D name={exercise ? practice.icon : game.icon} size={44} />
             <div>
               <p className="text-sm font-semibold uppercase tracking-wide text-calm-700">
                 {exercise ? "1 of 2 · Exercise" : "2 of 2 · Movement game"}
@@ -117,37 +118,18 @@ export function SessionPlayer({
               </h2>
             </div>
           </div>
-          {screen.i === 0 ? (
-            <div className="mt-4 space-y-2 rounded-xl border border-sand-200 bg-sand-50 p-3 text-sm">
-              <p>
-                <span className="font-semibold">You will need: </span>
-                {exercise ? practice.materials.join("; ") : game.materials}
-              </p>
-              <p>
-                <span className="font-semibold">For this age: </span>
-                {exercise ? practice.ageTip[age] : game.ageTip[age]}
-              </p>
-            </div>
+          {age === "early" ? (
+            <StepPicture
+              key={`${exercise ? practice.id : game.id}-${screen.i}`}
+              id={exercise ? practice.id : game.id}
+              step={screen.i + 1}
+              className="mx-auto mt-3 w-full max-w-[min(24rem,24dvh)]"
+            />
           ) : null}
-          <StepPicture
-            key={`${exercise ? practice.id : game.id}-${screen.i}`}
-            id={exercise ? practice.id : game.id}
-            step={screen.i + 1}
-            className="mx-auto mt-4 w-full max-w-sm"
-          />
-          <p className="mt-5 text-2xl leading-relaxed" aria-live="polite">
+          <p className="mt-3 text-xl leading-relaxed sm:text-2xl" aria-live="polite">
             {screen.text}
           </p>
-          {!exercise ? (
-            <div className="mt-4">
-              <GameTimer />
-            </div>
-          ) : null}
-          <p className="mt-5 rounded-xl border border-clay-100 bg-clay-50 p-3 text-sm text-clay-700">
-            <span className="font-semibold">Stop if: </span>
-            {exercise ? practice.stopIf : "Your child pulls away, gets upset or gets too excited. Stopping is fine."}
-          </p>
-          <div className="mt-5 flex flex-wrap gap-3">
+          <div className="mt-4 flex flex-wrap gap-3">
             <button type="button" className={btnPrimary} onClick={() => setIndex(index + 1)}>
               {index === screens.length - 1
                 ? "We finished"
@@ -164,6 +146,27 @@ export function SessionPlayer({
               Stop for today
             </button>
           </div>
+          {!exercise ? (
+            <div className="mt-4">
+              <GameTimer />
+            </div>
+          ) : null}
+          <p className="mt-5 rounded-xl border border-clay-100 bg-clay-50 p-3 text-sm text-clay-700">
+            <span className="font-semibold">Stop if: </span>
+            {exercise ? practice.stopIf : "Your child pulls away, gets upset or gets too excited. Stopping is fine."}
+          </p>
+          {screen.i === 0 ? (
+            <div className="mt-4 space-y-2 rounded-xl border border-sand-200 bg-sand-50 p-3 text-sm">
+              <p>
+                <span className="font-semibold">You will need: </span>
+                {exercise ? practice.materials.join("; ") : game.materials}
+              </p>
+              <p>
+                <span className="font-semibold">For this age: </span>
+                {exercise ? practice.ageTip[age] : game.ageTip[age]}
+              </p>
+            </div>
+          ) : null}
         </>
       ) : (
         <div className="mt-4">

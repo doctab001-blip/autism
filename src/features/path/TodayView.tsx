@@ -35,7 +35,11 @@ function PracticeCard({
     <Card as="article" className={done ? "border-sage-300 bg-sage-50" : ""}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-4">
-          <StepPicture id={practice.id} step={0} className="h-24 w-24 shrink-0" />
+          {age === "early" ? (
+            <StepPicture id={practice.id} step={0} className="h-24 w-24 shrink-0" />
+          ) : (
+            <Icon3D name={practice.icon} size={72} className="shrink-0" />
+          )}
           <div>
             <p className="text-sm font-semibold uppercase tracking-wide text-calm-700">
               {optional ? "Optional · " : ""}
@@ -63,7 +67,9 @@ function PracticeCard({
               {practice.steps.map((s, i) => (
                 <li key={s}>
                   {s}
-                  <StepPicture id={practice.id} step={i + 1} className="mt-2 w-full max-w-60" />
+                  {age === "early" ? (
+                    <StepPicture id={practice.id} step={i + 1} className="mt-2 w-full max-w-60" />
+                  ) : null}
                 </li>
               ))}
             </ol>
@@ -107,23 +113,23 @@ export function TodayView() {
   if (session) {
     return (
       <>
-        <PageTitle eyebrow={`Day ${session.day}`} title="Today’s session" icon="today">
-          One exercise, then one movement game. Go at your child’s pace.
-        </PageTitle>
-        <SessionPlayer
-          day={session.day}
-          age={age}
-          practice={PRACTICES[session.practiceId]}
-          game={gameForDay(session.day, concerns)}
-          onClose={() => setSession(null)}
-          onComplete={(feeling) => {
-            const { day, practiceId } = session;
-            if (!state.done[`${day}:${practiceId}`]) togglePractice(day, practiceId);
-            const old = state.notes[String(day)];
-            setNote(day, old ? `${old}\n${feeling}` : feeling);
-            finishDay(day);
-          }}
-        />
+        <h1 className="sr-only">Today’s session, day {session.day}</h1>
+        <div className="-mt-6 md:mt-0">
+          <SessionPlayer
+            day={session.day}
+            age={age}
+            practice={PRACTICES[session.practiceId]}
+            game={gameForDay(session.day, concerns)}
+            onClose={() => setSession(null)}
+            onComplete={(feeling) => {
+              const { day, practiceId } = session;
+              if (!state.done[`${day}:${practiceId}`]) togglePractice(day, practiceId);
+              const old = state.notes[String(day)];
+              setNote(day, old ? `${old}\n${feeling}` : feeling);
+              finishDay(day);
+            }}
+          />
+        </div>
       </>
     );
   }
@@ -255,7 +261,10 @@ export function TodayView() {
             <p className="mt-1 text-ink-soft">
               About {main.minutes + GAME_MINUTES} minutes, done together. Matched to{" "}
               {AGE_META[age].label.toLowerCase()}
-              {focus.length ? ` and your priorities: ${focus.join(", ")}` : ""}.
+.
+              {focus.length
+                ? ` Movement games lean towards your priorities: ${focus.join(", ")}. The daily exercise follows the same path for every family.`
+                : ""}
             </p>
             {intake ? null : (
               <p className="mt-2 text-sm">
@@ -267,11 +276,15 @@ export function TodayView() {
             )}
             <ol className="mt-4 grid grid-cols-2 gap-3">
               {[
-                { n: "1 · Exercise", title: main.title, id: main.id, mins: main.minutes },
-                { n: "2 · Movement", title: game.title, id: game.id, mins: GAME_MINUTES },
+                { n: "1 · Exercise", title: main.title, id: main.id, icon: main.icon, mins: main.minutes },
+                { n: "2 · Movement", title: game.title, id: game.id, icon: game.icon, mins: GAME_MINUTES },
               ].map((part) => (
                 <li key={part.n} className="overflow-hidden rounded-2xl border border-line bg-canvas p-2">
-                  <StepPicture id={part.id} step={0} className="mb-3 w-full" />
+                  {age === "early" ? (
+                    <StepPicture id={part.id} step={0} className="mb-3 w-full max-w-sm" />
+                  ) : (
+                    <Icon3D name={part.icon} size={72} className="mb-2" />
+                  )}
                   <div>
                     <p className="text-sm font-semibold text-calm-700">{part.n}</p>
                     <p className="font-bold">{part.title}</p>
