@@ -1,4 +1,4 @@
-/** Which picture card (src/data/symbols.ts) stands for each exercise, game and item. Decorative only. */
+/** Which picture card (src/data/symbols.ts) stands for each exercise, game, “Right now” activity and item. Decorative only. */
 export const ACTIVITY_SYMBOL: Record<string, string> = {
   morningPicture: "getting-dressed",
   firstThen: "put-on-shoes",
@@ -17,6 +17,36 @@ export const ACTIVITY_SYMBOL: Record<string, string> = {
   delivery: "clean-up",
   rollBack: "share-play",
   slowStretch: "quiet-break",
+  "quiet-hands": "quiet-break",
+  "wall-push": "sensory-play",
+  "tummy-teddy": "deep-breathing",
+  "trace-hand": "deep-breathing",
+  shelter: "rest-beanbag",
+  "animal-walks": "take-walk",
+  "shake-out": "play-toys",
+  "reach-jump": "swing-outdoor",
+  "kitchen-helper": "help",
+  "colour-hunt": "play-toys",
+  "shoulder-taps": "listen",
+  tightrope: "take-walk",
+  "treasure-bag": "sensory-play",
+  "slow-mo": "transition-wait",
+  "sort-it": "clean-up",
+  "say-goodbye": "screen-time",
+  "next-picture": "snack-water",
+  "window-look": "take-walk",
+  "carry-mission": "help",
+  "draw-it": "drawing-art",
+  starfish: "sleep",
+  "goodnight-round": "sleep",
+  "day-pictures": "sleep",
+  "hand-squeeze": "hold-hands",
+  "dim-down": "reading",
+  "i-spy": "car-ride",
+  "finger-people": "share-play",
+  "five-things": "listen",
+  "thumb-press": "sensory-play",
+  "story-chain": "reading",
 };
 
 /** First match wins. Items with no close card get a plain box icon instead of a misleading picture. */

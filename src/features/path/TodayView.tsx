@@ -6,6 +6,7 @@ import { ChildVoice, EvidenceBadge } from "@/components/Evidence";
 import { StepDemo } from "@/components/StepDemo";
 import { Icon3D } from "@/components/Icon3D";
 import { StepPicture, hasStepPictures } from "@/components/StepPicture";
+import { StopIf } from "@/components/StopIf";
 import { BulletList, Card, PageTitle, btnPrimary, btnSecondary, inputClass } from "@/components/ui";
 import { useProfile } from "@/context/ProfileContext";
 import { AGE_META } from "@/data/clinicalMatrix";
@@ -87,10 +88,7 @@ function PracticeCard({
             <span className="font-semibold">For this age: </span>
             {practice.ageTip[age]}
           </p>
-          <p className="rounded-xl border border-clay-100 bg-clay-50 p-3 text-sm text-clay-700">
-            <span className="font-semibold">Stop if: </span>
-            {practice.stopIf}
-          </p>
+          <StopIf className="text-sm">{practice.stopIf}</StopIf>
           <p className="text-sm text-ink-soft">{meta.why}</p>
           <ChildVoice protocol={practice.protocol} />
         </div>
@@ -142,11 +140,11 @@ export function TodayView() {
             practice={PRACTICES[session.practiceId]}
             game={gameForDay(session.day, concerns)}
             onClose={() => setSession(null)}
-            onComplete={(feeling) => {
+            onComplete={(feeling, note) => {
               const { day, practiceId } = session;
               if (!state.done[`${day}:${practiceId}`]) togglePractice(day, practiceId);
               const old = state.notes[String(day)];
-              setNote(day, old ? `${old}\n${feeling}` : feeling);
+              setNote(day, [old, feeling, note].filter(Boolean).join("\n"));
               finishDay(day, PRACTICES[practiceId].title, feeling);
             }}
           />

@@ -1,0 +1,424 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { CalmTimer } from "@/components/CalmTimer";
+import { Icon3D } from "@/components/Icon3D";
+import { MaterialChips } from "@/components/MaterialChips";
+import { CardStrip } from "@/components/PictureCard";
+import { StepHero } from "@/components/StepHero";
+import { StopIf } from "@/components/StopIf";
+import { Card, btnPrimary, btnSecondary, inputClass } from "@/components/ui";
+import { ACTIVITY_SYMBOL } from "@/data/activityCards";
+import { ACTIVITY_FIRST_THEN, CHILD_ANCHOR, type FirstThenPair } from "@/data/anchors";
+import { symbolSrc } from "@/data/symbols";
+import { playChime } from "@/lib/chime";
+import { say, stopSpeaking } from "@/lib/media";
+import { useBoardPrefs } from "./useBoardPrefs";
+
+/** One activity, or one part of a session. */
+export interface Segment {
+  id: string;
+  title: string;
+  /** For example “1 of 2 · Exercise”. */
+  partLabel?: string;
+  steps: string[];
+  materials: string[];
+  minutes: number;
+  stopIf: string;
+  /** A short line the parent can say. */
+  say?: string;
+  /** Read the line along with each step, as the recordings for sessions do. */
+  readSayWithStep?: boolean;
+  /** Contents of “How to run this step”. */
+  howTo: ReactNode;
+  extra?: ReactNode;
+  /** Label on the button that leads into this part from the one before. */
+  enterLabel?: string;
+}
+
+export interface Choice {
+  id: string;
+  label: string;
+  face: string;
+}
+
+type Phase = "steps" | "allDone" | "checkIn" | "saved";
+type Status = "ready" | "active" | "paused";
+
+const BREAK_CARDS = ["quiet-break", "deep-breathing", "hug-comfort", "rest-beanbag", "all-done"];
+
+const linkButton = "min-h-12 px-2 font-semibold text-spruce-700 underline underline-offset-4";
+
+function Picture({ id, size = "h-14 w-14" }: { id: string | undefined; size?: string }) {
+  const src = symbolSrc(id);
+  return src ? (
+    // eslint-disable-next-line @next/next/no-img-element -- small local card, saved for offline use
+    <img src={src} alt="" className={`${size} shrink-0 rounded-2xl`} />
+  ) : null;
+}
+
+/** “First this, then that” as two picture cards. */
+function FirstThenStrip({ pair, now }: { pair: FirstThenPair; now?: "first" | "then" }) {
+  return (
+    <ol aria-label="First, then" className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-2">
+      {(["first", "then"] as const).map((key) => (
+        <li
+          key={key}
+          aria-current={now === key ? "step" : undefined}
+          className={`flex flex-col items-center gap-2 rounded-2xl border-2 p-2 text-center sm:flex-row sm:text-left ${key === "then" ? "col-start-3" : "col-start-1 row-start-1"} ${
+            now === key ? "border-spruce-700 bg-sage-50" : "border-line bg-paper"
+          }`}
+        >
+          <Picture id={pair[key].symbol} size="h-12 w-12" />
+          <span className="min-w-0 break-words leading-tight">
+            <span className="block text-xs font-bold uppercase tracking-wide text-calm-700">
+              {key === "first" ? "First" : "Then"}
+            </span>
+            <span className="font-semibold">{pair[key].label}</span>
+          </span>
+        </li>
+      ))}
+      <li aria-hidden className="col-start-2 row-start-1 self-center text-2xl text-sage-500">
+        ➜
+      </li>
+    </ol>
+  );
+}
+
+/**
+ * Every guided activity runs through here: one step at a time, a watchable timer,
+ * “All done”, then the check-in. Stopping early offers a calm break first.
+ */
+export function ActivityRunner({
+  segments,
+  startGate = false,
+  strip,
+  checkIn,
+  doneTitle,
+  doneText,
+  previousNote,
+  onCheckIn,
+  onClose,
+}: {
+  segments: Segment[];
+  /** Ask for a tap on “Start activity” before moving through the steps. */
+  startGate?: boolean;
+  strip?: FirstThenPair;
+  checkIn: { title: string; hint: string; choices: Choice[]; closeWithoutSaving?: boolean };
+  doneTitle: string;
+  doneText: string;
+  previousNote?: string;
+  onCheckIn: (choice: string, note: string) => void;
+  onClose: () => void;
+}) {
+  const [index, setIndex] = useState(0);
+  const [phase, setPhase] = useState<Phase>("steps");
+  const [status, setStatus] = useState<Status>(startGate ? "ready" : "active");
+  const [stopped, setStopped] = useState(false);
+  const [note, setNote] = useState("");
+  const heading = useRef<HTMLHeadingElement>(null);
+  const breakHeading = useRef<HTMLHeadingElement>(null);
+
+  const screens = segments.flatMap((segment, part) => segment.steps.map((text, i) => ({ segment, part, text, i })));
+  const screen = screens[index];
+  const { segment } = screen;
+  const count = segment.steps.length;
+  const last = index === screens.length - 1;
+  const symbol = ACTIVITY_SYMBOL[segment.id];
+  const anchor = CHILD_ANCHOR[segment.id] ?? segment.title;
+  const { sound, recording } = useBoardPrefs(symbol);
+  const pair = strip ?? ACTIVITY_FIRST_THEN[segment.id];
+
+  // Keyboard and screen-reader users follow along as the screen changes.
+  useEffect(() => {
+    (stopped ? breakHeading : heading).current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [index, phase, stopped]);
+  useEffect(() => () => stopSpeaking(), []);
+
+  const quiet = () => {
+    stopSpeaking();
+    document.querySelectorAll("video").forEach((v) => v.pause());
+  };
+  const go = (next: number) => {
+    quiet();
+    setIndex(next);
+  };
+  const finish = () => {
+    quiet();
+    playChime("celebrate", sound);
+    setPhase("allDone");
+  };
+  const choose = (choice: Choice) => {
+    if (sound) say(choice.label);
+    setPhase("saved");
+    onCheckIn(choice.id, note.trim());
+  };
+
+  if (phase === "allDone") {
+    return (
+      <Card>
+        <div className="flex flex-col items-center gap-4 text-center">
+          <Picture id="all-done" size="h-40 w-40" />
+          <h2 ref={heading} tabIndex={-1} className="text-4xl font-bold outline-none">
+            <span aria-hidden>✓ </span>All done!
+          </h2>
+          <button type="button" className={btnSecondary} onClick={() => say("All done")}>
+            <span aria-hidden>🔊</span> Read aloud
+          </button>
+          <button type="button" className={btnPrimary} onClick={() => setPhase("checkIn")}>
+            Continue to check-in
+          </button>
+        </div>
+      </Card>
+    );
+  }
+
+  if (phase === "checkIn") {
+    return (
+      <Card>
+        <h2 ref={heading} tabIndex={-1} className="text-2xl font-bold outline-none">
+          {checkIn.title}
+        </h2>
+        <p className="mt-1 text-ink-soft">{checkIn.hint}</p>
+        <div className="mt-4 grid grid-cols-3 gap-3">
+          {checkIn.choices.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              className={`${btnSecondary} !flex-col !rounded-2xl !px-2 !py-4 text-center`}
+              onClick={() => choose(c)}
+            >
+              <span aria-hidden className="text-4xl">
+                {c.face}
+              </span>
+              {c.label}
+            </button>
+          ))}
+        </div>
+        <details className="mt-4">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-sage-800">
+            Add a quick note or log to tracker
+          </summary>
+          <label htmlFor="quick-note" className="mt-2 block font-semibold">
+            Quick note
+          </label>
+          <p className="text-sm text-ink-soft">
+            Saved on this device when you tap a card. The tracker link is on the next screen.
+          </p>
+          <textarea
+            id="quick-note"
+            rows={2}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            className={`${inputClass} mt-2`}
+          />
+        </details>
+        {checkIn.closeWithoutSaving ? (
+          <button type="button" className={`${btnSecondary} mt-4`} onClick={onClose}>
+            Close without saving
+          </button>
+        ) : null}
+      </Card>
+    );
+  }
+
+  if (phase === "saved") {
+    return (
+      <Card>
+        <div className="flex flex-col items-center gap-4 text-center">
+          <Icon3D name="milestone" size={96} />
+          <h2 ref={heading} tabIndex={-1} className="text-3xl font-bold outline-none">
+            <span aria-hidden>⭐ </span>
+            {doneTitle}
+          </h2>
+          <p className="max-w-md text-lg text-ink-soft">{doneText}</p>
+          <button type="button" className={btnPrimary} onClick={onClose}>
+            Close
+          </button>
+          <Link href="/tracker" className={`${linkButton} inline-flex items-center`}>
+            Log to tracker
+          </Link>
+        </div>
+      </Card>
+    );
+  }
+
+  return (
+    <>
+      {stopped ? (
+        <Card>
+          <h2 ref={breakHeading} tabIndex={-1} className="text-2xl font-bold outline-none">
+            Pause and calm down
+          </h2>
+          <p className="mt-1 text-ink-soft">Stopping is fine. Stay close, keep your voice low and offer a break.</p>
+          <CardStrip className="mt-4" title="Break cards" ids={BREAK_CARDS} />
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link href="/board" className={btnSecondary}>
+              Open the child board
+            </Link>
+            <Link href="/safety" className={btnSecondary}>
+              Safety and red flags
+            </Link>
+          </div>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <button type="button" className={btnPrimary} onClick={onClose}>
+              Finish for today
+            </button>
+            <button type="button" className={linkButton} onClick={() => setStopped(false)}>
+              Go back to the activity
+            </button>
+          </div>
+        </Card>
+      ) : null}
+
+      {/* Kept mounted behind the break card so the step and timer are not lost. */}
+      <div hidden={stopped}>
+        <Card>
+          <progress
+            className="h-2 w-full appearance-none overflow-hidden rounded-full bg-line accent-[#244b8a] [&::-moz-progress-bar]:bg-[#244b8a] [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:bg-[#244b8a]"
+            max={screens.length}
+            value={index + 1}
+            aria-label="Activity progress"
+          />
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold">
+            <span aria-hidden className="flex flex-wrap gap-1.5">
+              {segment.steps.map((s, i) => (
+                <span
+                  key={s}
+                  className={`h-2.5 rounded-full ${i === screen.i ? "w-7 bg-spruce-700" : i < screen.i ? "w-2.5 bg-sage-500" : "w-2.5 bg-sage-200"}`}
+                />
+              ))}
+            </span>
+            <span className="rounded-full bg-spruce-700 px-3 py-1 text-white">
+              Step {screen.i + 1} of {count}
+            </span>
+            {segment.partLabel ? <span className="uppercase tracking-wide text-calm-700">{segment.partLabel}</span> : null}
+            <span role="status" className="text-ink-soft">
+              {!startGate || status === "ready" ? "" : status === "paused" ? "Paused" : "In progress"}
+            </span>
+          </div>
+
+          <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:items-start md:gap-8">
+            <StepHero key={`${segment.id}-${screen.i}`} id={segment.id} step={screen.i + 1} />
+            <div className="min-w-0 break-words">
+              <h2 ref={heading} tabIndex={-1} className="text-xl font-bold outline-none">
+                {segment.title}
+                <span className="sr-only">
+                  , step {screen.i + 1} of {count}
+                </span>
+              </h2>
+
+              {/* For the child: a picture, a few words and a voice. */}
+              <div className="mt-2 flex flex-wrap items-center gap-3 rounded-2xl border border-calm-200 bg-calm-50 p-3">
+                <Picture id={symbol} />
+                <p className="min-w-[10rem] flex-1 text-3xl font-bold leading-tight">{anchor}</p>
+                <button type="button" className={btnSecondary} onClick={() => say(anchor)}>
+                  <span aria-hidden>🔊</span> Read aloud
+                </button>
+                {recording ? (
+                  <button type="button" className={btnSecondary} onClick={() => say(recording.label, recording.voice)}>
+                    <span aria-hidden>▶</span> Your recording: {recording.label}
+                  </button>
+                ) : null}
+              </div>
+              {pair ? <FirstThenStrip pair={pair} now={strip ? (screen.part === 0 ? "first" : "then") : undefined} /> : null}
+
+              {/* For the parent: the coaching sentence. */}
+              <p className="mt-4 text-sm font-semibold uppercase tracking-wide text-ink-soft">For you</p>
+              <p className="text-lg leading-relaxed" aria-live="polite">
+                {screen.text}
+              </p>
+              <button type="button" className={`${linkButton} !px-0`} onClick={() =>
+                  say(segment.readSayWithStep && segment.say ? `${screen.text} You can say: ${segment.say}` : screen.text)
+                }>
+                Read this step to me
+              </button>
+              {segment.say ? (
+                <p className="flex flex-wrap items-center gap-x-3">
+                  <span>
+                    <span className="font-semibold">You can say: </span>“{segment.say}”
+                  </span>
+                  <button type="button" className={linkButton} onClick={() => say(segment.say!)}>
+                    Hear it
+                  </button>
+                </p>
+              ) : null}
+
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                {status === "ready" ? (
+                  <button type="button" className={btnPrimary} onClick={() => setStatus("active")}>
+                    Start activity
+                  </button>
+                ) : status === "paused" ? (
+                  <button type="button" className={btnPrimary} onClick={() => setStatus("active")}>
+                    Resume
+                  </button>
+                ) : (
+                  <>
+                    <button type="button" className={btnPrimary} onClick={() => (last ? finish() : go(index + 1))}>
+                      {last ? "We finished" : (screens[index + 1].part !== screen.part && screens[index + 1].segment.enterLabel) || "Next step"}
+                    </button>
+                    {startGate ? (
+                      <button
+                        type="button"
+                        className={btnSecondary}
+                        onClick={() => {
+                          quiet();
+                          setStatus("paused");
+                        }}
+                      >
+                        Pause
+                      </button>
+                    ) : null}
+                  </>
+                )}
+                {index > 0 && status !== "ready" ? (
+                  <button type="button" className={btnSecondary} onClick={() => go(index - 1)}>
+                    Back
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  className={linkButton}
+                  onClick={() => {
+                    quiet();
+                    if (status === "active" && startGate) setStatus("paused");
+                    setStopped(true);
+                  }}
+                >
+                  Stop for today
+                </button>
+              </div>
+              {previousNote ? (
+                <p className="mt-2 text-sm text-ink-soft">
+                  <span className="font-semibold">Your last note: </span>
+                  {previousNote}
+                </p>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="mt-5 space-y-3">
+            <details className="rounded-2xl border border-line bg-paper px-4 py-2">
+              <summary className="min-h-11 cursor-pointer py-2 font-semibold text-spruce-800">
+                Timer ({segment.minutes} min)
+              </summary>
+              <div className="pb-2">
+                <CalmTimer key={segment.id} minutes={segment.minutes} sound={sound} hold={status === "paused" || stopped} />
+              </div>
+            </details>
+            {segment.extra}
+            <MaterialChips items={segment.materials} />
+            <StopIf>{segment.stopIf}</StopIf>
+            <details key={segment.id} className="rounded-2xl border border-line bg-paper px-4 py-2">
+              <summary className="min-h-11 cursor-pointer py-2 font-semibold text-spruce-800">How to run this step</summary>
+              <div className="space-y-3 pb-2">{segment.howTo}</div>
+            </details>
+          </div>
+        </Card>
+      </div>
+    </>
+  );
+}

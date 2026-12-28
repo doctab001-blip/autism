@@ -9,6 +9,8 @@ export interface Tried {
   no: number;
   /** ISO date (yyyy-mm-dd) of the last try. */
   last: string;
+  /** The parent’s latest quick note. Added later, so older data has none. */
+  note?: string;
 }
 
 export type TriedState = Record<string, Tried>;
@@ -33,9 +35,9 @@ export function isTriedState(v: unknown): v is TriedState {
   );
 }
 
-export function addOutcome(state: TriedState, id: string, outcome: Outcome, today: string): TriedState {
+export function addOutcome(state: TriedState, id: string, outcome: Outcome, today: string, note?: string): TriedState {
   const old = state[id] ?? { helped: 0, partly: 0, no: 0, last: today };
-  return { ...state, [id]: { ...old, [outcome]: old[outcome] + 1, last: today } };
+  return { ...state, [id]: { ...old, [outcome]: old[outcome] + 1, last: today, ...(note ? { note } : {}) } };
 }
 
 /** Activities that have helped at least once, the most often helpful first. */

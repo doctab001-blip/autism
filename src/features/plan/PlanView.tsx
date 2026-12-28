@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
+import { CalmTimer } from "@/components/CalmTimer";
 import { Card, PageTitle, btnPrimary, btnSecondary } from "@/components/ui";
 import { useProfile } from "@/context/ProfileContext";
 import { AGE_META, LEVEL_META } from "@/data/clinicalMatrix";
 import { AGE_BANDS, COMM_STYLES, DISCLAIMER, toAgeBand } from "@/data/intake";
 import { symbolFor } from "@/data/planSymbols";
+import { useBoardPrefs } from "@/features/activity/useBoardPrefs";
+import { say } from "@/lib/media";
 import { useIntake } from "@/lib/useIntake";
 import { CHECKPOINTS, buildPlan } from "./buildPlan";
 
@@ -29,6 +32,7 @@ function formatTime(time24: string): string {
 export function PlanView() {
   const { profile } = useProfile();
   const { intake } = useIntake();
+  const { sound } = useBoardPrefs(undefined);
   const goals = useMemo(() => buildPlan(profile, intake?.concerns ?? []), [profile, intake]);
   const name = intake?.nickname.trim();
   const band = AGE_BANDS.find((b) => b.id === toAgeBand(intake?.band));
@@ -152,12 +156,25 @@ export function PlanView() {
           {profile.routine.map((block, i) => (
             <Card as="li" key={`${block.time}-${block.title}`} className="flex gap-4">
               <Symbol text={`${block.title} ${block.detail}`} size={72} />
-              <div>
+              <div className="min-w-0">
                 <p className="text-sm font-semibold text-spruce-700">
                   Step {i + 1} · {formatTime(block.time)} · {block.minutes} min
                 </p>
                 <h3 className="mt-1 text-xl font-semibold text-spruce-800">{block.title}</h3>
                 <p className="mt-1 text-base text-ink-soft">{block.detail}</p>
+                <div className="mt-2 print:hidden">
+                  <button type="button" className={btnSecondary} onClick={() => say(block.title)}>
+                    <span aria-hidden>🔊</span> Read aloud
+                  </button>
+                  {block.minutes <= 30 ? (
+                    <details className="mt-1">
+                      <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-sage-800">
+                        Timer ({block.minutes} min)
+                      </summary>
+                      <CalmTimer minutes={block.minutes} sound={sound} />
+                    </details>
+                  ) : null}
+                </div>
               </div>
             </Card>
           ))}
