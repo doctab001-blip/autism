@@ -207,6 +207,7 @@ export function SessionPlayer({
           </div>
 
           <div className="mt-5 space-y-3">
+            <StepDemo key={current.id} id={current.id} title={current.title} steps={current.steps} />
             <MaterialChips items={materials} />
             <p className="flex items-start gap-3 rounded-2xl border border-line bg-paper p-3 shadow-card">
               <ShieldCheck aria-hidden className="mt-0.5 h-6 w-6 shrink-0 text-clay-700" />
@@ -238,7 +239,6 @@ export function SessionPlayer({
                 </p>
               </div>
             </details>
-            <StepDemo key={current.id} id={current.id} title={current.title} steps={current.steps} />
           </div>
         </>
       ) : (
