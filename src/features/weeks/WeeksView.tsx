@@ -119,6 +119,10 @@ function Session({ plan, day, onClose }: { plan: WeekPlan; day: number; onClose:
               started: true,
               finished: { ...p.finished, [String(day)]: true },
               notes: { ...p.notes, [String(day)]: feeling },
+              sessions: [
+                ...(p.sessions ?? []).filter((s) => s.day !== day),
+                { at: new Date().toISOString(), plan: plan.id, day, title: planPractice(item.practice).title, feeling },
+              ],
             }))
           }
         />

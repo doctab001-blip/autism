@@ -12,6 +12,7 @@ import {
   type AbcLog,
   type AbcOption,
 } from "@/lib/abc";
+import { feelingCounts, type HomeSession } from "@/lib/homeSessions";
 import type { TrialState } from "@/lib/trials";
 import { byTimeOfDay, byTrigger, within, type Point } from "@/lib/trends";
 
@@ -34,6 +35,7 @@ export interface Summary {
     likelyPurpose: { label: string; percent: number }[];
     confidence: string;
   };
+  home: { sessions: number; feelings: Point[]; list: { date: string; title: string; feeling: string }[] };
   practice: { sessions: number; trials: number; independentPercent: number | null; currentSession: string; recentPercents: number[] };
   log: { date: string; triggers: string; behaviours: string; responses: string; severity: number; minutes: number; day: string; notes?: string }[];
 }
@@ -49,6 +51,7 @@ function count(logs: AbcLog[], pick: (l: AbcLog) => string[], options: AbcOption
 export function buildSummary(input: {
   logs: AbcLog[];
   trials: TrialState;
+  homeSessions: HomeSession[];
   age: AgeGroup;
   level: SupportLevel;
   period: Period;
@@ -61,6 +64,7 @@ export function buildSummary(input: {
   const total = sessions.reduce((a, s) => a + s.independent + s.prompted + s.none, 0);
   const solo = sessions.reduce((a, s) => a + s.independent, 0);
   const analysis = analyse(logs);
+  const home = period === "all" ? input.homeSessions : within(input.homeSessions, now, period);
   return {
     app: "homepath",
     kind: "care-team-summary",
@@ -77,6 +81,18 @@ export function buildSummary(input: {
       timeOfDay: byTimeOfDay(logs),
       likelyPurpose: FUNCTIONS.map((fn) => ({ label: FUNCTION_META[fn].label, percent: analysis.shares[fn] })),
       confidence: CONFIDENCE_LABEL[analysis.confidence],
+    },
+    home: {
+      sessions: home.length,
+      feelings: feelingCounts(home),
+      list: home
+        .slice()
+        .reverse()
+        .map((h) => ({
+          date: new Date(h.at).toLocaleDateString(undefined, { dateStyle: "medium" }),
+          title: h.title,
+          feeling: h.feeling ?? "not recorded",
+        })),
     },
     practice: {
       sessions: sessions.length,
@@ -124,6 +140,9 @@ export function summaryToText(s: Summary): string {
           `Likely purpose (${b.confidence}): ${b.likelyPurpose.map((x) => `${x.label} ${x.percent}%`).join(", ")}`,
         ]
       : []),
+    "",
+    `DAILY SESSIONS AT HOME: ${s.home.sessions}${s.home.feelings.length ? ` (${s.home.feelings.map((x) => `${x.label}: ${x.value}`).join(", ")})` : ""}`,
+    ...s.home.list.slice(0, 10).map((h) => `  - ${h.date}: ${h.title}, ${h.feeling.toLowerCase()}`),
     "",
     `SKILL PRACTICE: ${p.sessions} dated sessions, ${p.trials} trials${p.independentPercent === null ? "" : `, ${p.independentPercent}% independent`}`,
     `Current session: ${p.currentSession}`,

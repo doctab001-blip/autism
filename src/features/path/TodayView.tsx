@@ -140,7 +140,7 @@ export function TodayView() {
               if (!state.done[`${day}:${practiceId}`]) togglePractice(day, practiceId);
               const old = state.notes[String(day)];
               setNote(day, old ? `${old}\n${feeling}` : feeling);
-              finishDay(day);
+              finishDay(day, PRACTICES[practiceId].title, feeling);
             }}
           />
         </div>
@@ -356,7 +356,7 @@ export function TodayView() {
           <button
             type="button"
             disabled={!ready}
-            onClick={() => finishDay(currentDay.day)}
+            onClick={() => finishDay(currentDay.day, PRACTICES[currentDay.core[0]].title)}
             className={btnPrimary}
           >
             Finish day {currentDay.day}

@@ -419,6 +419,7 @@ export function BoardView() {
     isProgress,
   );
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const [timerOpen, setTimerOpen] = useState(false);
   const [feelingsOpen, setFeelingsOpen] = useState(false);
@@ -537,31 +538,44 @@ export function BoardView() {
           ← Back
         </Link>
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            className={chip}
-            aria-pressed={config.sound}
-            onClick={() => {
-              const next = !config.sound;
-              updateConfig({ sound: next });
-              playChime("tap", next);
-            }}
-          >
-            {config.sound ? "🔔 Sound on" : "🔕 Sound off"}
-          </button>
           <button type="button" className={chip} onClick={() => setFeelingsOpen(true)}>
             💬 Feelings
           </button>
-          <button type="button" className={chip} aria-pressed={timerOpen} onClick={() => setTimerOpen((o) => !o)}>
-            ⏳ Timer
-          </button>
-          <button type="button" className={chip} onClick={toggleFullscreen}>
-            ⛶ Full screen
-          </button>
-          <button type="button" className={chip} onClick={() => setSettingsOpen(true)}>
+          <button
+            type="button"
+            className={chip}
+            aria-expanded={toolsOpen}
+            aria-controls="board-tools"
+            onClick={() => setToolsOpen((o) => !o)}
+          >
             ⚙️ Grown-ups
           </button>
         </div>
+        {toolsOpen ? (
+          <div id="board-tools" className="flex w-full flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              className={chip}
+              aria-pressed={config.sound}
+              onClick={() => {
+                const next = !config.sound;
+                updateConfig({ sound: next });
+                playChime("tap", next);
+              }}
+            >
+              {config.sound ? "🔔 Sound on" : "🔕 Sound off"}
+            </button>
+            <button type="button" className={chip} aria-pressed={timerOpen} onClick={() => setTimerOpen((o) => !o)}>
+              ⏳ Timer
+            </button>
+            <button type="button" className={chip} onClick={toggleFullscreen}>
+              ⛶ Full screen
+            </button>
+            <button type="button" className={chip} onClick={() => setSettingsOpen(true)}>
+              ✏️ Edit board
+            </button>
+          </div>
+        ) : null}
       </header>
 
       {/* Child-facing board */}
@@ -574,7 +588,7 @@ export function BoardView() {
         ) : null}
         {!task || !reward ? (
           <p className="max-w-md rounded-2xl bg-paper p-6 text-center text-2xl">
-            Ask a grown-up to add a task and a reward in ⚙️ Grown-ups.
+            Ask a grown-up to add a task and a reward: tap ⚙️ Grown-ups, then Edit board.
           </p>
         ) : (
           <>

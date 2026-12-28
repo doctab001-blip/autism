@@ -2,6 +2,7 @@
 
 import { useCallback } from "react";
 import { FEEL_STEADY, type PathDay } from "@/data/paths";
+import type { HomeSession } from "@/lib/homeSessions";
 import { useLocalStorage } from "@/lib/useLocalStorage";
 
 /**
@@ -18,6 +19,8 @@ export interface PathState {
   finished: Record<string, boolean>;
   /** Free-text note per day. */
   notes: Record<string, string>;
+  /** Dated record of finished days. Added later, so older data has none. */
+  sessions?: HomeSession[];
 }
 
 const EMPTY: PathState = { started: false, done: {}, finished: {}, notes: {} };
@@ -62,7 +65,15 @@ export function usePathState() {
   );
 
   const finishDay = useCallback(
-    (day: number) => setState((p) => ({ ...p, finished: { ...p.finished, [String(day)]: true } })),
+    (day: number, title: string, feeling?: string) =>
+      setState((p) => ({
+        ...p,
+        finished: { ...p.finished, [String(day)]: true },
+        sessions: [
+          ...(p.sessions ?? []).filter((s) => s.day !== day),
+          { at: new Date().toISOString(), plan: "feel-steady", day, title, ...(feeling ? { feeling } : {}) },
+        ],
+      })),
     [setState],
   );
 
@@ -71,7 +82,7 @@ export function usePathState() {
       setState((p) => {
         const finished = { ...p.finished };
         delete finished[String(day)];
-        return { ...p, finished };
+        return { ...p, finished, sessions: (p.sessions ?? []).filter((s) => s.day !== day) };
       }),
     [setState],
   );

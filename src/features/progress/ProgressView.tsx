@@ -6,8 +6,10 @@ import { BarList, ColumnChart } from "@/components/charts";
 import { Card, PageTitle, btnSecondary } from "@/components/ui";
 import { MOODS, SENSORY_LOADS, SLEEP_QUALITIES, isAbcLogList, type AbcLog, type AbcOptionLabel } from "@/lib/abc";
 import { EMPTY_TRIALS, isTrialState, type TrialState } from "@/lib/trials";
-import { byTimeOfDay, byTrigger, incidentsPerDay, trialsPerDay, within, type Point } from "@/lib/trends";
+import { feelingCounts } from "@/lib/homeSessions";
+import { byTimeOfDay, byTrigger, incidentsPerDay, sessionsPerDay, trialsPerDay, within, type Point } from "@/lib/trends";
 import { useLocalStorage } from "@/lib/useLocalStorage";
+import { useHomeSessions } from "@/lib/useHomeSessions";
 import { useToday } from "@/lib/useToday";
 
 const EMPTY_LOGS: AbcLog[] = [];
@@ -22,6 +24,8 @@ export function ProgressView() {
   const [trials] = useLocalStorage<TrialState>("homepath.trials.v1", EMPTY_TRIALS, isTrialState);
   const [days, setDays] = useState<7 | 30>(7);
   const today = useToday();
+  const home = useHomeSessions();
+  const homeRecent = today ? within(home.sessions, today, days) : [];
 
   const recent = today ? within(logs, today, days) : [];
   const sessions = trials.sessions ?? [];
@@ -56,6 +60,35 @@ export function ProgressView() {
           Therapist summary
         </Link>
       </div>
+
+      <Card>
+        <h2 className="mb-1 text-xl font-semibold">Daily sessions</h2>
+        {today && homeRecent.length ? (
+          <>
+            <p className="mb-4 text-sm text-ink-soft">
+              {homeRecent.length} session{homeRecent.length === 1 ? "" : "s"} finished in the last {days} days.
+            </p>
+            <div className="grid gap-8 lg:grid-cols-2">
+              <ColumnChart title="Sessions per day" unit="sessions" points={sessionsPerDay(home.sessions, today, days)} />
+              <BarList title="How it went" points={feelingCounts(homeRecent)} empty="Not recorded." />
+            </div>
+          </>
+        ) : (
+          <p className="text-ink-soft">
+            No finished sessions in this period. Start one from{" "}
+            <Link href="/today" className="font-semibold text-spruce-700 underline">
+              Today
+            </Link>
+            .
+          </p>
+        )}
+        {home.undated > 0 ? (
+          <p className="mt-3 text-sm text-ink-soft">
+            {home.undated} earlier day{home.undated === 1 ? " was" : "s were"} finished before dates were saved, so not
+            counted here.
+          </p>
+        ) : null}
+      </Card>
 
       <Card>
         <h2 className="mb-1 text-xl font-semibold">Practice trials</h2>

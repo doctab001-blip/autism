@@ -29,7 +29,9 @@ import {
 import { useIntake } from "@/lib/useIntake";
 
 /** One screen per step, so there is only ever one thing to answer. */
-const STEPS = ["name", "band", "comm", ...QUESTIONS.map((q) => q.id), "concerns", "extras", "result"];
+const QUICK_STEPS = ["name", "band", "comm", "concerns", "result"];
+/** The longer route adds the questions that suggest a support level. */
+const FULL_STEPS = ["name", "band", "comm", "concerns", ...QUESTIONS.map((q) => q.id), "extras", "result"];
 
 const DEFAULTS: StoredIntake = {
   nickname: "",
@@ -102,6 +104,7 @@ export function IntakeWizard() {
   const { intake, saveIntake } = useIntake();
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<Partial<StoredIntake>>({});
+  const [detailed, setDetailed] = useState(false);
   const [levelChoice, setLevelChoice] = useState<SupportLevel | null>(null);
   const { start } = usePathState();
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -117,7 +120,10 @@ export function IntakeWizard() {
   }, [step]);
 
   const result = useMemo(() => scoreIntake(data.answers), [data.answers]);
-  const level = levelChoice ?? result.overall;
+  const answered = Object.keys(data.answers).length > 0;
+  // With no answers there is no estimate, so the parent picks the level (or keeps the one saved before).
+  const level = levelChoice ?? (answered ? result.overall : (intake?.level ?? null));
+  const STEPS = detailed ? FULL_STEPS : QUICK_STEPS;
 
   const set = <K extends keyof StoredIntake>(key: K, value: StoredIntake[K]) =>
     setDraft((d) => ({ ...d, [key]: value }));
@@ -137,6 +143,7 @@ export function IntakeWizard() {
   const game = gameForDay(1, data.concerns);
 
   function finish() {
+    if (!level) return;
     saveIntake({ ...data, band: band.id, nickname: data.nickname.trim(), level, completedAt: new Date().toISOString() });
     setBoth(band.id, level);
     start();
@@ -277,11 +284,30 @@ export function IntakeWizard() {
                   </li>
                 ))}
               </ul>
-              <p>
-                The closest match is <strong>{LEVEL_META[result.overall].short}</strong>
-                {data.nickname.trim() ? ` for ${data.nickname.trim()}` : ""}, {band.label.toLowerCase()}. {BAND_NOTE}
-              </p>
-              {result.lowConfidence ? (
+              {answered ? (
+                <p>
+                  The closest match is <strong>{LEVEL_META[result.overall].short}</strong>
+                  {data.nickname.trim() ? ` for ${data.nickname.trim()}` : ""}, {band.label.toLowerCase()}. {BAND_NOTE}
+                </p>
+              ) : (
+                <p className="text-lg">
+                  How much support does {data.nickname.trim() || "your child"} need day to day? Choose the closest level.
+                  You can change it at any time.
+                </p>
+              )}
+              {!detailed ? (
+                <button
+                  type="button"
+                  className={btnSecondary}
+                  onClick={() => {
+                    setDetailed(true);
+                    setStep(FULL_STEPS.indexOf(QUESTIONS[0].id));
+                  }}
+                >
+                  Not sure? Answer {QUESTIONS.length} questions
+                </button>
+              ) : null}
+              {answered && result.lowConfidence ? (
                 <p className="rounded-xl bg-sage-50 p-3 text-spruce-800">
                   Several answers were missing or “not sure”, so choose the level that feels closest.
                 </p>
@@ -309,11 +335,11 @@ export function IntakeWizard() {
             </button>
           ) : (
             <Link href="/" className={btnSecondary}>
-              Not now
+              Back to home
             </Link>
           )}
           {id === "result" ? (
-            <button type="button" className={btnPrimary} onClick={finish}>
+            <button type="button" className={btnPrimary} disabled={!level} onClick={finish}>
               Start day 1
             </button>
           ) : id === "name" || id === "extras" || id === "concerns" || (q && data.answers[q.id] !== undefined) ? (
@@ -327,7 +353,7 @@ export function IntakeWizard() {
             </button>
           ) : null}
         </div>
-        {q && step === 3 ? <p className="mt-4 text-sm text-ink-soft">{DISCLAIMER}</p> : null}
+        {q && q.id === QUESTIONS[0].id ? <p className="mt-4 text-sm text-ink-soft">{DISCLAIMER}</p> : null}
       </Card>
     </div>
   );

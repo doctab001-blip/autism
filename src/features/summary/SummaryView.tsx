@@ -12,6 +12,7 @@ import { shareReport } from "@/lib/share";
 import { EMPTY_TRIALS, isTrialState, type TrialState } from "@/lib/trials";
 import type { Point } from "@/lib/trends";
 import { useLocalStorage } from "@/lib/useLocalStorage";
+import { useHomeSessions } from "@/lib/useHomeSessions";
 import { useToday } from "@/lib/useToday";
 
 const EMPTY_LOGS: AbcLog[] = [];
@@ -44,12 +45,13 @@ export function SummaryView() {
   const [logs] = useLocalStorage<AbcLog[]>("homepath.abc.logs.v1", EMPTY_LOGS, isAbcLogList);
   const [trials] = useLocalStorage<TrialState>("homepath.trials.v1", EMPTY_TRIALS, isTrialState);
   const [tried] = useLocalStorage<TriedState>(TRIED_KEY, EMPTY_TRIED, isTriedState);
+  const { sessions: homeSessions } = useHomeSessions();
   const helped = workedForUs(tried).slice(0, 8).map((w) => triedLine(w.activity, w.tried));
   const [period, setPeriod] = useState<Period>(30);
   const [includeNotes, setIncludeNotes] = useState(false);
   const [message, setMessage] = useState("");
 
-  const summary = today ? buildSummary({ logs, trials, age, level, period, includeNotes, now: today }) : null;
+  const summary = today ? buildSummary({ logs, trials, homeSessions, age, level, period, includeNotes, now: today }) : null;
   const b = summary?.behaviour;
   const p = summary?.practice;
 
@@ -154,6 +156,26 @@ export function SummaryView() {
                 </p>
               </div>
             )}
+          </Card>
+
+          <Card>
+            <h2 className="text-xl font-semibold">Daily sessions at home</h2>
+            <p className="mt-1">
+              {summary.home.sessions} finished
+              {summary.home.feelings.length
+                ? `: ${summary.home.feelings.map((x) => `${x.label.toLowerCase()} ${x.value}`).join(", ")}`
+                : ""}
+              .
+            </p>
+            {summary.home.list.length ? (
+              <ul className="mt-2 list-disc pl-5">
+                {summary.home.list.slice(0, 5).map((h, i) => (
+                  <li key={i}>
+                    {h.date}: {h.title} ({h.feeling.toLowerCase()})
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </Card>
 
           <Card>

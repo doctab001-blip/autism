@@ -39,6 +39,11 @@ export function incidentsPerDay(logs: AbcLog[], today: Date, days: number): Poin
   return lastDays(today, days).map((d) => ({ label: dayLabel(d), value: map.get(dayKey(d))?.length ?? 0 }));
 }
 
+export function sessionsPerDay(sessions: { at: string }[], today: Date, days: number): Point[] {
+  const map = byDay(sessions);
+  return lastDays(today, days).map((d) => ({ label: dayLabel(d), value: map.get(dayKey(d))?.length ?? 0 }));
+}
+
 const total = (s: TrialSession) => s.independent + s.prompted + s.none;
 
 export function trialsPerDay(sessions: TrialSession[], today: Date, days: number) {

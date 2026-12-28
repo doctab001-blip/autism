@@ -6,11 +6,22 @@ import { StepPicture, hasStepPictures } from "@/components/StepPicture";
 import { Card, PageTitle, btnSecondary } from "@/components/ui";
 import { useProfile } from "@/context/ProfileContext";
 import { ACTIVITIES, NEEDS, type Activity, type NeedId } from "@/data/activities";
+import { symbolSrc } from "@/data/symbols";
 import { useLocalStorage } from "@/lib/useLocalStorage";
 import { EMPTY_TRIED, TRIED_KEY, addOutcome, isTriedState, workedForUs, type TriedState } from "@/lib/tried";
 import { ActivityPlayer } from "./ActivityPlayer";
 
 const TIMES = [1, 3, 5] as const;
+
+/** The 3D picture card shown on each need. */
+const NEED_CARD: Record<NeedId, string> = {
+  calm: "quiet-break",
+  wake: "swing-outdoor",
+  focus: "listen",
+  screen: "screen-time",
+  bed: "sleep",
+  wait: "transition-wait",
+};
 
 const chip = (on: boolean) =>
   `min-h-12 rounded-full border px-5 font-semibold ${
@@ -131,9 +142,8 @@ export function NowView() {
                 need === n.id ? "bg-spruce-700 text-white" : "glass text-spruce-800"
               }`}
             >
-              <span aria-hidden className="text-3xl">
-                {n.icon}
-              </span>
+              {/* eslint-disable-next-line @next/next/no-img-element -- small local card, saved for offline use */}
+              <img src={symbolSrc(NEED_CARD[n.id])} alt="" width={96} height={96} className="h-24 w-24 rounded-2xl" />
               {n.label}
             </button>
           </li>

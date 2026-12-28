@@ -8,7 +8,7 @@ import { Card, btnPrimary } from "@/components/ui";
 import { useIntake } from "@/lib/useIntake";
 
 const HOW: { icon: IconName; title: string; text: string }[] = [
-  { icon: "choose-two", title: "Answer a short quiz", text: "One question at a time, about 3 minutes." },
+  { icon: "choose-two", title: "Answer a short quiz", text: "Four quick questions, about a minute." },
   { icon: "today", title: "Get today’s plan", text: "One exercise and one movement game, about 10 minutes." },
   { icon: "milestone", title: "Collect a star", text: "Tap how it went and move on when you are ready." },
 ];
