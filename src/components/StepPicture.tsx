@@ -16,7 +16,17 @@ const FOLDERS: Record<string, string> = { early: "/steps", school: "/steps/schoo
 export const hasStepPictures = (age: string) => age in FOLDERS;
 const ACTIVITY_IDS = new Set(ACTIVITIES.map((a) => a.id));
 
-export function StepPicture({ id, step, className = "" }: { id: string; step: number; className?: string }) {
+export function StepPicture({
+  id,
+  step,
+  className = "",
+  onError,
+}: {
+  id: string;
+  step: number;
+  className?: string;
+  onError?: () => void;
+}) {
   const { age } = useProfile();
   const folder = FOLDERS[age] ?? FOLDERS.early;
   return (
@@ -26,6 +36,7 @@ export function StepPicture({ id, step, className = "" }: { id: string; step: nu
       // Activities have no separate cover picture, so their first step is the cover.
       src={`${folder}/${id}-${ACTIVITY_IDS.has(id) ? Math.max(step, 1) : step}.webp`}
       alt=""
+      onError={onError}
       width={768}
       height={768}
       className={`aspect-square rounded-2xl object-cover ${className}`}

@@ -9,6 +9,8 @@ import { useProfile } from "@/context/ProfileContext";
  */
 const VIDEOS = new Set(["morningPicture", "firstThen", "followLead", "feelingFaces", "heavyWork", "balloonBreath"]);
 
+export const hasVideo = (id: string) => VIDEOS.has(id);
+
 export function ExerciseVideo({ id, title, className = "" }: { id: string; title: string; className?: string }) {
   const { age } = useProfile();
   if (!VIDEOS.has(id)) return null;
