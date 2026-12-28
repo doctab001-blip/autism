@@ -1,18 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { hasVideo } from "@/components/ExerciseVideo";
+import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { StepPicture } from "@/components/StepPicture";
 import { btnSecondary } from "@/components/ui";
-import { useProfile } from "@/context/ProfileContext";
 
 const FRAME_MS = 5000;
+
+/**
+ * Short 3D example videos (public/videos) with background sound. They are not
+ * precached for offline use; the picture story stands in for them offline.
+ */
+const VIDEOS = new Set(["morningPicture", "firstThen", "followLead", "feelingFaces", "heavyWork", "balloonBreath"]);
 
 /** The written steps as a slow picture story. Works offline. */
 function Storyboard({ id, steps }: { id: string; steps: string[] }) {
   const [frame, setFrame] = useState(0);
-  // Only mounted after a tap, so window is available. Reduced motion starts paused.
-  const [playing, setPlaying] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  // It is always on screen, so nothing moves until the parent presses play.
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     if (!playing) return;
@@ -41,41 +45,41 @@ function Storyboard({ id, steps }: { id: string; steps: string[] }) {
   );
 }
 
-/** Closed until asked for, so nothing moves or downloads by itself. */
+const subscribe = (change: () => void) => {
+  window.addEventListener("online", change);
+  window.addEventListener("offline", change);
+  return () => {
+    window.removeEventListener("online", change);
+    window.removeEventListener("offline", change);
+  };
+};
+
+/** Always on screen. A video never plays or downloads until pressed; offline it becomes the picture story. */
 export function StepDemo({ id, title, steps }: { id: string; title: string; steps: string[] }) {
-  const { age } = useProfile();
-  const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
-  const video = hasVideo(id) && !failed;
+  const headingId = useId();
+  const online = useSyncExternalStore(subscribe, () => navigator.onLine, () => true);
+  const video = VIDEOS.has(id) && online && !failed;
 
   return (
-    <div>
-      <button type="button" className={btnSecondary} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <span aria-hidden>{open ? "▾" : "▶"}</span> {open ? "Hide the demo" : "Watch short demo"}
-      </button>
-      {open ? (
-        <div className="mt-3">
-          {video ? (
-            <>
-              <video
-                controls
-                playsInline
-                preload="metadata"
-                poster={`/videos/${id}.webp`}
-                src={`/videos/${id}.mp4`}
-                onError={() => setFailed(true)}
-                aria-label={`Silent example video: ${title}`}
-                className="aspect-video w-full max-w-md rounded-2xl bg-canvas object-contain"
-              />
-              <p className="mt-1 text-sm text-ink-soft">
-                No sound.{age === "early" ? "" : " It shows a young child; the steps are the same for your child’s age."}
-              </p>
-            </>
-          ) : (
-            <Storyboard id={id} steps={steps} />
-          )}
-        </div>
-      ) : null}
-    </div>
+    <section aria-labelledby={headingId}>
+      <h3 id={headingId} className="mb-2 font-semibold text-spruce-800">
+        Watch an example
+      </h3>
+      {video ? (
+        <video
+          controls
+          playsInline
+          preload="none"
+          poster={`/videos/${id}.webp`}
+          src={`/videos/${id}.mp4`}
+          onError={() => setFailed(true)}
+          aria-label={`Example video: ${title}`}
+          className="aspect-video w-full max-w-xl rounded-2xl bg-canvas object-contain"
+        />
+      ) : (
+        <Storyboard id={id} steps={steps} />
+      )}
+    </section>
   );
 }

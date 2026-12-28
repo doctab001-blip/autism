@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ChildVoice, EvidenceBadge } from "@/components/Evidence";
-import { ExerciseVideo } from "@/components/ExerciseVideo";
+import { StepDemo } from "@/components/StepDemo";
 import { Icon3D } from "@/components/Icon3D";
 import { StepPicture, hasStepPictures } from "@/components/StepPicture";
 import { StopIf } from "@/components/StopIf";
@@ -24,12 +24,14 @@ function PracticeCard({
   done,
   onToggle,
   optional = false,
+  demo = true,
 }: {
   practice: Practice;
   day: number;
   done: boolean;
   onToggle: () => void;
   optional?: boolean;
+  demo?: boolean;
 }) {
   const { age } = useProfile();
   const meta = PROTOCOL_META[practice.protocol];
@@ -54,12 +56,17 @@ function PracticeCard({
         <EvidenceBadge level={meta.evidence} />
       </div>
 
+      {demo ? (
+        <div className="mt-4">
+          <StepDemo id={practice.id} title={practice.title} steps={practice.steps} />
+        </div>
+      ) : null}
+
       <details className="mt-4">
         <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-sage-800">
           How to do it
         </summary>
         <div className="mt-3 space-y-4">
-          <ExerciseVideo id={practice.id} title={practice.title} />
           <div>
             <h4 className="font-semibold">You will need</h4>
             <BulletList items={practice.materials} className="mt-1" />
@@ -205,6 +212,7 @@ export function TodayView() {
   const card = (id: string, optional: boolean) => (
     <PracticeCard
       key={id}
+      demo={id !== mainId}
       optional={optional}
       practice={PRACTICES[id]}
       day={currentDay.day}
@@ -325,6 +333,7 @@ export function TodayView() {
               <div className="mt-3 space-y-4">{extras.map((id) => card(id, true))}</div>
             </details>
           ) : null}
+          <StepDemo id={mainId} title={PRACTICES[mainId].title} steps={PRACTICES[mainId].steps} />
           <details>
             <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-sage-800">
               Read the whole exercise first

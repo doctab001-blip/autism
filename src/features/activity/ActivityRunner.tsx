@@ -408,13 +408,13 @@ export function ActivityRunner({
                 <CalmTimer key={segment.id} minutes={segment.minutes} sound={sound} hold={status === "paused" || stopped} />
               </div>
             </details>
+            {segment.extra}
             <MaterialChips items={segment.materials} />
             <StopIf>{segment.stopIf}</StopIf>
             <details key={segment.id} className="rounded-2xl border border-line bg-paper px-4 py-2">
               <summary className="min-h-11 cursor-pointer py-2 font-semibold text-spruce-800">How to run this step</summary>
               <div className="space-y-3 pb-2">{segment.howTo}</div>
             </details>
-            {segment.extra}
           </div>
         </Card>
       </div>
