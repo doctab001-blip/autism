@@ -83,6 +83,7 @@ export function SessionPlayer({
       minutes: practice.minutes,
       stopIf: practice.stopIf,
       say: practice.say,
+      readSayWithStep: true,
       howTo: howTo(practice.ageTip[age], practice.say),
       extra: demo(practice),
     },

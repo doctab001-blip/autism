@@ -13,7 +13,7 @@ import { ACTIVITY_SYMBOL } from "@/data/activityCards";
 import { ACTIVITY_FIRST_THEN, CHILD_ANCHOR, type FirstThenPair } from "@/data/anchors";
 import { symbolSrc } from "@/data/symbols";
 import { playChime } from "@/lib/chime";
-import { say } from "@/lib/media";
+import { say, stopSpeaking } from "@/lib/media";
 import { useBoardPrefs } from "./useBoardPrefs";
 
 /** One activity, or one part of a session. */
@@ -28,6 +28,8 @@ export interface Segment {
   stopIf: string;
   /** A short line the parent can say. */
   say?: string;
+  /** Read the line along with each step, as the recordings for sessions do. */
+  readSayWithStep?: boolean;
   /** Contents of “How to run this step”. */
   howTo: ReactNode;
   extra?: ReactNode;
@@ -47,9 +49,6 @@ type Status = "ready" | "active" | "paused";
 const BREAK_CARDS = ["quiet-break", "deep-breathing", "hug-comfort", "rest-beanbag", "all-done"];
 
 const linkButton = "min-h-12 px-2 font-semibold text-spruce-700 underline underline-offset-4";
-
-/** Stops speech and any recorded voice. */
-const hush = () => say("");
 
 function Picture({ id, size = "h-14 w-14" }: { id: string | undefined; size?: string }) {
   const src = symbolSrc(id);
@@ -136,10 +135,10 @@ export function ActivityRunner({
     (stopped ? breakHeading : heading).current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, [index, phase, stopped]);
-  useEffect(() => () => hush(), []);
+  useEffect(() => () => stopSpeaking(), []);
 
   const quiet = () => {
-    hush();
+    stopSpeaking();
     document.querySelectorAll("video").forEach((v) => v.pause());
   };
   const go = (next: number) => {
@@ -331,7 +330,9 @@ export function ActivityRunner({
               <p className="text-lg leading-relaxed" aria-live="polite">
                 {screen.text}
               </p>
-              <button type="button" className={`${linkButton} !px-0`} onClick={() => say(screen.text)}>
+              <button type="button" className={`${linkButton} !px-0`} onClick={() =>
+                  say(segment.readSayWithStep && segment.say ? `${screen.text} You can say: ${segment.say}` : screen.text)
+                }>
                 Read this step to me
               </button>
               {segment.say ? (

@@ -9,6 +9,7 @@ import {
   ExpirationPlugin,
   NetworkFirst,
   NetworkOnly,
+  RangeRequestsPlugin,
   Serwist,
   type PrecacheEntry,
   type SerwistGlobalConfig,
@@ -23,7 +24,8 @@ declare const self: ServiceWorkerGlobalScope;
 
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
-  precacheOptions: { cleanupOutdatedCaches: true },
+  // Safari asks for audio in byte ranges; this answers those from the cached read-aloud clips.
+  precacheOptions: { cleanupOutdatedCaches: true, plugins: [new RangeRequestsPlugin()] },
   skipWaiting: true,
   clientsClaim: true,
   // Same-origin only: the site's Content-Security-Policy blocks the worker from fetching elsewhere.

@@ -3,15 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { AgeGroup } from "@/data/clinicalMatrix";
+import { FEELING_LEVELS } from "@/data/feelings";
 import { say } from "@/lib/media";
-
-const LEVELS = [
-  { n: 1, label: "Calm", speech: "I feel calm", tone: "border-[#8cbf7f] bg-[#e6f2e1]" },
-  { n: 2, label: "A bit unsure", speech: "I feel a bit unsure", tone: "border-[#e3c45c] bg-[#fbf2cd]" },
-  { n: 3, label: "Worried", speech: "I feel worried", tone: "border-[#e5a25c] bg-[#fbe5cc]" },
-  { n: 4, label: "Very upset", speech: "I feel very upset", tone: "border-[#e2857a] bg-[#fadcd7]" },
-  { n: 5, label: "Too much", speech: "It is too much", tone: "border-[#cf7f92] bg-[#f6d9e0]" },
-];
 
 /**
  * Five-level feelings scale for the child board. Nothing is saved: it is a way to tell, not a record.
@@ -49,7 +42,7 @@ export function FeelingsScale({ age, sound, onClose }: { age: AgeGroup; sound: b
         </div>
         {/* Biggest at the top, like a thermometer. */}
         <ul className="mt-3 flex flex-col-reverse gap-2">
-          {LEVELS.map((l) => (
+          {FEELING_LEVELS.map((l) => (
             <li key={l.n}>
               <button
                 type="button"

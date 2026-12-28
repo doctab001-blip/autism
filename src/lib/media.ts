@@ -1,3 +1,5 @@
+import voiceClips from "@/data/voiceClips.json";
+
 /** Small browser helpers for the child board: photos, recorded voices and speech. Nothing leaves the device. */
 
 const MAX_PHOTO_PX = 320;
@@ -58,22 +60,39 @@ export async function recordVoice(maxMs = 4000): Promise<VoiceRecording> {
 
 let current: HTMLAudioElement | null = null;
 
-/** Plays a recorded voice if there is one; otherwise reads the label aloud in a calm voice. */
-export function say(label: string, voice?: string): void {
+const CLIPS: Record<string, string> = voiceClips;
+
+/** Stops whatever is being read or played. */
+export function stopSpeaking(): void {
   window.speechSynthesis?.cancel();
   current?.pause();
-  if (voice) {
-    current = new Audio(voice);
-    void current.play().catch(() => undefined);
-    return;
-  }
+}
+
+/** For words with no recording, such as a grown-up’s own card names. */
+function deviceVoice(label: string): void {
   if (!("speechSynthesis" in window) || !label.trim()) return;
   const utterance = new SpeechSynthesisUtterance(label);
-  // Prefer a voice installed on the device, so speech also works with no connection.
-  const local = window.speechSynthesis.getVoices().find((v) => v.localService && v.lang.startsWith("en"));
-  if (local) utterance.voice = local;
-  utterance.rate = 0.85;
-  utterance.pitch = 1;
+  // Prefer a voice installed on the device, so speech also works with no connection,
+  // and the more natural of those where the device has one.
+  const voices = window.speechSynthesis.getVoices().filter((v) => v.localService && v.lang.startsWith("en"));
+  const natural = voices.find((v) => /emma|premium|enhanced|natural/i.test(v.name));
+  const voice = natural ?? voices.find((v) => /samantha|serena|kate|daniel/i.test(v.name)) ?? voices[0];
+  if (voice) utterance.voice = voice;
+  utterance.rate = 0.9;
   utterance.volume = 0.9;
   window.speechSynthesis.speak(utterance);
+}
+
+/** Plays a parent’s recording if there is one, then our “Emma” recording, then the device voice. */
+export function say(label: string, voice?: string): void {
+  stopSpeaking();
+  const clip = voice ? undefined : CLIPS[label];
+  const src = voice ?? (clip ? `/voice/${clip}.mp3` : undefined);
+  if (!src) return deviceVoice(label);
+  const audio = new Audio(src);
+  current = audio;
+  void audio.play().catch((error: unknown) => {
+    // A newer tap pauses this one, which is not a failure.
+    if (clip && current === audio && (error as Error).name !== "AbortError") deviceVoice(label);
+  });
 }
