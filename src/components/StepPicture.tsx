@@ -11,7 +11,7 @@ import { ACTIVITIES } from "@/data/activities";
  * The youngest set sits in public/steps; other age groups in public/steps/{age}.
  * Only list an age here once all of its pictures are in place.
  */
-const FOLDERS: Record<string, string> = { early: "/steps", school: "/steps/school" };
+const FOLDERS: Record<string, string> = { early: "/steps", school: "/steps/school", teen: "/steps/teen" };
 
 export const hasStepPictures = (age: string) => age in FOLDERS;
 const ACTIVITY_IDS = new Set(ACTIVITIES.map((a) => a.id));
