@@ -17,6 +17,7 @@ import { Icon3D, type IconName } from "@/components/Icon3D";
 import { CardStrip, CardThumb } from "@/components/PictureCard";
 import { symbolSrc } from "@/data/symbols";
 import { symbolForText } from "@/data/symbolPairs";
+import { say } from "@/lib/media";
 import { useProfile } from "@/context/ProfileContext";
 import { FUNCTION_META, PILLAR_META, type ClinicalProfile } from "@/data/clinicalMatrix";
 import { IMAGERY } from "@/data/imagery";
@@ -487,8 +488,16 @@ function ChainingTool({ profile }: { profile: ClinicalProfile }) {
               <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-paper text-sm font-bold">
                 {i + 1}
               </span>
-              <span className="flex-1">{step}</span>
+              <span className="min-w-0 flex-1">{step}</span>
               <CardThumb id={symbolForText(step)} />
+              <button
+                type="button"
+                onClick={() => say(step)}
+                aria-label={`Read aloud: ${step}`}
+                className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-sage-300 bg-paper"
+              >
+                <span aria-hidden>🔊</span>
+              </button>
               <span className="text-sm font-semibold text-ink-soft">
                 {childDoes ? "👦 Child" : "🧑 Adult"}
               </span>

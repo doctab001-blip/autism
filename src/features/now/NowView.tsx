@@ -82,14 +82,14 @@ export function NowView() {
           activity={open}
           age={age}
           onClose={() => setOpen(null)}
-          onOutcome={(outcome) => {
-            setTried((s) => addOutcome(s, open.id, outcome, new Date().toISOString().slice(0, 10)));
+          previousNote={tried[open.id]?.note}
+          onOutcome={(outcome, note) => {
+            setTried((s) => addOutcome(s, open.id, outcome, new Date().toISOString().slice(0, 10), note));
             setMessage(
               outcome === "helped"
                 ? `Saved. “${open.title}” is in Worked for us.`
                 : "Saved. Every child is different, so try another one next time.",
             );
-            setOpen(null);
           }}
         />
       </>

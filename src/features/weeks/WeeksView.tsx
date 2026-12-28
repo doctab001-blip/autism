@@ -113,12 +113,12 @@ function Session({ plan, day, onClose }: { plan: WeekPlan; day: number; onClose:
           practice={planPractice(item.practice)}
           game={planGame(item.game)}
           onClose={onClose}
-          onComplete={(feeling) =>
+          onComplete={(feeling, note) =>
             setState((p) => ({
               ...p,
               started: true,
               finished: { ...p.finished, [String(day)]: true },
-              notes: { ...p.notes, [String(day)]: feeling },
+              notes: { ...p.notes, [String(day)]: note ? `${feeling}\n${note}` : feeling },
               sessions: [
                 ...(p.sessions ?? []).filter((s) => s.day !== day),
                 { at: new Date().toISOString(), plan: plan.id, day, title: planPractice(item.practice).title, feeling },
