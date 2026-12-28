@@ -1,3 +1,4 @@
+import { DataControls } from "@/components/DataControls";
 import type { Metadata } from "next";
 import { Card, PageTitle } from "@/components/ui";
 
@@ -20,7 +21,7 @@ export default function PrivacyPage() {
           <li>There are no accounts and no sign-in.</li>
           <li>Nothing you enter is sent to us or to anyone else. It is saved only in this browser or app, on this device.</li>
           <li>There is no advertising, no analytics and no tracking.</li>
-          <li>You can save a backup file, restore it, or erase everything yourself at any time from the footer.</li>
+          <li>You can save a backup file, restore it, or erase everything yourself at any time from the controls on this page.</li>
         </ul>
       </Card>
 
@@ -63,6 +64,9 @@ export default function PrivacyPage() {
           support your child, such as their clinicians. Clearing your browser data, or uninstalling the app, removes the saved
           information from the device. Without a backup it cannot be recovered.
         </p>
+        <div className="mt-4 print:hidden">
+          <DataControls />
+        </div>
       </Card>
 
       <Card>
@@ -70,7 +74,7 @@ export default function PrivacyPage() {
         <p className="mt-2">
           NextStep is for parents and carers. It does not collect anything from children or from adults, so there is no personal
           data for us to access, correct or delete. You hold the only copy, and you control it with the backup, restore and erase
-          buttons in the footer.
+          buttons on this page.
         </p>
         {CONTACT ? (
           <p className="mt-3">
