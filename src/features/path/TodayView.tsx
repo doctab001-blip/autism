@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ChildVoice, EvidenceBadge } from "@/components/Evidence";
+import { ExerciseVideo } from "@/components/ExerciseVideo";
 import { Icon3D } from "@/components/Icon3D";
 import { StepPicture, hasStepPictures } from "@/components/StepPicture";
 import { BulletList, Card, PageTitle, btnPrimary, btnSecondary, inputClass } from "@/components/ui";
@@ -57,6 +58,7 @@ function PracticeCard({
           How to do it
         </summary>
         <div className="mt-3 space-y-4">
+          <ExerciseVideo id={practice.id} title={practice.title} />
           <div>
             <h4 className="font-semibold">You will need</h4>
             <BulletList items={practice.materials} className="mt-1" />

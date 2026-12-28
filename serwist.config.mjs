@@ -20,5 +20,7 @@ export default serwist({
   swSrc: "src/app/sw.ts",
   swDest: "public/sw.js",
   precachePrerendered: false,
+  // Example videos are streamed when a parent opens one, to keep the offline download small.
+  globIgnores: ["public/videos/**"],
   additionalPrecacheEntries: pages.map((url) => ({ url, revision })),
 });

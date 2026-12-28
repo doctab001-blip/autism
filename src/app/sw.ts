@@ -8,6 +8,7 @@ import {
   CacheFirst,
   ExpirationPlugin,
   NetworkFirst,
+  NetworkOnly,
   Serwist,
   type PrecacheEntry,
   type SerwistGlobalConfig,
@@ -27,6 +28,8 @@ const serwist = new Serwist({
   clientsClaim: true,
   // Same-origin only: the site's Content-Security-Policy blocks the worker from fetching elsewhere.
   runtimeCaching: [
+    // Videos are streamed in byte ranges, which the cache cannot store.
+    { matcher: ({ sameOrigin, url }) => sameOrigin && url.pathname.endsWith(".mp4"), handler: new NetworkOnly() },
     {
       matcher: ({ sameOrigin, url }) => sameOrigin && url.pathname.startsWith("/_next/image"),
       handler: new CacheFirst({

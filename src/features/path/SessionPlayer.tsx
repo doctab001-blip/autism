@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ExerciseVideo } from "@/components/ExerciseVideo";
 import { Icon3D } from "@/components/Icon3D";
 import { StepPicture, hasStepPictures } from "@/components/StepPicture";
 import { Card, btnPrimary, btnSecondary } from "@/components/ui";
@@ -134,6 +135,7 @@ export function SessionPlayer({
               <span className="font-semibold">You can say: </span>“{practice.say}”
             </p>
           ) : null}
+          {exercise && screen.i === 0 ? <ExerciseVideo id={practice.id} title={practice.title} className="mt-3" /> : null}
           <div className="mt-4 flex flex-wrap gap-3">
             <button type="button" className={btnPrimary} onClick={() => setIndex(index + 1)}>
               {index === screens.length - 1
