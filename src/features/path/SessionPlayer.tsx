@@ -11,7 +11,7 @@ import { useProfile } from "@/context/ProfileContext";
 import { LEVEL_META, type AgeGroup, type SupportLevel } from "@/data/clinicalMatrix";
 import { GAME_MINUTES, type MovementGame } from "@/data/games";
 import type { Practice } from "@/data/paths";
-import { say } from "@/lib/media";
+import { say, stopSpeaking } from "@/lib/media";
 
 export type Feeling = "Enjoyed it" | "It was OK" | "It was hard";
 const FEELINGS: { label: Feeling; face: string }[] = [
@@ -89,11 +89,11 @@ export function SessionPlayer({
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
-    return () => window.speechSynthesis?.cancel();
+    return () => stopSpeaking();
   }, [index, feeling]);
 
   const pause = () => {
-    window.speechSynthesis?.cancel();
+    stopSpeaking();
     document.querySelectorAll("video").forEach((v) => v.pause());
     setStatus("paused");
   };
