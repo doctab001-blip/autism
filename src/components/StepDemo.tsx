@@ -10,7 +10,7 @@ const FRAME_MS = 5000;
  * Short 3D example videos (public/videos) with background sound. They are not
  * precached for offline use; the picture story stands in for them offline.
  */
-const VIDEOS = new Set(["morningPicture", "firstThen", "followLead", "feelingFaces", "heavyWork", "balloonBreath"]);
+const VIDEOS = new Set(["morningPicture", "firstThen", "followLead", "feelingFaces", "heavyWork", "balloonBreath", "calmCorner", "chooseTwo", "askWithCard"]);
 
 /** The written steps as a slow picture story. Works offline. */
 function Storyboard({ id, steps }: { id: string; steps: string[] }) {
