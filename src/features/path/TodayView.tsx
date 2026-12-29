@@ -74,7 +74,7 @@ function PracticeCard({
           </div>
           <div>
             <h4 className="font-semibold">Steps</h4>
-            <ol className="mt-1 list-decimal space-y-2 pl-6">
+            <ol className="mt-1 list-decimal space-y-2 ps-6">
               {practice.steps.map((s, i) => (
                 <li key={s}>
                   {s}

@@ -17,7 +17,7 @@ export default function PrivacyPage() {
 
       <Card>
         <h2 className="text-xl font-semibold">The short version</h2>
-        <ul className="mt-3 list-disc space-y-2 pl-5">
+        <ul className="mt-3 list-disc space-y-2 ps-5">
           <li>There are no accounts and no sign-in.</li>
           <li>Nothing you enter is sent to us or to anyone else. It is saved only in this browser or app, on this device.</li>
           <li>There is no advertising, no analytics and no tracking.</li>
@@ -27,7 +27,7 @@ export default function PrivacyPage() {
 
       <Card>
         <h2 className="text-xl font-semibold">What is saved on your device</h2>
-        <ul className="mt-3 list-disc space-y-2 pl-5">
+        <ul className="mt-3 list-disc space-y-2 ps-5">
           <li>Your chosen age group and support level, plus the setup answers you give: a nickname, communication style, ten support-check answers, your top concerns and any optional notes.</li>
           <li>Checklists, the safety screen and your provider questions.</li>
           <li>Behavior (ABC) logs and practice trials you record, including any sleep, food, mood and sensory notes.</li>

@@ -83,7 +83,7 @@ function FirstThenStrip({ pair, now }: { pair: FirstThenPair; now?: "first" | "t
         <li
           key={key}
           aria-current={now === key ? "step" : undefined}
-          className={`flex flex-col items-center gap-2 rounded-2xl border-2 p-2 text-center sm:flex-row sm:text-left ${key === "then" ? "col-start-3" : "col-start-1 row-start-1"} ${
+          className={`flex flex-col items-center gap-2 rounded-2xl border-2 p-2 text-center sm:flex-row sm:text-start ${key === "then" ? "col-start-3" : "col-start-1 row-start-1"} ${
             now === key ? "border-spruce-700 bg-sage-50" : "border-line bg-paper"
           }`}
         >

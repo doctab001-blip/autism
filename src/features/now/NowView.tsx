@@ -44,7 +44,7 @@ function ActivityCard({
       <button
         type="button"
         onClick={onOpen}
-        className="glass flex h-full w-full items-center gap-4 rounded-3xl p-3 text-left"
+        className="glass flex h-full w-full items-center gap-4 rounded-3xl p-3 text-start"
       >
         {picture ? (
           <StepPicture id={activity.id} step={1} className="h-24 w-24 shrink-0" />

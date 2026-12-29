@@ -57,7 +57,7 @@ export function SessionPlayer({
           <span className="font-semibold">You can say: </span>“{line}”
         </p>
       ) : null}
-      <ul className="list-disc space-y-1 pl-5">
+      <ul className="list-disc space-y-1 ps-5">
         {PROMPT_TIPS.map((t) => (
           <li key={t}>{t}</li>
         ))}

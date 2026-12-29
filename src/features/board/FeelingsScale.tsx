@@ -51,7 +51,7 @@ export function FeelingsScale({ age, sound, onClose }: { age: AgeGroup; sound: b
                   setLevel(l.n);
                   if (sound) say(l.speech);
                 }}
-                className={`flex w-full items-center gap-4 rounded-2xl border-4 p-2 text-left text-xl font-bold ${l.tone} ${
+                className={`flex w-full items-center gap-4 rounded-2xl border-4 p-2 text-start text-xl font-bold ${l.tone} ${
                   level === l.n ? "ring-4 ring-spruce-700" : ""
                 }`}
               >

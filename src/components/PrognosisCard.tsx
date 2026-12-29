@@ -38,7 +38,7 @@ function Drawer({
           className="h-5 w-5 text-ink-soft transition-transform group-open:rotate-180 print:hidden"
         />
       </summary>
-      <div className="pb-4 pl-10 pr-2 text-sm">{children}</div>
+      <div className="pb-4 ps-10 pe-2 text-sm">{children}</div>
     </details>
   );
 }
@@ -54,7 +54,7 @@ export function PrognosisCard({
   data: Prognosis;
 }) {
   return (
-    <Card className={`border-l-4 ${disciplineAccent(discipline)}`}>
+    <Card className={`border-s-4 ${disciplineAccent(discipline)}`}>
       <PrintOpenDetails />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-2">
@@ -73,7 +73,7 @@ export function PrognosisCard({
 
       <div className="mt-4">
         <Drawer n={1} title="Home activities & daily dosage" defaultOpen>
-          <ol className="list-decimal space-y-1 pl-5">
+          <ol className="list-decimal space-y-1 ps-5">
             {data.home.steps.map((s) => (
               <li key={s}>{s}</li>
             ))}

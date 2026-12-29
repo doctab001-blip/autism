@@ -11,7 +11,7 @@ export function MaterialChips({ items }: { items: string[] }) {
         {items.map((item) => {
           const src = symbolSrc(materialSymbol(item));
           return (
-            <li key={item} className="flex items-center gap-2 rounded-2xl border border-line bg-paper py-1.5 pl-1.5 pr-3 text-sm shadow-card">
+            <li key={item} className="flex items-center gap-2 rounded-2xl border border-line bg-paper py-1.5 ps-1.5 pe-3 text-sm shadow-card">
               {src ? (
                 // eslint-disable-next-line @next/next/no-img-element -- small local card, saved for offline use
                 <img src={src} alt="" width={40} height={40} className="h-10 w-10 rounded-xl" />

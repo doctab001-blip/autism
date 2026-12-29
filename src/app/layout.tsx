@@ -54,7 +54,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${jakarta.variable} ${jetbrains.variable}`}>
+    <html lang="en" dir="ltr" className={`${fraunces.variable} ${jakarta.variable} ${jetbrains.variable}`}>
       <body className="min-h-dvh antialiased">
         <ProfileProvider>{children}</ProfileProvider>
         <ReminderScheduler />

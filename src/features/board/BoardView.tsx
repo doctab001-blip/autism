@@ -198,7 +198,7 @@ function MediaControls({ item, update }: { item: BoardItem; update: (patch: Part
   );
 
   return (
-    <div className="mt-1 flex flex-wrap items-center gap-2 pl-1">
+    <div className="mt-1 flex flex-wrap items-center gap-2 ps-1">
       <button type="button" className={btn} aria-label={`Take photo for ${name}`} onClick={() => cameraRef.current?.click()}>
         📷 Take photo
       </button>
@@ -608,7 +608,7 @@ export function BoardView() {
                   className="block w-full rounded-2xl"
                 >
                   <span className="block text-3xl font-bold uppercase tracking-wide text-sage-700">First</span>
-                  <span aria-hidden className="absolute right-4 top-4 text-2xl">
+                  <span aria-hidden className="absolute end-4 top-4 text-2xl">
                     🔊
                   </span>
                   <span className="mt-3 block">
@@ -636,7 +636,7 @@ export function BoardView() {
                 type="button"
                 aria-label={`Say “${reward.label}” again`}
                 onClick={() => say(spokenText(reward.label, reward.symbol), url(reward.voice))}
-                className="absolute right-3 top-3 z-10 grid h-12 w-12 place-items-center rounded-full border border-sage-300 bg-paper text-2xl hover:bg-sage-50"
+                className="absolute end-3 top-3 z-10 grid h-12 w-12 place-items-center rounded-full border border-sage-300 bg-paper text-2xl hover:bg-sage-50"
               >
                 🔊
               </button>

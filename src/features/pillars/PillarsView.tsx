@@ -164,7 +164,7 @@ function SpeechModule({ profile }: { profile: ClinicalProfile }) {
   return (
     <div className="space-y-6">
       <PillarBanner photo={IMAGERY.speech} discipline="speech" caption="Play-based communication" />
-      <Card className="border-l-4 border-l-spruce-700">
+      <Card className="border-s-4 border-s-spruce-700">
         <h2 className="text-2xl font-semibold text-spruce-800">{profile.speech.headline}</h2>
         <SubHeading>Priority targets</SubHeading>
         <BulletList pictures items={profile.speech.targets} variant="check" />
@@ -231,7 +231,7 @@ function BehaviorModule({ profile }: { profile: ClinicalProfile }) {
   return (
     <div className="space-y-6">
       <PillarBanner photo={IMAGERY.behavior} discipline="behavior" caption="Visual structure & routines" />
-      <Card className="border-l-4 border-l-spruce-700">
+      <Card className="border-s-4 border-s-spruce-700">
         <h2 className="text-2xl font-semibold text-spruce-800">{profile.behavior.headline}</h2>
         <div className="mt-4 grid gap-6 md:grid-cols-2">
           <div>
@@ -311,7 +311,7 @@ function BehaviorModule({ profile }: { profile: ClinicalProfile }) {
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className={verdict === "meltdown" ? "ring-2 ring-calm-600" : ""}>
           <h3 className="text-lg font-semibold text-calm-700">If it’s a meltdown ({profile.level === "level3" ? "safety-first" : "calm-first"})</h3>
-          <ol className="mt-3 list-decimal space-y-2 pl-5">
+          <ol className="mt-3 list-decimal space-y-2 ps-5">
             {profile.behavior.meltdown.map((step) => (
               <li key={step}>
               <span className="flex items-start gap-3">
@@ -324,7 +324,7 @@ function BehaviorModule({ profile }: { profile: ClinicalProfile }) {
         </Card>
         <Card className={verdict === "tantrum" ? "ring-2 ring-clay-700" : ""}>
           <h3 className="text-lg font-semibold text-clay-700">If it’s a tantrum</h3>
-          <ol className="mt-3 list-decimal space-y-2 pl-5">
+          <ol className="mt-3 list-decimal space-y-2 ps-5">
             {profile.behavior.tantrum.map((step) => (
               <li key={step}>
               <span className="flex items-start gap-3">
@@ -373,7 +373,7 @@ function SensoryModule({ profile }: { profile: ClinicalProfile }) {
   return (
     <div className="space-y-6">
       <PillarBanner photo={IMAGERY.sensory} discipline="sensory" caption="Sensory & motor" />
-      <Card className="border-l-4 border-l-spruce-700">
+      <Card className="border-s-4 border-s-spruce-700">
         <h2 className="text-2xl font-semibold text-spruce-800">{profile.sensory.headline}</h2>
         <p className="mt-2 text-ink-soft">
           A sensory diet is a planned set of activities spread across the day (like meals), designed
@@ -517,7 +517,7 @@ function SocialModule({ profile }: { profile: ClinicalProfile }) {
   return (
     <div className="space-y-6">
       <PillarBanner discipline="social" caption="Connection, play and independence" />
-      <Card className="border-l-4 border-l-spruce-700">
+      <Card className="border-s-4 border-s-spruce-700">
         <h2 className="text-2xl font-semibold text-spruce-800">{profile.social.headline}</h2>
         <div className="mt-4 grid gap-6 md:grid-cols-2">
           <div>

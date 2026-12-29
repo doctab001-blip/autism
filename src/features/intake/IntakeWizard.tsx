@@ -66,7 +66,7 @@ function Choice({
       aria-pressed={selected}
       disabled={disabled}
       onClick={onClick}
-      className={`block min-h-14 w-full rounded-2xl border p-4 text-left transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${
+      className={`block min-h-14 w-full rounded-2xl border p-4 text-start transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${
         selected ? "border-spruce-700 bg-sage-100" : "border-line bg-paper hover:border-sage-500"
       }`}
     >

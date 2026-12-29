@@ -68,7 +68,7 @@ export function Tabs({
                   : "border-white/80 bg-white/65 text-spruce-700 shadow-card backdrop-blur-md hover:bg-white"
               }`}
             >
-              <span aria-hidden className="mr-1">
+              <span aria-hidden className="me-1">
                 {tab.emoji}
               </span>
               {tab.label}

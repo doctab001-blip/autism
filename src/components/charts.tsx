@@ -5,7 +5,7 @@ function DataTable({ title, unit, points }: { title: string; unit: string; point
   return (
     <details className="mt-2 text-sm print:hidden">
       <summary className="min-h-11 cursor-pointer py-2 font-semibold text-spruce-700">Show numbers</summary>
-      <table className="w-full max-w-sm text-left">
+      <table className="w-full max-w-sm text-start">
         <caption className="sr-only">{title}</caption>
         <thead>
           <tr>

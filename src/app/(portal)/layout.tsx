@@ -7,7 +7,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
     <>
       <a
         href="#main"
-        className="sr-only rounded-lg bg-sage-700 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50"
+        className="sr-only rounded-lg bg-sage-700 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50"
       >
         Skip to content
       </a>

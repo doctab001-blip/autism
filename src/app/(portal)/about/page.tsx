@@ -29,7 +29,7 @@ export default function AboutPage() {
 
       <Card>
         <h2 className="text-xl font-semibold">Educational support, not medical care</h2>
-        <ul className="mt-3 list-disc space-y-2 pl-5">
+        <ul className="mt-3 list-disc space-y-2 ps-5">
           <li>NextStep offers educational frameworks for parents of autistic children. It is not a medical device.</li>
           <li>It does not diagnose, treat or monitor any condition, and it does not replace advice from your child’s clinicians.</li>
           <li>Please involve your child’s paediatrician, speech-language pathologist, occupational therapist and behavior specialist before starting or changing a programme.</li>

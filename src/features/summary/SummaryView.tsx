@@ -31,7 +31,7 @@ function List({ title, points }: { title: string; points: Point[] }) {
   return (
     <div>
       <h3 className="font-semibold">{title}</h3>
-      <ul className="mt-1 list-disc pl-5">
+      <ul className="mt-1 list-disc ps-5">
         {points.map((p) => (
           <li key={p.label}>
             {p.label} ({p.value})
@@ -180,7 +180,7 @@ export function SummaryView() {
                   </p>
                 ) : null}
                 {includeNotes && summary.checkIns.list.some((x) => x.note) ? (
-                  <ul className="list-disc pl-5">
+                  <ul className="list-disc ps-5">
                     {summary.checkIns.list
                       .filter((x) => x.note)
                       .slice(0, 2)
@@ -229,7 +229,7 @@ export function SummaryView() {
               .
             </p>
             {summary.home.list.length ? (
-              <ul className="mt-2 list-disc pl-5">
+              <ul className="mt-2 list-disc ps-5">
                 {summary.home.list.slice(0, 5).map((h, i) => (
                   <li key={i}>
                     {h.date}: {h.title} ({h.feeling.toLowerCase()})
@@ -253,7 +253,7 @@ export function SummaryView() {
 
           <Card>
             <h2 className="text-xl font-semibold">Questions for the clinician</h2>
-            <ul className="mt-2 list-disc pl-6">
+            <ul className="mt-2 list-disc ps-6">
               {summary.questions.map((q) => (
                 <li key={q}>{q}</li>
               ))}
@@ -263,7 +263,7 @@ export function SummaryView() {
           {helped.length > 0 ? (
             <Card>
               <h2 className="text-xl font-semibold">What has helped at home</h2>
-              <ul className="mt-2 list-disc pl-6">
+              <ul className="mt-2 list-disc ps-6">
                 {helped.map((line) => (
                   <li key={line}>{line}</li>
                 ))}

@@ -34,7 +34,7 @@ export function WelcomeView() {
         Start the quiz
       </Link>
       <p className="mt-2 text-sm text-ink-soft">Free. Private: your answers stay on this device.</p>
-      <ol className="mt-8 space-y-3 text-left">
+      <ol className="mt-8 space-y-3 text-start">
         {HOW.map((h) => (
           <li key={h.title}>
             <Card as="div" className="flex items-center gap-4 !p-4">

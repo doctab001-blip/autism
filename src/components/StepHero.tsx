@@ -29,7 +29,7 @@ export function StepHero({ id, step }: { id: string; step: number }) {
         <img
           src={photo}
           alt="Your photo"
-          className="absolute bottom-2 right-2 h-20 w-20 rounded-2xl border-4 border-white object-cover shadow-card"
+          className="absolute bottom-2 end-2 h-20 w-20 rounded-2xl border-4 border-white object-cover shadow-card"
         />
       ) : null}
     </div>

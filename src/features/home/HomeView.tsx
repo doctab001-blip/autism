@@ -84,7 +84,7 @@ function Blueprint({ profile }: { profile: ClinicalProfile }) {
           </span>
           <p className="font-mono text-4xl font-semibold leading-tight text-spruce-800">
             ≈{profile.dose.structuredMinutesPerDay}
-            <span className="ml-1 text-lg font-medium text-ink-soft">min/day</span>
+            <span className="ms-1 text-lg font-medium text-ink-soft">min/day</span>
           </p>
           <p className="text-sm text-ink-soft">
             Structured practice, plus embedded practice through the day. {profile.dose.weekly}
@@ -319,7 +319,7 @@ function Matrix() {
           })}
         </ul>
         <div className="hidden overflow-x-auto rounded-2xl border border-line bg-paper md:block">
-          <table className="min-w-[60rem] w-full border-collapse text-left text-sm">
+          <table className="min-w-[60rem] w-full border-collapse text-start text-sm">
             <caption className="sr-only">
               Comparison of dose, speech, behavior, sensory and daily-living focus for each age and
               support level
@@ -451,7 +451,7 @@ export function HomeView() {
               <CardThumb id="play-toys" className="!h-16 !w-16" />
               <span aria-hidden className="text-2xl text-sage-500">→</span>
               <CardThumb id="wash-hands" className="!h-16 !w-16" />
-              <span className="ml-auto text-sm text-ink-soft">First play, then wash hands</span>
+              <span className="ms-auto text-sm text-ink-soft">First play, then wash hands</span>
             </div>
           </div>
           <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/70 px-4 py-1.5 text-sm font-semibold text-spruce-800">

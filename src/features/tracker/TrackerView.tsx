@@ -68,7 +68,7 @@ function ChipGroup({
               type="button"
               aria-pressed={on}
               onClick={() => onToggle(o.id)}
-              className={`min-h-12 rounded-xl border px-4 py-2 text-left text-base ${
+              className={`min-h-12 rounded-xl border px-4 py-2 text-start text-base ${
                 on
                   ? "border-sage-600 bg-sage-600 text-white"
                   : "border-line bg-paper hover:bg-sage-50"

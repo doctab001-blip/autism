@@ -109,7 +109,7 @@ export function PlanView() {
                   weekDone ? "border-sage-300 bg-sage-100" : "border-line bg-canvas"
                 }`}
               >
-                <Icon3D name="milestone" size={24} className="mr-2 inline-block align-middle" />
+                <Icon3D name="milestone" size={24} className="me-2 inline-block align-middle" />
                 <span className="font-semibold">Milestone: </span>
                 {w.milestone}
               </p>

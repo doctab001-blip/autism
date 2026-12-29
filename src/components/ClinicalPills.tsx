@@ -25,25 +25,25 @@ const DISCIPLINE: Record<
     label: "ABA & Positive Behavior",
     Icon: Compass,
     cls: "bg-slate-100 text-slate-800 border-slate-200",
-    accent: "border-l-slate-500",
+    accent: "border-s-slate-500",
   },
   speech: {
     label: "Speech & AAC",
     Icon: MessageCircle,
     cls: "bg-emerald-50 text-emerald-900 border-emerald-200",
-    accent: "border-l-emerald-600",
+    accent: "border-s-emerald-600",
   },
   sensory: {
     label: "Occupational Therapy",
     Icon: Hand,
     cls: "bg-amber-50 text-amber-900 border-amber-200",
-    accent: "border-l-amber-600",
+    accent: "border-s-amber-600",
   },
   social: {
     label: "Social & Life Skills",
     Icon: Users,
     cls: "bg-teal-50 text-teal-900 border-teal-200",
-    accent: "border-l-teal-600",
+    accent: "border-s-teal-600",
   },
 };
 

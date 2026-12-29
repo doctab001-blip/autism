@@ -108,7 +108,7 @@ function Checklist() {
                   <span className="block text-sm text-ink-soft">{point.why}</span>
                 </span>
               </label>
-              <div className="mt-3 space-y-2 pl-11 text-sm">
+              <div className="mt-3 space-y-2 ps-11 text-sm">
                 <p>
                   <strong>For this age group:</strong> {ENVIRONMENT_AGE_TIPS[age][i]}
                 </p>
@@ -219,9 +219,9 @@ function SensoryDiet() {
                       type="button"
                       disabled={added}
                       onClick={() => add(text, category)}
-                      className="min-h-12 w-full rounded-xl border border-line bg-canvas px-3 py-2 text-left text-sm hover:bg-sage-50 disabled:border-sage-300 disabled:bg-sage-100"
+                      className="min-h-12 w-full rounded-xl border border-line bg-canvas px-3 py-2 text-start text-sm hover:bg-sage-50 disabled:border-sage-300 disabled:bg-sage-100"
                     >
-                      <span aria-hidden className="mr-1">
+                      <span aria-hidden className="me-1">
                         {added ? "✓" : "＋"}
                       </span>
                       {text}
@@ -316,7 +316,7 @@ function SensoryDiet() {
                       <li key={item.id} className="flex flex-wrap items-center gap-2">
                         <span className="flex-1">
                           {item.text}
-                          <span className="ml-2 rounded-full bg-sage-100 px-2 py-0.5 text-xs">
+                          <span className="ms-2 rounded-full bg-sage-100 px-2 py-0.5 text-xs">
                             {CATEGORY_META[item.category].label}
                           </span>
                         </span>

@@ -137,7 +137,7 @@ export function PlanView() {
             Any way of communicating counts: words, signs, pictures, a device, gaze or leading you to what they want.
             Using pictures or a device does not stop speech from developing.
           </p>
-          <ul className="mt-3 list-disc space-y-1 pl-6 text-base text-ink">
+          <ul className="mt-3 list-disc space-y-1 ps-6 text-base text-ink">
             {profile.speech.aac.slice(0, 2).map((t) => (
               <li key={t}>{t}</li>
             ))}

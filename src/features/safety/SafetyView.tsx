@@ -100,7 +100,7 @@ export function SafetyView() {
         <div className="grid gap-4 lg:grid-cols-2">
           {CO_OCCURRING.map((item) => (
             <Card key={item.id}>
-              <CardThumb id={SCREEN_CARDS[item.id]} className="float-right ml-2 print:hidden" />
+              <CardThumb id={SCREEN_CARDS[item.id]} className="float-end ms-2 print:hidden" />
               <Check
                 id={`co-${item.id}`}
                 checked={Boolean(screen[item.id])}
@@ -122,7 +122,7 @@ export function SafetyView() {
             ) : (
               <>
                 <p className="font-semibold">Bring this list to your paediatrician:</p>
-                <ul className="mt-2 list-disc pl-5">
+                <ul className="mt-2 list-disc ps-5">
                   {raised.map((r) => (
                     <li key={r.id}>{r.title}</li>
                   ))}
