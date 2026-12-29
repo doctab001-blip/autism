@@ -15,6 +15,7 @@ import { CONCERNS } from "@/data/intake";
 import { PROTOCOL_META } from "@/data/pathEvidence";
 import { FEEL_STEADY, PRACTICES, weekOf, type Practice } from "@/data/paths";
 import { useIntake } from "@/lib/useIntake";
+import { HardDayPlan, HardDayToggle, useHardDay } from "./HardDay";
 import { SessionPlayer } from "./SessionPlayer";
 import { usePathState } from "./usePathState";
 
@@ -128,6 +129,7 @@ export function TodayView() {
   // Held here so the closing screen stays up after the path moves on to the next day.
   const [session, setSession] = useState<{ day: number; practiceId: string } | null>(null);
   const concerns = intake?.concerns ?? [];
+  const hardDay = useHardDay();
 
   if (session) {
     return (
@@ -202,6 +204,21 @@ export function TodayView() {
     );
   }
 
+  if (hardDay.on) {
+    return (
+      <>
+        <PageTitle eyebrow="Today" title="A gentle day" icon="calm-corner">
+          Comfort and co-regulation come first.
+        </PageTitle>
+        <div className="space-y-4">
+          <HardDayToggle on onToggle={hardDay.toggle} />
+          <HardDayPlan />
+          <NowLink />
+        </div>
+      </>
+    );
+  }
+
   const week = FEEL_STEADY.weeks[weekOf(currentDay.day) - 1];
   const [mainId, ...moreCore] = currentDay.core;
   const extras = [...moreCore, ...(currentDay.optional ? [currentDay.optional] : [])];
@@ -231,6 +248,9 @@ export function TodayView() {
       >
         {week.focus}
       </PageTitle>
+      <div className="-mt-4 mb-4">
+        <HardDayToggle on={false} onToggle={hardDay.toggle} />
+      </div>
 
       {currentDay.review ? (
         <Card>
