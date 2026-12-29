@@ -4,6 +4,7 @@ import { ChildVoice, EvidenceBadge } from "@/components/Evidence";
 import type { Activity } from "@/data/activities";
 import type { AgeGroup } from "@/data/clinicalMatrix";
 import { PROTOCOL_META } from "@/data/pathEvidence";
+import { hasVideo, StepDemo } from "@/components/StepDemo";
 import { ActivityRunner } from "@/features/activity/ActivityRunner";
 import type { Outcome } from "@/lib/tried";
 
@@ -41,6 +42,8 @@ export function ActivityPlayer({
           stopIf: activity.stopIf,
           say: activity.say,
           why: meta.why,
+          // Shown only once this activity has a video; the step pictures are already on screen.
+          extra: hasVideo(activity.id) ? <StepDemo id={activity.id} title={activity.title} steps={activity.steps} /> : undefined,
           howTo: (
             <>
               <p>

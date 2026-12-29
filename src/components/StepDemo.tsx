@@ -12,6 +12,8 @@ const FRAME_MS = 5000;
  */
 const VIDEOS = new Set(["morningPicture", "firstThen", "followLead", "feelingFaces", "heavyWork", "balloonBreath", "calmCorner", "chooseTwo", "askWithCard", "waitAndSay", "warningJob"]);
 
+export const hasVideo = (id: string) => VIDEOS.has(id);
+
 /** The written steps as a slow picture story. Works offline. */
 function Storyboard({ id, steps }: { id: string; steps: string[] }) {
   const [frame, setFrame] = useState(0);
