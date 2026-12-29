@@ -10,7 +10,7 @@ const FRAME_MS = 5000;
  * Short 3D example videos (public/videos) with background sound. They are not
  * precached for offline use; the picture story stands in for them offline.
  */
-const VIDEOS = new Set(["morningPicture", "firstThen", "followLead", "feelingFaces", "heavyWork", "balloonBreath", "calmCorner", "chooseTwo", "askWithCard", "waitAndSay", "warningJob", "stopGo", "copyMe", "delivery"]);
+const VIDEOS = new Set(["morningPicture", "firstThen", "followLead", "feelingFaces", "heavyWork", "balloonBreath", "calmCorner", "chooseTwo", "askWithCard", "waitAndSay", "warningJob", "stopGo", "delivery"]);
 
 export const hasVideo = (id: string) => VIDEOS.has(id);
 
