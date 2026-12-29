@@ -40,6 +40,7 @@ export function ActivityPlayer({
           minutes: activity.minutes,
           stopIf: activity.stopIf,
           say: activity.say,
+          why: meta.why,
           howTo: (
             <>
               <p>
@@ -47,7 +48,6 @@ export function ActivityPlayer({
                 {activity.ageTip[age]}
               </p>
               <EvidenceBadge level={meta.evidence} />
-              <p className="text-sm text-ink-soft">{meta.why}</p>
               <ChildVoice protocol={activity.protocol} />
             </>
           ),

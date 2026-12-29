@@ -60,7 +60,7 @@ export function HardDayPlan() {
     <Card>
       <h2 className="text-2xl font-bold">Today can be tiny</h2>
       <p className="mt-2 text-ink-soft">
-        Pick one, two short steps. Or just sit nearby. Nothing is marked as missed, and your plan waits for you.
+        Pick one; each is just two short steps. Or simply sit nearby. Nothing is marked as missed, and your plan waits for you.
       </p>
       <ul className="mt-4 grid gap-3 sm:grid-cols-2">
         {SHORT.map((a) => (

@@ -1,5 +1,6 @@
 "use client";
 
+import { PROTOCOL_META } from "@/data/pathEvidence";
 import { StepDemo } from "@/components/StepDemo";
 import { useProfile } from "@/context/ProfileContext";
 import { ACTIVITY_SYMBOL } from "@/data/activityCards";
@@ -86,6 +87,7 @@ export function SessionPlayer({
       minutes: practice.minutes,
       stopIf: practice.stopIf,
       say: practice.say,
+      why: PROTOCOL_META[practice.protocol].why,
       readSayWithStep: true,
       howTo: howTo(practice.ageTip[age], practice.say),
       extra: demo(practice),

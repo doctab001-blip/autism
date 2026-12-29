@@ -31,6 +31,8 @@ export interface Segment {
   materials: string[];
   minutes: number;
   stopIf: string;
+  /** One plain line on why the activity is here. */
+  why?: string;
   /** A short line the parent can say. */
   say?: string;
   /** Read the line along with each step, as the recordings for sessions do. */
@@ -507,6 +509,17 @@ export function ActivityRunner({
             {segment.extra}
             <MaterialChips items={segment.materials} />
             <StopIf>{segment.stopIf}</StopIf>
+            <p className="text-sm text-ink-soft">
+              {segment.why ? (
+                <>
+                  <span className="font-semibold">Why this: </span>
+                  {segment.why}{" "}
+                </>
+              ) : null}
+              <Link href="/safety" className="inline-flex min-h-11 items-center font-semibold text-spruce-700 underline">
+                Safety guide
+              </Link>
+            </p>
             <details key={segment.id} className="rounded-2xl border border-line bg-paper px-4 py-2">
               <summary className="min-h-11 cursor-pointer py-2 font-semibold text-spruce-800">How to run this step</summary>
               <div className="space-y-3 pb-2">{segment.howTo}</div>
