@@ -1,3 +1,4 @@
+import { INTAKE_KEY, isStoredIntake } from "@/data/intake";
 import { isTriedState } from "@/lib/tried";
 import { weekStorageKey } from "@/data/weekPlans";
 import { isWeekState } from "@/features/weeks/weekState";
@@ -41,6 +42,8 @@ const CHECKS: Record<string, (v: unknown) => boolean> = {
   "homepath.safety.screen.v1": (v) => typeof v === "object" && v !== null,
   "homepath.sensorydiet.v1": (v) => typeof v === "object" && v !== null,
   "homepath.tried.v1": isTriedState,
+  [INTAKE_KEY]: (v) => v === null || isStoredIntake(v),
+  "homepath.hardDay.v1": (v) => typeof v === "string",
   "homepath.path.feel-steady.v1": (v) => isObject(v) && typeof v.started === "boolean",
   [weekStorageKey("asking")]: isWeekState,
   [weekStorageKey("bedtime-screens")]: isWeekState,

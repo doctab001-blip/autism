@@ -663,7 +663,7 @@ export function BoardView() {
 
             {/* 5-star token economy */}
             <div
-              className="flex items-center gap-1 rounded-full bg-paper px-3 py-3 sm:gap-2 sm:px-6"
+              className="flex items-center gap-1 rounded-full bg-paper px-2 py-3 min-[360px]:px-3 sm:gap-2 sm:px-6"
               role="img"
               aria-label={`${stars} of ${goal} stars earned`}
             >
@@ -671,7 +671,7 @@ export function BoardView() {
                 <span
                   key={i}
                   aria-hidden
-                  className={`text-5xl transition-transform sm:text-6xl ${
+                  className={`text-4xl transition-transform min-[360px]:text-5xl sm:text-6xl ${
                     i < stars ? "soft-pop" : "opacity-30 grayscale"
                   }`}
                 >

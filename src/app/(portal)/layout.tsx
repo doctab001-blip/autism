@@ -1,5 +1,6 @@
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { StorageNotice } from "@/components/StorageNotice";
 
 export default function PortalLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -12,6 +13,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
       </a>
       <SiteHeader />
       <main id="main" className="mx-auto max-w-6xl px-4 py-10">
+        <StorageNotice />
         {children}
       </main>
       <SiteFooter />

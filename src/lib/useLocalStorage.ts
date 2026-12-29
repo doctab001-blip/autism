@@ -12,6 +12,7 @@ import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 
 const listeners = new Set<() => void>();
 const memory = new Map<string, string>();
+let saveFailed = false;
 
 function subscribe(callback: () => void): () => void {
   listeners.add(callback);
@@ -39,9 +40,15 @@ function writeRaw(key: string, value: string | null): void {
     if (value === null) window.localStorage.removeItem(key);
     else window.localStorage.setItem(key, value);
   } catch {
-    /* storage unavailable or full: memory copy keeps the session working */
+    // Storage unavailable or full: the memory copy keeps the session working, and the screen says so.
+    saveFailed = true;
   }
   listeners.forEach((listener) => listener());
+}
+
+/** True once something could not be written to this device. */
+export function useSaveFailed(): boolean {
+  return useSyncExternalStore(subscribe, () => saveFailed, () => false);
 }
 
 function parse<T>(
@@ -123,9 +130,17 @@ export function listHomePathData(): Record<string, string> {
   return out;
 }
 
-/** Write restored items back (replacing those keys) and refresh every screen. */
+/** Write restored items back (all or none) and refresh every screen. Throws if this device cannot save them. */
 export function importHomePathData(entries: Record<string, string>): void {
-  Object.entries(entries).forEach(([key, value]) => {
-    if (key.startsWith(PREFIX)) writeRaw(key, value);
-  });
+  const wanted = Object.entries(entries).filter(([key]) => key.startsWith(PREFIX));
+  const before = wanted.map(([key]) => [key, window.localStorage.getItem(key)] as const);
+  try {
+    wanted.forEach(([key, value]) => window.localStorage.setItem(key, value));
+  } catch (error) {
+    before.forEach(([key]) => window.localStorage.removeItem(key));
+    before.forEach(([key, value]) => value !== null && window.localStorage.setItem(key, value));
+    throw error;
+  }
+  wanted.forEach(([key]) => memory.delete(key));
+  listeners.forEach((listener) => listener());
 }

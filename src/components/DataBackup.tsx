@@ -75,7 +75,7 @@ export function DataBackup() {
                   await restoreBackup(pending.data, pending.media);
                   setMessage("Restored. Your saved information is back.");
                 } catch {
-                  setMessage("The photos could not be saved on this device, so nothing was changed.");
+                  setMessage("This device would not save the backup (storage may be full or blocked). Your saved items were not changed.");
                 }
                 setPending(null);
               }}
