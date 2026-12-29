@@ -290,12 +290,15 @@ export function IntakeWizard() {
                     {[result.social, result.behavior].map((d) => (
                       <li key={d.domain}>
                         {DOMAIN_LABEL[d.domain]}:{" "}
-                        <strong>{d.score === null ? "not enough answers" : `about ${LEVEL_META[d.level].short}`}</strong>
+                        <strong>{d.score === null ? "not enough answers" : `rough home-support guide (around ${LEVEL_META[d.level].short} pattern)`}</strong>
                       </li>
                     ))}
                   </ul>
+                  <p className="text-sm text-ink-soft">
+                    Not a diagnosis. Based only on your answers today. Share with a paediatrician or specialist.
+                  </p>
                   <p>
-                    The closest match is <strong>{LEVEL_META[result.overall].short}</strong>
+                    For home planning, the closest fit is around a <strong>{LEVEL_META[result.overall].short}</strong> pattern
                     {data.nickname.trim() ? ` for ${data.nickname.trim()}` : ""}, {band.label.toLowerCase()}. {BAND_NOTE}
                   </p>
                 </>
