@@ -407,6 +407,13 @@ export function ActivityRunner({
                 </span>
               </h2>
 
+              {/* Phones: the start button stays near the top, without scrolling. */}
+              {status === "ready" ? (
+                <button type="button" className={`${btnPrimary} mt-2 w-full md:!hidden`} onClick={() => setStatus("active")}>
+                  Start activity
+                </button>
+              ) : null}
+
               {/* For the child: a picture, a few words and a voice. */}
               <div className="mt-2 flex flex-wrap items-center gap-3 rounded-2xl border border-calm-200 bg-calm-50 p-3">
                 <Picture id={symbol} />
@@ -445,7 +452,7 @@ export function ActivityRunner({
 
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 {status === "ready" ? (
-                  <button type="button" className={btnPrimary} onClick={() => setStatus("active")}>
+                  <button type="button" className={`${btnPrimary} max-md:!hidden`} onClick={() => setStatus("active")}>
                     Start activity
                   </button>
                 ) : status === "paused" ? (
@@ -488,6 +495,17 @@ export function ActivityRunner({
                   Stop for today
                 </button>
               </div>
+              <p className="mt-2 text-sm text-ink-soft">
+                {segment.why ? (
+                  <>
+                    <span className="font-semibold">Why this: </span>
+                    {segment.why}{" "}
+                  </>
+                ) : null}
+                <Link href="/safety" className="inline-flex min-h-11 items-center font-semibold text-spruce-700 underline">
+                  Safety guide
+                </Link>
+              </p>
               {previousNote ? (
                 <p className="mt-2 text-sm text-ink-soft">
                   <span className="font-semibold">Your last note: </span>
@@ -506,20 +524,16 @@ export function ActivityRunner({
                 <CalmTimer key={segment.id} minutes={segment.minutes} sound={sound} hold={status === "paused" || stopped} />
               </div>
             </details>
-            {segment.extra}
+            {segment.extra ? (
+              <details key={`demo-${segment.id}`} className="rounded-2xl border border-line bg-paper px-4 py-2">
+                <summary className="min-h-11 cursor-pointer py-2 font-semibold text-spruce-800">
+                  Show an example (video or pictures)
+                </summary>
+                <div className="pb-2">{segment.extra}</div>
+              </details>
+            ) : null}
             <MaterialChips items={segment.materials} />
             <StopIf>{segment.stopIf}</StopIf>
-            <p className="text-sm text-ink-soft">
-              {segment.why ? (
-                <>
-                  <span className="font-semibold">Why this: </span>
-                  {segment.why}{" "}
-                </>
-              ) : null}
-              <Link href="/safety" className="inline-flex min-h-11 items-center font-semibold text-spruce-700 underline">
-                Safety guide
-              </Link>
-            </p>
             <details key={segment.id} className="rounded-2xl border border-line bg-paper px-4 py-2">
               <summary className="min-h-11 cursor-pointer py-2 font-semibold text-spruce-800">How to run this step</summary>
               <div className="space-y-3 pb-2">{segment.howTo}</div>
