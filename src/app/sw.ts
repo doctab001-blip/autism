@@ -25,7 +25,12 @@ declare const self: ServiceWorkerGlobalScope;
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
   // Safari asks for audio in byte ranges; this answers those from the cached read-aloud clips.
-  precacheOptions: { cleanupOutdatedCaches: true, plugins: [new RangeRequestsPlugin()] },
+  precacheOptions: {
+    cleanupOutdatedCaches: true,
+    plugins: [new RangeRequestsPlugin()],
+    // These only tell a page what to show, so the saved copy still matches when offline.
+    ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^checkin$/, /^need$/],
+  },
   skipWaiting: true,
   clientsClaim: true,
   // Same-origin only: the site's Content-Security-Policy blocks the worker from fetching elsewhere.

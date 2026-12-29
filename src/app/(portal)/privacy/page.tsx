@@ -31,6 +31,7 @@ export default function PrivacyPage() {
           <li>Your chosen age group and support level, plus the setup answers you give: a nickname, communication style, ten support-check answers, your top concerns and any optional notes.</li>
           <li>Checklists, the safety screen and your provider questions.</li>
           <li>Behavior (ABC) logs and practice trials you record, including any sleep, food, mood and sensory notes.</li>
+          <li>Activity check-ins: which activity, how far you got, how it went, and any note or day details you add.</li>
           <li>Child board settings, including any photos you add and voices you record.</li>
           <li>Routine reminders you create.</li>
         </ul>

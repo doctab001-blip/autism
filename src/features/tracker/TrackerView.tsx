@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import {
   Card,
   PageTitle,
@@ -119,6 +119,13 @@ function fnLabel(fns: BehaviorFunction[]): string {
   return fns.map((f) => FUNCTION_META[f].label).join(" / ");
 }
 
+/** Reads ?checkin= on its own, so the rest of the page is still built ahead of time. */
+function AskedCheckIn({ onId }: { onId: (id: string | null) => void }) {
+  const id = useSearchParams().get("checkin");
+  useEffect(() => onId(id), [id, onId]);
+  return null;
+}
+
 export function TrackerView() {
   const { profile, age, level } = useProfile();
   const [logs, setLogs, resetLogs] = useLocalStorage<AbcLog[]>(
@@ -149,7 +156,7 @@ export function TrackerView() {
   const [view, setView] = useState<"log" | "summary">("log");
   /** The check-in the ABC form is being filled in for. */
   const [linked, setLinked] = useState<CheckIn | null>(null);
-  const asked = useSearchParams().get("checkin");
+  const [asked, setAsked] = useState<string | null>(null);
   const [opened, setOpened] = useState("");
 
   function fillFrom(c: CheckIn) {
@@ -322,6 +329,9 @@ export function TrackerView() {
 
   return (
     <div className="space-y-10">
+      <Suspense>
+        <AskedCheckIn onId={setAsked} />
+      </Suspense>
       {switcher}
       <DisciplinePill discipline="behavior" />
       <PageTitle eyebrow={profile.title} title="ABC behavior tracker" icon="feeling-faces">
