@@ -69,16 +69,26 @@ export function StepDemo({ id, title, steps }: { id: string; title: string; step
         Watch an example
       </h3>
       {video ? (
-        <video
-          controls
-          playsInline
-          preload="none"
-          poster={`/videos/${id}.webp`}
-          src={`/videos/${id}.mp4`}
-          onError={() => setFailed(true)}
-          aria-label={`Example video: ${title}`}
-          className="aspect-video w-full max-w-xl rounded-2xl bg-canvas object-contain"
-        />
+        <>
+          <video
+            controls
+            playsInline
+            preload="none"
+            poster={`/videos/${id}.webp`}
+            src={`/videos/${id}.mp4`}
+            onError={() => setFailed(true)}
+            aria-label={`Example video: ${title}`}
+            className="aspect-video w-full max-w-xl rounded-2xl bg-canvas object-contain"
+          />
+          <details className="mt-2 max-w-xl">
+            <summary className="min-h-11 cursor-pointer py-2 font-semibold text-spruce-800">Written steps for this video</summary>
+            <ol className="list-decimal space-y-1 ps-5">
+              {steps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          </details>
+        </>
       ) : (
         <Storyboard id={id} steps={steps} />
       )}
