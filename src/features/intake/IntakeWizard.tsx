@@ -285,10 +285,20 @@ export function IntakeWizard() {
                 ))}
               </ul>
               {answered ? (
-                <p>
-                  The closest match is <strong>{LEVEL_META[result.overall].short}</strong>
-                  {data.nickname.trim() ? ` for ${data.nickname.trim()}` : ""}, {band.label.toLowerCase()}. {BAND_NOTE}
-                </p>
+                <>
+                  <ul className="space-y-1" aria-label="Approximate estimate for each area">
+                    {[result.social, result.behavior].map((d) => (
+                      <li key={d.domain}>
+                        {DOMAIN_LABEL[d.domain]}:{" "}
+                        <strong>{d.score === null ? "not enough answers" : `about ${LEVEL_META[d.level].short}`}</strong>
+                      </li>
+                    ))}
+                  </ul>
+                  <p>
+                    The closest match is <strong>{LEVEL_META[result.overall].short}</strong>
+                    {data.nickname.trim() ? ` for ${data.nickname.trim()}` : ""}, {band.label.toLowerCase()}. {BAND_NOTE}
+                  </p>
+                </>
               ) : (
                 <p className="text-lg">
                   How much support does {data.nickname.trim() || "your child"} need day to day? Choose the closest level.

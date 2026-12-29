@@ -183,7 +183,7 @@ export function PlanView() {
 
       <section aria-labelledby="check-h">
         <h2 id="check-h" className="text-3xl font-semibold text-spruce-800">
-          Check in along the way
+          Suggested check-ins along the way
         </h2>
         <ol className="mt-5 grid gap-4 md:grid-cols-3">
           {CHECKPOINTS.map((c) => (
