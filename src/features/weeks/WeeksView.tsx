@@ -109,6 +109,7 @@ function Session({ plan, day, onClose }: { plan: WeekPlan; day: number; onClose:
       <div className="-mt-6 md:mt-0">
         <SessionPlayer
           day={day}
+          plan={plan.id}
           age={age}
           practice={planPractice(item.practice)}
           game={planGame(item.game)}

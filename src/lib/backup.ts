@@ -2,6 +2,7 @@ import { isTriedState } from "@/lib/tried";
 import { weekStorageKey } from "@/data/weekPlans";
 import { isWeekState } from "@/features/weeks/weekState";
 import { isAbcLogList } from "@/lib/abc";
+import { CHECKINS_KEY, isCheckInList } from "@/lib/checkins";
 import { importMedia, isMediaRef, mediaId, readMedia } from "@/lib/mediaStore";
 import { isReminderState } from "@/lib/reminders";
 import { importHomePathData, listHomePathData } from "@/lib/useLocalStorage";
@@ -29,6 +30,7 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
 const CHECKS: Record<string, (v: unknown) => boolean> = {
   "homepath.profile.v1": (v) => isObject(v) && typeof v.age === "string" && typeof v.level === "string",
   "homepath.abc.logs.v1": isAbcLogList,
+  [CHECKINS_KEY]: isCheckInList,
   "homepath.trials.v1": (v) => isObject(v) && Array.isArray(v.history),
   "homepath.board.config.v1": (v) => v === null || (isObject(v) && Array.isArray(v.tasks) && Array.isArray(v.rewards)),
   "homepath.board.progress.v1": (v) => isObject(v) && typeof v.stars === "number",

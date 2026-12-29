@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
   Card,
@@ -37,6 +38,10 @@ import {
 import { downloadTextFile, toCsv } from "@/lib/csv";
 import { uid } from "@/lib/id";
 import { useLocalStorage } from "@/lib/useLocalStorage";
+import { CHECKINS_KEY, EMPTY_CHECKINS, isCheckInList, type CheckIn } from "@/lib/checkins";
+import { EMPTY_TRIALS, isTrialState, type TrialState } from "@/lib/trials";
+import { SummaryView } from "@/features/summary/SummaryView";
+import { CheckInSection } from "./CheckInSection";
 
 const EMPTY_LOGS: AbcLog[] = [];
 
@@ -139,6 +144,33 @@ export function TrackerView() {
   const [confirmClear, setConfirmClear] = useState(false);
   const [formError, setFormError] = useState("");
 
+  const [checkIns, setCheckIns] = useLocalStorage<CheckIn[]>(CHECKINS_KEY, EMPTY_CHECKINS, isCheckInList);
+  const [trials] = useLocalStorage<TrialState>("homepath.trials.v1", EMPTY_TRIALS, isTrialState);
+  const [view, setView] = useState<"log" | "summary">("log");
+  /** The check-in the ABC form is being filled in for. */
+  const [linked, setLinked] = useState<CheckIn | null>(null);
+  const asked = useSearchParams().get("checkin");
+  const [opened, setOpened] = useState("");
+
+  function fillFrom(c: CheckIn) {
+    const at = new Date(c.at);
+    setLinked(c);
+    setWhenLocal(new Date(at.getTime() - at.getTimezoneOffset() * 60_000).toISOString().slice(0, 16));
+    setSetting(`During “${c.title}”`);
+    setAntecedentNote((c.note ?? "").slice(0, 200));
+    setSleep(c.sleep ?? "");
+    setMood(c.mood ?? "");
+    setSensory(c.sensory ?? "");
+    setFood(c.food ?? "");
+  }
+
+  // Arriving from the check-in screen: fill the form once the saved record has loaded.
+  const askedFor = checkIns.find((c) => c.id === asked);
+  if (askedFor && opened !== askedFor.id) {
+    setOpened(askedFor.id);
+    fillFrom(askedFor);
+  }
+
   const live = scoreLog({ antecedents, consequences });
   const liveTop = topFunctions(live);
   const analysis = useMemo(() => analyse(logs), [logs]);
@@ -172,6 +204,11 @@ export function TrackerView() {
       ...(food.trim() ? { foodNotes: food.trim() } : {}),
     };
     setLogs((prev) => [...prev, entry]);
+    if (linked) {
+      setCheckIns((prev) => prev.map((c) => (c.id === linked.id ? { ...c, abcId: entry.id } : c)));
+      setLinked(null);
+    }
+    setSetting("");
     setAntecedents([]);
     setBehaviors([]);
     setConsequences([]);
@@ -253,8 +290,39 @@ export function TrackerView() {
   const avgSeverity =
     logs.length === 0 ? 0 : logs.reduce((a, l) => a + l.severity, 0) / logs.length;
 
+  const switcher = (
+    <div role="group" aria-label="Tracker view" className="flex flex-wrap gap-2 print:hidden">
+      {(
+        [
+          ["log", "Log and progress"],
+          ["summary", "Therapist summary"],
+        ] as const
+      ).map(([id, label]) => (
+        <button
+          key={id}
+          type="button"
+          aria-pressed={view === id}
+          onClick={() => setView(id)}
+          className={view === id ? btnPrimary : btnSecondary}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (view === "summary") {
+    return (
+      <div className="space-y-6">
+        {switcher}
+        <SummaryView />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-10">
+      {switcher}
       <DisciplinePill discipline="behavior" />
       <PageTitle eyebrow={profile.title} title="ABC behavior tracker" icon="feeling-faces">
         Record what happened before (Antecedent), what the child did (Behavior) and what happened
@@ -262,8 +330,29 @@ export function TrackerView() {
         skills for {profile.title}. Logs stay on this device.
       </PageTitle>
 
+      <CheckInSection
+        checkIns={checkIns}
+        logs={logs}
+        trials={trials.sessions ?? []}
+        onChange={setCheckIns}
+        onAddAbc={(c) => {
+          fillFrom(c);
+          document.getElementById("abc-form")?.scrollIntoView({ block: "start" });
+        }}
+      />
+
       <Card>
-        <h2 className="text-2xl font-bold">New ABC entry</h2>
+        <h2 id="abc-form" className="text-2xl font-bold">
+          New ABC entry
+        </h2>
+        {linked ? (
+          <p role="status" className="mt-2 rounded-xl bg-calm-50 p-3">
+            Adding details for <strong>{linked.title}</strong>. Time, place and note are filled in; tick what happened.{" "}
+            <button type="button" className="min-h-11 font-semibold text-spruce-700 underline" onClick={() => setLinked(null)}>
+              Don’t link it
+            </button>
+          </p>
+        ) : null}
         <div className="mt-5 space-y-8">
           <ChipGroup
             legend="A: Antecedent (what happened just before?)"

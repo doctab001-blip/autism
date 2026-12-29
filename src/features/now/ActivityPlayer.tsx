@@ -7,10 +7,10 @@ import { PROTOCOL_META } from "@/data/pathEvidence";
 import { ActivityRunner } from "@/features/activity/ActivityRunner";
 import type { Outcome } from "@/lib/tried";
 
-const OUTCOMES: { id: Outcome; label: string; face: string }[] = [
-  { id: "helped", label: "It helped", face: "😊" },
-  { id: "partly", label: "A little", face: "😐" },
-  { id: "no", label: "Not today", face: "😟" },
+const OUTCOMES: { id: Outcome; label: string; face: string; rating: "good" | "ok" | "hard" }[] = [
+  { id: "helped", label: "It helped", face: "😊", rating: "good" },
+  { id: "partly", label: "A little", face: "😐", rating: "ok" },
+  { id: "no", label: "Not today", face: "😟", rating: "hard" },
 ];
 
 /** A “Right now” activity in the shared runner, ending with “did it help?”. */
@@ -30,6 +30,7 @@ export function ActivityPlayer({
   const meta = PROTOCOL_META[activity.protocol];
   return (
     <ActivityRunner
+      record={{ source: "now", pillar: activity.protocol }}
       segments={[
         {
           id: activity.id,

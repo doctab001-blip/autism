@@ -6,6 +6,7 @@ import { PrintOpenDetails } from "@/components/PrintOpenDetails";
 import { Card, PageTitle, btnPrimary, btnSecondary } from "@/components/ui";
 import { useProfile } from "@/context/ProfileContext";
 import { isAbcLogList, type AbcLog } from "@/lib/abc";
+import { CHECKINS_KEY, EMPTY_CHECKINS, isCheckInList, type CheckIn } from "@/lib/checkins";
 import { downloadTextFile } from "@/lib/csv";
 import { buildSummary, summaryToText, type Period } from "@/lib/report";
 import { shareReport } from "@/lib/share";
@@ -16,13 +17,15 @@ import { useHomeSessions } from "@/lib/useHomeSessions";
 import { useToday } from "@/lib/useToday";
 
 const EMPTY_LOGS: AbcLog[] = [];
+const EMPTY_TICKS: Record<string, boolean> = {};
+const isTicks = (v: unknown): v is Record<string, boolean> => typeof v === "object" && v !== null && !Array.isArray(v);
 const PERIODS: { value: Period; label: string }[] = [
   { value: 7, label: "Last 7 days" },
   { value: 30, label: "Last 30 days" },
   { value: "all", label: "Everything" },
 ];
 /** Events listed on the printed page, so it stays a single sheet. */
-const PRINT_ROWS = 6;
+const PRINT_ROWS = 3;
 
 function List({ title, points }: { title: string; points: Point[] }) {
   return (
@@ -45,16 +48,22 @@ export function SummaryView() {
   const [logs] = useLocalStorage<AbcLog[]>("homepath.abc.logs.v1", EMPTY_LOGS, isAbcLogList);
   const [trials] = useLocalStorage<TrialState>("homepath.trials.v1", EMPTY_TRIALS, isTrialState);
   const [tried] = useLocalStorage<TriedState>(TRIED_KEY, EMPTY_TRIED, isTriedState);
+  const [checkIns] = useLocalStorage<CheckIn[]>(CHECKINS_KEY, EMPTY_CHECKINS, isCheckInList);
+  const [screen] = useLocalStorage("homepath.safety.screen.v1", EMPTY_TICKS, isTicks);
+  const [asked] = useLocalStorage("homepath.safety.providerQs.v1", EMPTY_TICKS, isTicks);
+  const [flags] = useLocalStorage("homepath.safety.flags.v1", EMPTY_TICKS, isTicks);
   const { sessions: homeSessions } = useHomeSessions();
   const helped = workedForUs(tried).slice(0, 8).map((w) => triedLine(w.activity, w.tried));
   const [period, setPeriod] = useState<Period>(30);
   const [includeNotes, setIncludeNotes] = useState(false);
   const [message, setMessage] = useState("");
 
-  const summary = today ? buildSummary({ logs, trials, homeSessions, age, level, period, includeNotes, now: today }) : null;
+  const summary = today ? buildSummary({ checkIns, screen, asked, flags, logs, trials, homeSessions, age, level, period, includeNotes, now: today }) : null;
   const b = summary?.behaviour;
   const p = summary?.practice;
 
+  const reportText = () =>
+    summary ? summaryToText(summary) + (helped.length ? `\n\nWhat has helped at home\n${helped.join("\n")}` : "") : "";
   const fileName = (ext: string) => `homepath-summary-${new Date().toISOString().slice(0, 10)}.${ext}`;
 
   return (
@@ -100,12 +109,24 @@ export function SummaryView() {
             type="button"
             className={btnSecondary}
             disabled={!summary}
-            onClick={async () => summary && setMessage(await shareReport(
-                fileName("txt"),
-                summaryToText(summary) + (helped.length ? `\n\nWhat has helped at home\n${helped.join("\n")}` : ""),
-              ))}
+            onClick={async () => setMessage(await shareReport(fileName("txt"), reportText()))}
           >
             Share report
+          </button>
+          <button
+            type="button"
+            className={btnSecondary}
+            disabled={!summary}
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(reportText());
+                setMessage("Copied. Paste it wherever you choose.");
+              } catch {
+                setMessage("Copying isn’t available here. Use Share report instead.");
+              }
+            }}
+          >
+            Copy as text
           </button>
           <button
             type="button"
@@ -132,6 +153,46 @@ export function SummaryView() {
             <p className="text-sm text-ink-soft">
               Prepared {today?.toLocaleDateString()}. Please use initials or a nickname for your child.
             </p>
+          </Card>
+
+          <Card>
+            <h2 className="text-xl font-semibold">Activity check-ins</h2>
+            {summary.checkIns.total === 0 ? (
+              <p className="mt-2 text-ink-soft">No check-ins in this period.</p>
+            ) : (
+              <div className="mt-2 space-y-1">
+                <p>
+                  <strong>{summary.checkIns.total}</strong> check-ins: {summary.checkIns.finished} finished,{" "}
+                  {summary.checkIns.stoppedEarly} stopped early ({summary.checkIns.finishedPercent}% finished).
+                </p>
+                {summary.checkIns.outcomes.length ? (
+                  <p>{summary.checkIns.outcomes.map((x) => `${x.label}: ${x.value}`).join(" · ")}</p>
+                ) : null}
+                {summary.checkIns.hardest.length ? (
+                  <p>
+                    <strong>Hard or stopped early:</strong>{" "}
+                    {summary.checkIns.hardest.map((x) => `${x.label} (${x.value})`).join(", ")}
+                  </p>
+                ) : null}
+                {summary.checkIns.tags.length ? (
+                  <p>
+                    <strong>Day context:</strong> {summary.checkIns.tags.map((x) => `${x.label} (${x.value})`).join(", ")}
+                  </p>
+                ) : null}
+                {includeNotes && summary.checkIns.list.some((x) => x.note) ? (
+                  <ul className="list-disc pl-5">
+                    {summary.checkIns.list
+                      .filter((x) => x.note)
+                      .slice(0, 2)
+                      .map((x, i) => (
+                        <li key={i} className="">
+                          {x.date}, {x.title}: {x.note}
+                        </li>
+                      ))}
+                  </ul>
+                ) : null}
+              </div>
+            )}
           </Card>
 
           <Card>
@@ -190,6 +251,15 @@ export function SummaryView() {
             ) : null}
           </Card>
 
+          <Card>
+            <h2 className="text-xl font-semibold">Questions for the clinician</h2>
+            <ul className="mt-2 list-disc pl-6">
+              {summary.questions.map((q) => (
+                <li key={q}>{q}</li>
+              ))}
+            </ul>
+          </Card>
+
           {helped.length > 0 ? (
             <Card>
               <h2 className="text-xl font-semibold">What has helped at home</h2>
@@ -212,11 +282,11 @@ export function SummaryView() {
                   {summary.log.slice(0, 30).map((l, i) => (
                     <li key={i} className={`py-2 ${i >= PRINT_ROWS ? "print:hidden" : ""}`}>
                       <strong>{l.date}</strong> · severity {l.severity}/5 · {l.minutes} min
-                      <span className="block print:truncate">
+                      <span className="block">
                         {l.triggers} → {l.behaviours} → {l.responses}
                       </span>
                       {l.day || l.notes ? (
-                        <span className="block text-ink-soft print:truncate">
+                        <span className="block text-ink-soft">
                           {[l.day, l.notes].filter(Boolean).join(" · ")}
                         </span>
                       ) : null}
@@ -235,7 +305,7 @@ export function SummaryView() {
       ) : null}
 
       <p className="text-sm text-ink-soft">
-        Created by a parent with NextStep, an educational tool. Please review these notes with your child’s
+        {summary?.disclaimer} Created by a parent with NextStep, an educational tool. Please review these notes with your child’s
         clinicians before changing any plan.
       </p>
     </div>

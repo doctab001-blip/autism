@@ -10,10 +10,10 @@ import type { Practice } from "@/data/paths";
 import { ActivityRunner, type Segment } from "@/features/activity/ActivityRunner";
 
 export type Feeling = "Enjoyed it" | "It was OK" | "It was hard";
-const FEELINGS: { id: Feeling; label: Feeling; face: string }[] = [
-  { id: "Enjoyed it", label: "Enjoyed it", face: "😊" },
-  { id: "It was OK", label: "It was OK", face: "😐" },
-  { id: "It was hard", label: "It was hard", face: "😟" },
+const FEELINGS: { id: Feeling; label: Feeling; face: string; rating: "good" | "ok" | "hard" }[] = [
+  { id: "Enjoyed it", label: "Enjoyed it", face: "😊", rating: "good" },
+  { id: "It was OK", label: "It was OK", face: "😐", rating: "ok" },
+  { id: "It was hard", label: "It was hard", face: "😟", rating: "hard" },
 ];
 
 /** General prompting and support notes, shown inside “How to run this step”. */
@@ -34,6 +34,7 @@ export function SessionPlayer({
   game,
   age,
   day,
+  plan,
   onComplete,
   onClose,
 }: {
@@ -41,6 +42,8 @@ export function SessionPlayer({
   game: MovementGame;
   age: AgeGroup;
   day: number;
+  /** A one-week plan id; the daily path has none. */
+  plan?: string;
   onComplete: (feeling: Feeling, note: string) => void;
   onClose: () => void;
 }) {
@@ -104,6 +107,7 @@ export function SessionPlayer({
   return (
     <ActivityRunner
       segments={segments}
+      record={{ source: plan ? "week" : "today", plan: plan ?? "feel-steady", day, pillar: practice.protocol }}
       startGate
       strip={{ first: card(practice.id), then: card(game.id) }}
       checkIn={{

@@ -9,6 +9,11 @@ import { CardStrip } from "@/components/PictureCard";
 import { StepHero } from "@/components/StepHero";
 import { StopIf } from "@/components/StopIf";
 import { Card, btnPrimary, btnSecondary, inputClass } from "@/components/ui";
+import { useProfile } from "@/context/ProfileContext";
+import { MOODS, SENSORY_LOADS, SLEEP_QUALITIES, type AbcOptionLabel } from "@/lib/abc";
+import { CHECKINS_KEY, EMPTY_CHECKINS, isCheckInList, type CheckIn, type CheckInTags, type Rating } from "@/lib/checkins";
+import { uid } from "@/lib/id";
+import { useLocalStorage } from "@/lib/useLocalStorage";
 import { ACTIVITY_SYMBOL } from "@/data/activityCards";
 import { ACTIVITY_FIRST_THEN, CHILD_ANCHOR, type FirstThenPair } from "@/data/anchors";
 import { symbolSrc } from "@/data/symbols";
@@ -41,7 +46,17 @@ export interface Choice {
   id: string;
   label: string;
   face: string;
+  rating: Rating;
 }
+
+/** Where a check-in came from, saved with it. */
+export type CheckInSource = Pick<CheckIn, "source" | "plan" | "day" | "pillar">;
+
+const TAGS: { key: "sleep" | "mood" | "sensory"; label: string; options: AbcOptionLabel[] }[] = [
+  { key: "sleep", label: "Sleep last night", options: SLEEP_QUALITIES },
+  { key: "mood", label: "Mood", options: MOODS },
+  { key: "sensory", label: "Sensory load", options: SENSORY_LOADS },
+];
 
 type Phase = "steps" | "allDone" | "checkIn" | "saved";
 type Status = "ready" | "active" | "paused";
@@ -98,6 +113,7 @@ export function ActivityRunner({
   doneTitle,
   doneText,
   previousNote,
+  record,
   onCheckIn,
   onClose,
 }: {
@@ -109,6 +125,7 @@ export function ActivityRunner({
   doneTitle: string;
   doneText: string;
   previousNote?: string;
+  record: CheckInSource;
   onCheckIn: (choice: string, note: string) => void;
   onClose: () => void;
 }) {
@@ -117,6 +134,10 @@ export function ActivityRunner({
   const [status, setStatus] = useState<Status>(startGate ? "ready" : "active");
   const [stopped, setStopped] = useState(false);
   const [note, setNote] = useState("");
+  const [tags, setTags] = useState<CheckInTags>({});
+  const [savedId, setSavedId] = useState("");
+  const [, setCheckIns] = useLocalStorage<CheckIn[]>(CHECKINS_KEY, EMPTY_CHECKINS, isCheckInList);
+  const { age, level } = useProfile();
   const heading = useRef<HTMLHeadingElement>(null);
   const breakHeading = useRef<HTMLHeadingElement>(null);
 
@@ -150,8 +171,34 @@ export function ActivityRunner({
     playChime("celebrate", sound);
     setPhase("allDone");
   };
+  /** One record per activity or session, in the parent’s own storage. */
+  const saveCheckIn = (completed: boolean, rating?: Rating) => {
+    const id = uid();
+    const food = tags.food?.trim();
+    setCheckIns((list) => [
+      ...list,
+      {
+        ...record,
+        ...tags,
+        food: food || undefined,
+        id,
+        at: new Date().toISOString(),
+        age,
+        level,
+        activityId: segments[0].id,
+        title: segments[0].title,
+        stepsDone: completed ? screens.length : index + 1,
+        stepsTotal: screens.length,
+        completed,
+        ...(rating ? { rating } : {}),
+        ...(note.trim() ? { note: note.trim() } : {}),
+      },
+    ]);
+    setSavedId(id);
+  };
   const choose = (choice: Choice) => {
     if (sound) say(choice.label);
+    saveCheckIn(true, choice.rating);
     setPhase("saved");
     onCheckIn(choice.id, note.trim());
   };
@@ -197,23 +244,50 @@ export function ActivityRunner({
             </button>
           ))}
         </div>
-        <details className="mt-4">
+        <label htmlFor="quick-note" className="mt-5 block font-semibold">
+          Add quick note <span className="font-normal text-ink-soft">(optional, saved when you tap a card)</span>
+        </label>
+        <textarea
+          id="quick-note"
+          rows={2}
+          maxLength={500}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="e.g. noisy room, hungry, tired"
+          className={`${inputClass} mt-2`}
+        />
+        <details className="mt-2">
           <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-sage-800">
-            Add a quick note or log to tracker
+            Sleep, mood, sensory and food
           </summary>
-          <label htmlFor="quick-note" className="mt-2 block font-semibold">
-            Quick note
-          </label>
-          <p className="text-sm text-ink-soft">
-            Saved on this device when you tap a card. The tracker link is on the next screen.
-          </p>
-          <textarea
-            id="quick-note"
-            rows={2}
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            className={`${inputClass} mt-2`}
-          />
+          <div className="mt-2 grid gap-3 sm:grid-cols-2">
+            {TAGS.map((t) => (
+              <label key={t.key} className="block">
+                <span className="mb-1 block font-semibold">{t.label}</span>
+                <select
+                  className={inputClass}
+                  value={tags[t.key] ?? ""}
+                  onChange={(e) => setTags((old) => ({ ...old, [t.key]: e.target.value || undefined }))}
+                >
+                  <option value="">Not recorded</option>
+                  {t.options.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+            <label className="block">
+              <span className="mb-1 block font-semibold">Food / meals</span>
+              <input
+                className={inputClass}
+                maxLength={120}
+                value={tags.food ?? ""}
+                onChange={(e) => setTags((old) => ({ ...old, food: e.target.value }))}
+              />
+            </label>
+          </div>
         </details>
         {checkIn.closeWithoutSaving ? (
           <button type="button" className={`${btnSecondary} mt-4`} onClick={onClose}>
@@ -237,8 +311,8 @@ export function ActivityRunner({
           <button type="button" className={btnPrimary} onClick={onClose}>
             Close
           </button>
-          <Link href="/tracker" className={`${linkButton} inline-flex items-center`}>
-            Log to tracker
+          <Link href={`/tracker?checkin=${savedId}`} className={`${linkButton} inline-flex items-center`}>
+            Add what happened (ABC) in the Tracker
           </Link>
         </div>
       </Card>
@@ -262,8 +336,29 @@ export function ActivityRunner({
               Safety and red flags
             </Link>
           </div>
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <button type="button" className={btnPrimary} onClick={onClose}>
+          <label htmlFor="stop-note" className="mt-5 block font-semibold">
+            Add quick note <span className="font-normal text-ink-soft">(optional)</span>
+          </label>
+          <textarea
+            id="stop-note"
+            rows={2}
+            maxLength={500}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            className={`${inputClass} mt-2`}
+          />
+          <p className="mt-2 text-sm text-ink-soft">
+            Finishing notes this visit as “stopped early” in your Tracker, on this device only.
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              className={btnPrimary}
+              onClick={() => {
+                if (status !== "ready") saveCheckIn(false);
+                onClose();
+              }}
+            >
               Finish for today
             </button>
             <button type="button" className={linkButton} onClick={() => setStopped(false)}>

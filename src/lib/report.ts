@@ -12,6 +12,8 @@ import {
   type AbcLog,
   type AbcOption,
 } from "@/lib/abc";
+import { outcomeLabel, summariseCheckIns, tagLine, type CheckIn } from "@/lib/checkins";
+import { CO_OCCURRING, PROVIDER_QUESTIONS, RED_FLAGS } from "@/data/safetyContent";
 import { feelingCounts, type HomeSession } from "@/lib/homeSessions";
 import type { TrialState } from "@/lib/trials";
 import { byTimeOfDay, byTrigger, within, type Point } from "@/lib/trends";
@@ -35,6 +37,18 @@ export interface Summary {
     likelyPurpose: { label: string; percent: number }[];
     confidence: string;
   };
+  checkIns: {
+    total: number;
+    finished: number;
+    stoppedEarly: number;
+    finishedPercent: number | null;
+    outcomes: Point[];
+    hardest: Point[];
+    tags: Point[];
+    list: { date: string; title: string; outcome: string; context?: string; note?: string }[];
+  };
+  questions: string[];
+  disclaimer: string;
   home: { sessions: number; feelings: Point[]; list: { date: string; title: string; feeling: string }[] };
   practice: { sessions: number; trials: number; independentPercent: number | null; currentSession: string; recentPercents: number[] };
   log: { date: string; triggers: string; behaviours: string; responses: string; severity: number; minutes: number; day: string; notes?: string }[];
@@ -48,7 +62,26 @@ function count(logs: AbcLog[], pick: (l: AbcLog) => string[], options: AbcOption
   return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(([label, value]) => ({ label, value }));
 }
 
+/** Ticked red flags and safety-screen items come first, then provider questions not yet ticked as asked. */
+export function clinicianQuestions(
+  screen: Record<string, boolean>,
+  asked: Record<string, boolean>,
+  flags: Record<string, boolean> = {},
+): string[] {
+  const urgent = RED_FLAGS.filter((f) => flags[f.id]).map((f) => `We noticed this warning sign in advice or a programme and would like your view: ${f.text}`);
+  const raised = CO_OCCURRING.filter((c) => screen[c.id]).map((c) => `${c.title}: ${c.raise}`);
+  const open = PROVIDER_QUESTIONS.flatMap((g) => {
+    const next = g.items.find((q) => !asked[q.id]);
+    return ["Goals", "Data & progress", "Evidence base"].includes(g.group) && next ? [next.text] : [];
+  });
+  return [...urgent, ...raised, ...open];
+}
+
 export function buildSummary(input: {
+  checkIns: CheckIn[];
+  screen: Record<string, boolean>;
+  asked: Record<string, boolean>;
+  flags: Record<string, boolean>;
   logs: AbcLog[];
   trials: TrialState;
   homeSessions: HomeSession[];
@@ -65,7 +98,29 @@ export function buildSummary(input: {
   const solo = sessions.reduce((a, s) => a + s.independent, 0);
   const analysis = analyse(logs);
   const home = period === "all" ? input.homeSessions : within(input.homeSessions, now, period);
+  const checkIns = (period === "all" ? input.checkIns : within(input.checkIns, now, period))
+    .slice()
+    .sort((a, b) => b.at.localeCompare(a.at));
+  const c = summariseCheckIns(checkIns);
   return {
+    checkIns: {
+      total: c.total,
+      finished: c.finished,
+      stoppedEarly: c.stoppedEarly,
+      finishedPercent: c.finishedPercent,
+      outcomes: c.outcomes.filter((p) => p.value),
+      hardest: c.hardest,
+      tags: c.tags,
+      list: checkIns.map((x) => ({
+        date: new Date(x.at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }),
+        title: x.title,
+        outcome: outcomeLabel(x),
+        ...(tagLine(x, includeNotes) ? { context: tagLine(x, includeNotes) } : {}),
+        ...(includeNotes && x.note ? { note: x.note } : {}),
+      })),
+    },
+    questions: clinicianQuestions(input.screen, input.asked, input.flags),
+    disclaimer: `Support level shown (${LEVEL_META[input.level].label}) was chosen by the parent to tailor activities. It is not an assessment or a diagnosis.`,
     app: "homepath",
     kind: "care-team-summary",
     generatedAt: now.toISOString(),
@@ -141,6 +196,12 @@ export function summaryToText(s: Summary): string {
         ]
       : []),
     "",
+    `ACTIVITY CHECK-INS: ${s.checkIns.total}${s.checkIns.total ? ` (${s.checkIns.finished} finished, ${s.checkIns.stoppedEarly} stopped early)` : ""}`,
+    ...(s.checkIns.outcomes.length ? [rows(s.checkIns.outcomes)] : []),
+    ...(s.checkIns.hardest.length ? ["Hard or stopped early:", rows(s.checkIns.hardest)] : []),
+    ...(s.checkIns.tags.length ? ["Day context:", rows(s.checkIns.tags)] : []),
+    ...s.checkIns.list.slice(0, 10).map((x) => `  - ${x.date}: ${x.title}, ${x.outcome}${x.context ? ` [${x.context}]` : ""}${x.note ? `, note: ${x.note}` : ""}`),
+    "",
     `DAILY SESSIONS AT HOME: ${s.home.sessions}${s.home.feelings.length ? ` (${s.home.feelings.map((x) => `${x.label}: ${x.value}`).join(", ")})` : ""}`,
     ...s.home.list.slice(0, 10).map((h) => `  - ${h.date}: ${h.title}, ${h.feeling.toLowerCase()}`),
     "",
@@ -162,6 +223,10 @@ export function summaryToText(s: Summary): string {
     ),
     ...(s.log.length > 30 ? [`(${s.log.length - 30} older events not listed)`] : []),
     "",
+    "QUESTIONS FOR THE CLINICIAN",
+    ...s.questions.map((q) => `  - ${q}`),
+    "",
+    s.disclaimer,
     "Parent-recorded observations from an educational tool. Not a diagnosis.",
   ].join("\n");
 }
