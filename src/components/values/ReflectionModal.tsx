@@ -93,6 +93,8 @@ export function ReflectionModal({
           <strong>First, pause.</strong> {task.pausePrompt}
         </p>
 
+        {task.safety ? <p className="mt-3 font-semibold">Safety: {task.safety}</p> : null}
+
         <fieldset ref={feelingRef} className="mt-5">
           <legend className="mb-2 font-semibold">1. How do you feel?</legend>
           <div className="flex flex-wrap gap-2">

@@ -31,6 +31,11 @@ export function TaskCard({
       <p className="mt-2 rounded-2xl bg-[var(--values-bg,#FAF6F0)] p-3">
         <strong>{level === "starter" ? "Starter" : "Independent"}:</strong> {task.ageStretch[level]}
       </p>
+      {task.safety ? (
+        <p className="mt-2 rounded-2xl border-2 border-[var(--values-terracotta,#C86446)] bg-white p-3 font-semibold">
+          <span aria-hidden>⚠ </span>Safety: {task.safety}
+        </p>
+      ) : null}
       <details className="mt-2">
         <summary className="min-h-11 cursor-pointer py-2 font-semibold">How and why it works</summary>
         {task.steps.length ? (

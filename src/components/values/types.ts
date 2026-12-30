@@ -41,6 +41,8 @@ export interface Task {
   realWorldTransfer: string;
   ageStretch: { starter: string; independent: string };
   steps: string[];
+  /** Shown at both levels, on the card and when reflecting. */
+  safety?: string;
   talkQuestion: string;
   /** A path on this site, or an "idb:" reference to a photo saved on this device. */
   image: string;
