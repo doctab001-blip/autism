@@ -331,7 +331,7 @@ function Matrix() {
             );
           })}
         </ul>
-        <div className="hidden overflow-x-auto rounded-2xl border border-line bg-paper md:block">
+        <div className="relative hidden overflow-x-auto rounded-2xl border border-line bg-paper md:block">
           <table className="min-w-[60rem] w-full border-collapse text-start text-sm">
             <caption className="sr-only">
               Comparison of dose, speech, behavior, sensory and daily-living focus for each age and

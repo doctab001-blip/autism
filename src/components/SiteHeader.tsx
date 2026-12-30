@@ -5,11 +5,12 @@ import { usePathname } from "next/navigation";
 import { Icon3D, type IconName } from "@/components/Icon3D";
 import { ProfileSwitcher } from "@/components/ProfileSwitcher";
 
-/** Four places only. Everything else lives under More. */
+/** Five places only. Everything else lives under More. */
 const TABS: { href: string; label: string; icon: IconName }[] = [
   { href: "/today", label: "Today", icon: "today" },
   { href: "/path", label: "My path", icon: "milestone" },
   { href: "/board", label: "Child board", icon: "choose-two" },
+  { href: "/values", label: "Values", icon: "follow-lead" },
   { href: "/more", label: "More", icon: "collection" },
 ];
 
@@ -22,7 +23,7 @@ export function SiteHeader() {
   const quiz = pathname === "/start";
   const isActive = (href: string) =>
     href === "/more"
-      ? !["/", "/today", "/now", "/weeks", "/path", "/board", "/start", "/safety"].includes(pathname)
+      ? !["/", "/today", "/now", "/weeks", "/path", "/board", "/values", "/start", "/safety"].includes(pathname)
       : pathname === href || (href === "/today" && pathname === "/now") || (href === "/path" && pathname === "/weeks");
 
   const tabs = (className: string, itemClass: string, size: number) => (
@@ -61,7 +62,7 @@ export function SiteHeader() {
             </span>
             NextStep
           </Link>
-          {quiz ? null : tabs("hidden md:block", "inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 font-medium", 24)}
+          {quiz ? null : tabs("hidden md:block", "inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 font-medium lg:px-4 md:max-lg:[&>img]:hidden", 24)}
           <Link
             href="/safety"
             aria-current={pathname === "/safety" ? "page" : undefined}

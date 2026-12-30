@@ -1,0 +1,218 @@
+import type { PillarId, Task } from "./types";
+
+const photo = (name: string) => `/images/tasks/${name}.jpeg`;
+const card = (name: string) => `/symbols/${name}.webp`;
+
+export const DEFAULT_TASKS: Task[] = [
+  {
+    id: "breakfast",
+    title: "Prepare My Breakfast",
+    pillar: "self-sufficiency",
+    minutes: 15,
+    why: "Making food teaches me that I can look after my own body.",
+    causeEffect: { ifIDo: "I get my own breakfast ready", then: "my body gets energy, and the morning is easier for my grown-up" },
+    pausePrompt: "Put a hand on your tummy. Are you hungry, full, or in between?",
+    realWorldTransfer: "Someone grew, carried and bought this food. Thank God and them before the first bite.",
+    ageStretch: { starter: "Get the plate and cup. A grown-up helps with the rest.", independent: "Make a simple breakfast and clear up. Ask a grown-up before using heat or knives." },
+    steps: ["Wash your hands.", "Get your plate, cup and food.", "Put things back and wipe your spot."],
+    talkQuestion: "Which part of breakfast could you teach someone else to do?",
+    image: photo("breakfast"),
+    standIn: card("snack-water"),
+  },
+  {
+    id: "tidy-room",
+    title: "Make My Bed & Tidy Room",
+    pillar: "self-care",
+    minutes: 10,
+    why: "When my things have a place, I can find them and rest better.",
+    causeEffect: { ifIDo: "I put things back in their places", then: "I can find them later, and nobody trips on them" },
+    pausePrompt: "Look around the room. Does your body feel busy or quiet now?",
+    realWorldTransfer: "Looking after what we have is one way to say thank you for it.",
+    ageStretch: { starter: "Pull up the blanket and put away five things.", independent: "Make the whole bed and clear the floor without reminders." },
+    steps: ["Pull the blanket up and set the pillow.", "Put clothes in the basket.", "Put toys and books in their places."],
+    talkQuestion: "What is easiest to find in your room now?",
+    image: photo("tidy-room"),
+    standIn: card("clean-up"),
+  },
+  {
+    id: "gratitude",
+    title: "Pause, Reflect & Give Thanks",
+    pillar: "faith",
+    minutes: 5,
+    why: "Stopping to notice good things helps me remember they are gifts.",
+    causeEffect: { ifIDo: "I stop and name one good thing", then: "I notice more of them, and people hear that they matter" },
+    pausePrompt: "Take one slow breath in and out. What can you see that you are glad about?",
+    realWorldTransfer: "Thank God, then thank one person out loud or with a picture.",
+    ageStretch: { starter: "Point to or name one good thing with a grown-up.", independent: "Name three good things and say why one of them matters." },
+    steps: ["Sit somewhere comfortable.", "Think of one good thing from today.", "Say thank you, in words, sign or picture."],
+    talkQuestion: "Who did something kind for you that they may not know you noticed?",
+    image: photo("gratitude"),
+    standIn: card("hug-comfort"),
+  },
+  {
+    id: "dinner-table",
+    title: "Set the Family Dinner Table",
+    pillar: "society",
+    minutes: 10,
+    why: "Everyone eats together, so everyone can help get ready.",
+    causeEffect: { ifIDo: "I put out a place for each person", then: "everyone can sit down and feel expected" },
+    pausePrompt: "Count the places. Is anyone missing one?",
+    realWorldTransfer: "Making room for others, family or guest, is a way to be kind in the world.",
+    ageStretch: { starter: "Put out the spoons while a grown-up does plates.", independent: "Set every place and fill the water jug." },
+    steps: ["Count who is eating.", "Put out plates, then spoons and forks.", "Add cups and water."],
+    talkQuestion: "How can you tell when someone feels welcome at our table?",
+    image: photo("dinner-table"),
+    standIn: card("mealtime"),
+  },
+  {
+    id: "read-reflect",
+    title: "Read & Reflect",
+    pillar: "mind",
+    minutes: 15,
+    why: "Reading lets me learn how other people think and feel.",
+    causeEffect: { ifIDo: "I read and then stop to think", then: "I understand the story and can share one idea with someone" },
+    pausePrompt: "Close the book. What picture is still in your mind?",
+    realWorldTransfer: "What we learn can help someone else when we share it.",
+    ageStretch: { starter: "Look at the pictures and tell what is happening.", independent: "Read a few pages and say what a person in the story chose, and why." },
+    steps: ["Choose a book.", "Read or look for a few minutes.", "Tell one thing you found out."],
+    talkQuestion: "What would you have done if you were in the story?",
+    image: photo("read-reflect"),
+    standIn: card("reading"),
+  },
+  {
+    id: "brush-teeth",
+    title: "Morning Hygiene & Care",
+    pillar: "self-care",
+    minutes: 10,
+    why: "Cleaning my teeth, face and hands helps keep me healthy.",
+    causeEffect: { ifIDo: "I brush and wash", then: "fewer germs stay on me, so I protect my teeth and the people near me" },
+    pausePrompt: "Run your tongue over your teeth. How do they feel?",
+    realWorldTransfer: "My body is a gift from God to look after.",
+    ageStretch: { starter: "Brush after a grown-up starts, using a picture list.", independent: "Do teeth, face and hands in order. A grown-up still checks teeth." },
+    steps: ["Brush for two minutes. Turn the tap off while you brush.", "Wash your face.", "Wash your hands with soap."],
+    talkQuestion: "Which step do you sometimes want to skip, and what would help?",
+    image: photo("brush-teeth"),
+    standIn: card("brush-teeth"),
+  },
+  {
+    id: "pack-bag",
+    title: "Pack Backpack & Lunch",
+    pillar: "practical",
+    minutes: 10,
+    why: "Getting ready early means fewer surprises later.",
+    causeEffect: { ifIDo: "I check my list and pack my bag", then: "I have what I need, and the family leaves more calmly" },
+    pausePrompt: "Lift your bag. Is it light, heavy, or just right?",
+    realWorldTransfer: "Being ready means other people do not have to wait or rush for us.",
+    ageStretch: { starter: "Put in items as a grown-up names them.", independent: "Use a picture list to pack and check it yourself." },
+    steps: ["Look at your list.", "Pack books, water and lunch.", "Check the list once more."],
+    talkQuestion: "What do you need tomorrow that is different from today?",
+    image: photo("pack-bag"),
+    standIn: card("pack-bag"),
+  },
+  {
+    id: "wash-fruit",
+    title: "Wash Fruit & Wipe Counters",
+    pillar: "self-sufficiency",
+    minutes: 10,
+    why: "Clean food and clean counters help keep people well.",
+    causeEffect: { ifIDo: "I rinse the fruit and wipe the counter", then: "dirt and some germs are washed away before anyone eats" },
+    pausePrompt: "Touch the clean counter. Is it dry, wet or sticky?",
+    realWorldTransfer: "Leaving a shared counter clean makes the next person's morning calmer.",
+    ageStretch: { starter: "Rinse the fruit while a grown-up stays beside you.", independent: "Rinse, dry and wipe. Use water or a child-safe cloth, not cleaning chemicals." },
+    steps: ["Wash your hands.", "Rinse each fruit under running water.", "Wipe the counter and dry it."],
+    talkQuestion: "Why do we wash something that already looks clean?",
+    image: photo("wash-fruit"),
+    standIn: card("wash-hands"),
+  },
+  {
+    id: "water-plants",
+    title: "Care for Living Plants",
+    pillar: "faith",
+    minutes: 5,
+    why: "Plants are alive and depend on someone to look after them.",
+    causeEffect: { ifIDo: "I check the soil and give water when it is dry", then: "the plant can grow, and our home has something living to enjoy" },
+    pausePrompt: "Look closely at one leaf. What shape and colour is it?",
+    realWorldTransfer: "Caring for living things is part of looking after God's creation.",
+    ageStretch: { starter: "Pour a small cup of water that a grown-up filled.", independent: "Feel the soil and decide whether the plant needs water." },
+    steps: ["Touch the top of the soil.", "If it is dry, pour a little water.", "Wash your hands."],
+    talkQuestion: "When you watered the plant, what did you notice about the soil?",
+    image: photo("water-plants"),
+    standIn: card("take-walk"),
+  },
+  {
+    id: "recycle",
+    title: "Sort Recycling Together",
+    pillar: "society",
+    minutes: 10,
+    why: "What we throw away goes somewhere, so we choose with care.",
+    causeEffect: { ifIDo: "I put each item in the right bin", then: "more of it can be used again and less is wasted" },
+    pausePrompt: "Listen for a moment. What sound did the last item make?",
+    realWorldTransfer: "Using less and sorting well looks after the places other people live.",
+    ageStretch: { starter: "Sort paper only, with a grown-up.", independent: "Sort paper, plastic and metal. A grown-up stays near for glass and handles anything broken or sharp." },
+    steps: ["Check the item is empty.", "Choose the right bin.", "Wash your hands."],
+    talkQuestion: "What could we use again before we recycle it?",
+    image: photo("recycle"),
+    standIn: card("laundry"),
+  },
+];
+
+export interface Stem {
+  id: "changed" | "trickiest" | "benefited";
+  text: string;
+}
+
+const stems = (changed: string, trickiest: string, benefited: string): Stem[] => [
+  { id: "changed", text: changed },
+  { id: "trickiest", text: trickiest },
+  { id: "benefited", text: benefited },
+];
+
+export const STEMS: Record<PillarId, Stem[]> = {
+  "self-sufficiency": stems(
+    "What changed because I did this myself?",
+    "What was the trickiest part, and how did I solve it?",
+    "Who else was helped because I did this?",
+  ),
+  "self-care": stems(
+    "What feels different in my body or my space now?",
+    "Which part was hardest, and what did I try?",
+    "Who else is better off because I looked after myself?",
+  ),
+  faith: stems(
+    "What did I notice that I had not noticed before?",
+    "Was it hard to slow down? What helped me?",
+    "Who or what did I care for or thank today?",
+  ),
+  practical: stems(
+    "What will be easier later because I did this?",
+    "What was the trickiest part, and how did I solve it?",
+    "Who does not have to rush or worry now?",
+  ),
+  mind: stems(
+    "What do I know now that I did not know before?",
+    "What was hard to understand, and what did I do?",
+    "Who could I share this idea with?",
+  ),
+  society: stems(
+    "What changed for other people because I did this?",
+    "What was the trickiest part of helping?",
+    "Who benefited from this today?",
+  ),
+};
+
+/** Sensible wording for a parent's own task when the optional fields are left empty. */
+export const PILLAR_DEFAULTS: Record<PillarId, Pick<Task, "causeEffect" | "pausePrompt" | "realWorldTransfer" | "talkQuestion">> = {
+  "self-sufficiency": { causeEffect: { ifIDo: "I do this myself", then: "I learn a skill and can help at home" }, pausePrompt: "Take one breath. What did your hands do well?", realWorldTransfer: "Every skill I learn is one more way to help.", talkQuestion: "What would you like to try on your own next?" },
+  "self-care": { causeEffect: { ifIDo: "I look after myself", then: "I feel more ready for the day and the people in it" }, pausePrompt: "Notice your shoulders and breathing. Tight or loose?", realWorldTransfer: "My body is a gift from God to look after.", talkQuestion: "What helps your body feel ready?" },
+  faith: { causeEffect: { ifIDo: "I slow down and notice", then: "I can be thankful and take care" }, pausePrompt: "Take one slow breath. What do you see?", realWorldTransfer: "Noticing and caring are ways to thank God.", talkQuestion: "What made you feel thankful?" },
+  practical: { causeEffect: { ifIDo: "I practise this step by step", then: "later jobs get easier for me and my family" }, pausePrompt: "Stop and look. Is anything left to finish?", realWorldTransfer: "Practical skills let me be useful to others.", talkQuestion: "When might you use this skill again?" },
+  mind: { causeEffect: { ifIDo: "I stay with a question", then: "I understand more and can share it" }, pausePrompt: "Close your eyes if you like. What do you remember?", realWorldTransfer: "What we learn can help someone else.", talkQuestion: "What are you still wondering about?" },
+  society: { causeEffect: { ifIDo: "I help with something shared", then: "someone else has an easier time" }, pausePrompt: "Look at who is nearby. How do they seem?", realWorldTransfer: "Small jobs done for others make a kinder home and community.", talkQuestion: "How do you think the other person felt?" },
+};
+
+/** Pictures a parent can choose for their own task. */
+export const PICTURE_CHOICES = [
+  ["help", "Helping"], ["clean-up", "Tidying"], ["laundry", "Laundry"], ["mealtime", "Meal"], ["snack-water", "Snack"],
+  ["wash-hands", "Washing"], ["reading", "Reading"], ["drawing-art", "Drawing"], ["getting-dressed", "Dressing"],
+  ["put-on-shoes", "Shoes"], ["take-walk", "Outdoors"], ["share-play", "Sharing"], ["hug-comfort", "Kindness"], ["deep-breathing", "Breathing"],
+].map(([id, label]) => ({ src: card(id), label }));

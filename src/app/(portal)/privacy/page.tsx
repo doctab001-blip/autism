@@ -34,6 +34,7 @@ export default function PrivacyPage() {
           <li>Activity check-ins: which activity, how far you got, how it went, and any note or day details you add.</li>
           <li>Child board settings, including any photos you add and voices you record.</li>
           <li>Routine reminders you create.</li>
+          <li>Values page: the two names shown there, your own tasks and their photos, and each child’s reflections.</li>
         </ul>
         <p className="mt-3 text-ink-soft">
           Please use initials or a nickname for your child. Avoid full names, birth dates and other identifying details in notes.
