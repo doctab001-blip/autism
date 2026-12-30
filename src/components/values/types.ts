@@ -64,7 +64,10 @@ export interface JournalEntry {
   at: string;
   feeling: Feeling;
   stem: string;
+  /** May be empty when the answer was spoken. */
   note: string;
+  /** A recorded answer: an "idb:" reference, or inline audio. */
+  voice?: string;
   tweak?: string;
   question: string;
   level: Level;

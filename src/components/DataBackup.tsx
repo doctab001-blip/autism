@@ -64,7 +64,8 @@ export function DataBackup() {
           <p className="font-semibold text-ink">
             Restore {Object.keys(pending.data).length} saved items
             {pending.exportedAt ? ` from ${new Date(pending.exportedAt).toLocaleDateString()}` : ""}?
-            This replaces the same items currently saved on this device.
+            Values reflections and added tasks are combined with what is on this device. Other saved items are
+            replaced.
           </p>
           <div className="flex flex-wrap gap-3">
             <button

@@ -20,6 +20,7 @@ const isKidId = (v: unknown) => v === "kid1" || v === "kid2";
 const isLevel = (v: unknown) => v === "starter" || v === "independent";
 /** Only pictures held by this app or this device: nothing is ever fetched from elsewhere. */
 export const isLocalImage = (v: unknown) => typeof v === "string" && /^(\/(?![/\\])[^?#\\]*$|idb:|data:image\/)/.test(v);
+const optionalVoice = (v: unknown) => v === undefined || (typeof v === "string" && /^(idb:|data:audio\/)/.test(v));
 const optionalImage = (v: unknown) => v === undefined || isLocalImage(v);
 
 export function isKids(v: unknown): v is Kids {
@@ -44,7 +45,7 @@ export function isJournal(v: unknown): v is JournalEntry[] {
   return Array.isArray(v) && v.every((e) =>
     isObject(e) &&
     strings(e, ["id", "taskId", "title", "at", "stem", "note", "question"]) &&
-    isKidId(e.kid) && isPillar(e.pillar) && isLevel(e.level) && isLocalImage(e.image) && optionalImage(e.standIn) &&
+    isKidId(e.kid) && isPillar(e.pillar) && isLevel(e.level) && isLocalImage(e.image) && optionalImage(e.standIn) && optionalVoice(e.voice) &&
     FEELINGS.some((f) => f === e.feeling),
   );
 }

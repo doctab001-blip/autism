@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { uid } from "@/lib/id";
-import { useMedia } from "@/lib/mediaStore";
+import { storeMedia, useMedia } from "@/lib/mediaStore";
 import { useLocalStorage } from "@/lib/useLocalStorage";
 import { useToday } from "@/lib/useToday";
 import { DEFAULT_TASKS } from "./data";
@@ -27,9 +27,10 @@ export function ValuesApp({ missing }: { missing: string[] }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [active, setActive] = useState<Task | null>(null);
   const today = useToday();
+  const saving = useRef(false);
 
   const tasks = [...DEFAULT_TASKS, ...custom];
-  const media = useMedia([...custom.map((t) => t.image), ...journal.map((e) => e.image)]);
+  const media = useMedia([...custom.map((t) => t.image), ...journal.map((e) => e.image), ...journal.map((e) => e.voice)]);
   const imageFor = (image: string) => (missing.includes(image) ? undefined : media(image));
   const done = doneToday(journal, resets, kid, today);
   const mine = journal.filter((e) => e.kid === kid).sort((a, b) => b.at.localeCompare(a.at));
@@ -42,11 +43,16 @@ export function ValuesApp({ missing }: { missing: string[] }) {
     window.setTimeout(() => document.getElementById(`task-${id}`)?.focus(), 0);
   }
 
-  function save(task: Task, reflection: Reflection) {
+  async function save(task: Task, reflection: Reflection) {
+    if (saving.current) return;
+    saving.current = true;
+    const voice = reflection.voice ? await storeMedia(reflection.voice) : undefined;
+    saving.current = false;
     setJournal((all) => [
       ...all,
       {
         ...reflection,
+        voice,
         id: uid(),
         kid,
         taskId: task.id,
@@ -83,7 +89,7 @@ export function ValuesApp({ missing }: { missing: string[] }) {
           onStart={setActive}
         />
       </div>
-      <ReflectionJournal key={kid} kidName={name} entries={mine} week={lastWeek(journal, kid, today)} imageFor={imageFor} />
+      <ReflectionJournal key={kid} kidName={name} entries={mine} week={lastWeek(journal, kid, today)} imageFor={imageFor} voiceFor={media} />
       <ParentHubDrawer
         key={`hub-${kid}`}
         kidName={name}
@@ -94,7 +100,7 @@ export function ValuesApp({ missing }: { missing: string[] }) {
         onReset={() => setResets((all) => ({ ...all, [kid]: new Date().toISOString() }))}
       />
       {active ? (
-        <ReflectionModal task={active} kidName={name} firstStem={mine.length} onSave={(r) => save(active, r)} onClose={close} />
+        <ReflectionModal task={active} kidName={name} firstStem={mine.length} onSave={(r) => void save(active, r)} onClose={close} />
       ) : null}
     </div>
   );

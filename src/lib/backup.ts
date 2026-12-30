@@ -1,3 +1,4 @@
+import { mergeValues } from "@/components/values/merge";
 import * as values from "@/components/values/storage";
 import { INTAKE_KEY, isStoredIntake } from "@/data/intake";
 import { isTriedState } from "@/lib/tried";
@@ -12,7 +13,8 @@ import { importHomePathData, listHomePathData } from "@/lib/useLocalStorage";
 const APP = "homepath";
 /** Backups made before photos moved to IndexedDB use this name. */
 const LEGACY_APP = "homepath-autism";
-const MAX_BYTES = 60_000_000;
+/** Room for many recorded answers as well as photos. */
+const MAX_BYTES = 200_000_000;
 const MEDIA_URL = /^data:(image\/(jpeg|png|webp)|audio\/[\w.+-]+)(;[\w-]+=[^;,]+)*;base64,[A-Za-z0-9+/=]+$/;
 
 export interface BackupFile {
@@ -135,5 +137,5 @@ export function parseBackup(text: string): ParsedBackup {
 /** Media first: if it cannot be saved, the existing items are left untouched. */
 export async function restoreBackup(data: Record<string, string>, media: Record<string, string>): Promise<void> {
   await importMedia(media);
-  importHomePathData(data);
+  importHomePathData(mergeValues(listHomePathData(), data));
 }
