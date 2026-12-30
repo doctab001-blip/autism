@@ -7,6 +7,7 @@ import { Card, PageTitle, btnSecondary } from "@/components/ui";
 import { useProfile } from "@/context/ProfileContext";
 import { ACTIVITIES, NEEDS, type Activity, type NeedId } from "@/data/activities";
 import { symbolSrc } from "@/data/symbols";
+import { fitsAge } from "@/data/ageFit";
 import { useLocalStorage } from "@/lib/useLocalStorage";
 import { EMPTY_TRIED, TRIED_KEY, addOutcome, isTriedState, workedForUs, type TriedState } from "@/lib/tried";
 import { ActivityPlayer } from "./ActivityPlayer";
@@ -113,7 +114,7 @@ export function NowView() {
     </ul>
   );
   const worked = workedForUs(tried);
-  const matches = ACTIVITIES.filter((a) => a.need === need && a.minutes <= time).sort(
+  const matches = ACTIVITIES.filter((a) => a.need === need && a.minutes <= time && fitsAge(a.id, age)).sort(
     (a, b) => (tried[b.id]?.helped ?? 0) - (tried[a.id]?.helped ?? 0),
   );
 

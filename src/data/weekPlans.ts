@@ -1,3 +1,5 @@
+import type { AgeGroup } from "@/data/clinicalMatrix";
+import { fitsAge } from "@/data/ageFit";
 import { ACTIVITIES } from "@/data/activities";
 import { MOVEMENT_GAMES, type MovementGame } from "@/data/games";
 import { PRACTICES, type Practice } from "@/data/paths";
@@ -55,7 +57,9 @@ export const WEEK_PLANS: WeekPlan[] = [
 ];
 
 /** A daily practice, or a "Right now" activity shaped like one. */
-export function planPractice(id: string): Practice {
+export function planPractice(wanted: string, age: AgeGroup = "early"): Practice {
+  // Teenagers get the nearest activity worded for them.
+  const id = fitsAge(wanted, age) ? wanted : "dim-down";
   if (PRACTICES[id]) return PRACTICES[id];
   const a = ACTIVITIES.find((x) => x.id === id)!;
   const bed = a.need === "bed";
@@ -74,6 +78,7 @@ export function planPractice(id: string): Practice {
   };
 }
 
-export const planGame = (id: string): MovementGame => MOVEMENT_GAMES.find((g) => g.id === id)!;
+export const planGame = (id: string, age: AgeGroup = "early"): MovementGame =>
+  MOVEMENT_GAMES.find((g) => g.id === (fitsAge(id, age) ? id : "delivery"))!;
 
 export const weekStorageKey = (id: WeekPlan["id"]) => `homepath.week.${id}.v1`;

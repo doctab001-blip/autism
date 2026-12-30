@@ -1,3 +1,4 @@
+import { fitsAge } from "@/data/ageFit";
 import type { AgeGroup } from "@/data/clinicalMatrix";
 import type { IconName } from "@/components/Icon3D";
 import type { ConcernId } from "@/data/intake";
@@ -109,9 +110,10 @@ export const MOVEMENT_GAMES: MovementGame[] = [
 ];
 
 /** Suits the parent's priorities first, and changes from day to day. */
-export function gameForDay(day: number, concerns: ConcernId[] = []): MovementGame {
-  const matched = MOVEMENT_GAMES.filter((g) => g.focus.some((f) => concerns.includes(f)));
-  const rest = MOVEMENT_GAMES.filter((g) => !matched.includes(g));
+export function gameForDay(day: number, concerns: ConcernId[] = [], age: AgeGroup = "early"): MovementGame {
+  const games = MOVEMENT_GAMES.filter((g) => fitsAge(g.id, age));
+  const matched = games.filter((g) => g.focus.some((f) => concerns.includes(f)));
+  const rest = games.filter((g) => !matched.includes(g));
   // Two matched days out of three, so there is still variety.
   const pool = matched.length && (day % 3 !== 0 || !rest.length) ? matched : rest;
   return pool[(day - 1) % pool.length];

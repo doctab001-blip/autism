@@ -3,6 +3,8 @@
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { StepPicture } from "@/components/StepPicture";
 import { btnSecondary } from "@/components/ui";
+import { useProfile } from "@/context/ProfileContext";
+import { showsVideo } from "@/data/ageFit";
 
 const FRAME_MS = 5000;
 
@@ -61,7 +63,8 @@ export function StepDemo({ id, title, steps }: { id: string; title: string; step
   const [failed, setFailed] = useState(false);
   const headingId = useId();
   const online = useSyncExternalStore(subscribe, () => navigator.onLine, () => true);
-  const video = VIDEOS.has(id) && online && !failed;
+  const { age } = useProfile();
+  const video = VIDEOS.has(id) && showsVideo(age) && online && !failed;
 
   return (
     <section aria-labelledby={headingId}>

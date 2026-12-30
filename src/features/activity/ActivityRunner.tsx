@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AboutActivity } from "@/components/AboutActivity";
 import { CalmTimer } from "@/components/CalmTimer";
 import { Icon3D } from "@/components/Icon3D";
 import { MaterialChips } from "@/components/MaterialChips";
@@ -17,8 +18,9 @@ import { CHECKINS_KEY, EMPTY_CHECKINS, isCheckInList, type CheckIn, type CheckIn
 import { uid } from "@/lib/id";
 import { useLocalStorage } from "@/lib/useLocalStorage";
 import { ACTIVITY_SYMBOL } from "@/data/activityCards";
-import { ACTIVITY_FIRST_THEN, CHILD_ANCHOR, type FirstThenPair } from "@/data/anchors";
+import { ACTIVITY_FIRST_THEN, childAnchor, type FirstThenPair } from "@/data/anchors";
 import { symbolSrc } from "@/data/symbols";
+import { cardFor } from "@/data/ageFit";
 import { playChime } from "@/lib/chime";
 import { say, stopSpeaking } from "@/lib/media";
 import { useBoardPrefs } from "./useBoardPrefs";
@@ -74,7 +76,8 @@ const BREAK_CARDS = ["quiet-break", "deep-breathing", "hug-comfort", "rest-beanb
 const linkButton = "min-h-12 px-2 font-semibold text-spruce-700 underline underline-offset-4";
 
 function Picture({ id, size = "h-14 w-14" }: { id: string | undefined; size?: string }) {
-  const src = symbolSrc(id);
+  const { age } = useProfile();
+  const src = symbolSrc(cardFor(id, age));
   return src ? (
     // eslint-disable-next-line @next/next/no-img-element -- small local card, saved for offline use
     <img src={src} alt="" className={`${size} shrink-0 rounded-2xl`} />
@@ -177,7 +180,7 @@ export function ActivityRunner({
   const count = segment.steps.length;
   const last = index === screens.length - 1;
   const symbol = segment.symbol ?? ACTIVITY_SYMBOL[segment.id];
-  const anchor = CHILD_ANCHOR[segment.id] ?? segment.title;
+  const anchor = childAnchor(segment.id, age) ?? segment.title;
   const { sound, recording } = useBoardPrefs(symbol);
   const pair = strip ?? ACTIVITY_FIRST_THEN[segment.id];
 
@@ -485,6 +488,7 @@ export function ActivityRunner({
                   </button>
                 ) : null}
               </div>
+              {strip ? <p className="mt-3 text-sm font-semibold uppercase tracking-wide text-ink-soft">Today’s order</p> : null}
               {pair ? <FirstThenStrip pair={pair} now={strip ? (screen.part === 0 ? "first" : "then") : undefined} /> : null}
 
               {/* For the parent: the coaching sentence. */}
@@ -592,6 +596,7 @@ export function ActivityRunner({
                 <div className="pb-2">{segment.extra}</div>
               </details>
             ) : null}
+            <AboutActivity id={segment.id} />
             {segment.materials.length ? <MaterialChips items={segment.materials} /> : null}
             <StopIf>{segment.stopIf}</StopIf>
             <details key={segment.id} className="rounded-2xl border border-line bg-paper px-4 py-2">

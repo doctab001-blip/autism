@@ -55,6 +55,15 @@ export const CHILD_ANCHOR: Record<string, string> = {
   "story-chain": "Tell a story",
 };
 
+/** Older wording for teenagers, where the label above sounds young. */
+const TEEN_ANCHOR: Record<string, string> = {
+  morningPicture: "Morning plan",
+  feelingFaces: "Feelings check",
+};
+
+export const childAnchor = (id: string, age: string): string | undefined =>
+  (age === "teen" ? TEEN_ANCHOR[id] : undefined) ?? CHILD_ANCHOR[id];
+
 export interface FirstThenPair {
   first: { label: string; symbol: string };
   then: { label: string; symbol: string };

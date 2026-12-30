@@ -6,6 +6,8 @@ import { sayCard } from "@/components/PictureCard";
 import { VisualTimer } from "@/components/VisualTimer";
 import { FeelingsScale } from "./FeelingsScale";
 import { useProfile } from "@/context/ProfileContext";
+import { cardFor } from "@/data/ageFit";
+import { BOARD_LEARNING } from "@/data/learning";
 import { BOARD_PRESETS, type AgeGroup } from "@/data/clinicalMatrix";
 import {
   SYMBOL_CATEGORIES,
@@ -107,6 +109,22 @@ function presetConfig(age: AgeGroup, sound: boolean): BoardConfig {
 }
 
 const allItems = (c: BoardConfig) => [...c.tasks, ...c.rewards, c.bigReward];
+
+/**
+ * A saved board that is still the untouched starting set of another age (saved
+ * only because sound or stars changed) follows the current age instead.
+ */
+function forAge(saved: BoardConfig | null, age: AgeGroup): BoardConfig {
+  if (!saved) return presetConfig(age, true);
+  const untouched = (["early", "school", "teen"] as const).some((other) => {
+    if (other === age) return false;
+    const preset = presetConfig(other, saved.sound);
+    const key = (c: BoardConfig) =>
+      JSON.stringify(allItems(c).map((i) => [i.id, i.label, i.emoji, i.symbol, i.photo, i.voice]));
+    return key(preset) === key(saved);
+  });
+  return untouched ? { ...presetConfig(age, saved.sound), goal: saved.goal } : saved;
+}
 const forgetMedia = (item: BoardItem) => {
   void deleteMedia(item.photo);
   void deleteMedia(item.voice);
@@ -126,7 +144,10 @@ function ItemPicture({
   emojiClass?: string;
 }) {
   const url = useContext(MediaUrl);
-  const src = url(item.photo) ?? symbolSrc(item.symbol);
+  const { age } = useProfile();
+  // A card the family picked stays; only the starting cards are swapped by age.
+  const symbol = item.id.startsWith("preset-") ? cardFor(item.symbol, age) : item.symbol;
+  const src = url(item.photo) ?? symbolSrc(symbol);
   return src ? (
     // eslint-disable-next-line @next/next/no-img-element -- small local picture, saved for offline use
     <img src={src} alt="" className={`${size} mx-auto block rounded-2xl object-cover`} />
@@ -424,9 +445,9 @@ export function BoardView() {
   const [timerOpen, setTimerOpen] = useState(false);
   const [feelingsOpen, setFeelingsOpen] = useState(false);
 
-  const config = stored ?? presetConfig(age, true);
+  const config = forAge(stored, age);
   const change = (next: (c: BoardConfig) => BoardConfig) =>
-    setStored((previous) => next(previous ?? presetConfig(age, true)));
+    setStored((previous) => next(forAge(previous, age)));
   const updateConfig = (patch: Partial<BoardConfig>) => change((c) => ({ ...c, ...patch }));
   const url = useMedia(allItems(config).flatMap((i) => [i.photo, i.voice]));
 
@@ -574,6 +595,26 @@ export function BoardView() {
             <button type="button" className={chip} onClick={() => setSettingsOpen(true)}>
               ✏️ Edit board
             </button>
+            <details className="w-full max-w-xl rounded-2xl border border-line bg-paper px-4 py-2">
+              <summary className="min-h-11 cursor-pointer py-2 font-semibold text-spruce-800">About these tasks</summary>
+              <ul className="space-y-2 pb-2 text-start">
+                {config.tasks.map((t) =>
+                  BOARD_LEARNING[t.label] ? (
+                    <li key={t.id}>
+                      <span className="font-semibold">{t.label}.</span> What you’re gaining: {BOARD_LEARNING[t.label][0]} Why
+                      do it: {BOARD_LEARNING[t.label][1]}
+                    </li>
+                  ) : null,
+                )}
+              </ul>
+              <p className="pb-2 text-sm">
+                Similar to try:{" "}
+                {BOARD_PRESETS[age].tasks
+                  .map((p) => p.label)
+                  .filter((label) => !config.tasks.some((t) => t.label === label))
+                  .join(" · ") || "swap the order of today’s tasks, or add one your child chooses."}
+              </p>
+            </details>
           </div>
         ) : null}
       </header>

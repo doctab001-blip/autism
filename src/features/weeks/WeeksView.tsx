@@ -21,8 +21,8 @@ function PlanCard({ plan, onStart }: { plan: WeekPlan; onStart: (day: number) =>
   const [state, , reset] = useLocalStorage<PathState>(weekStorageKey(plan.id), EMPTY, isWeekState);
   const index = plan.days.findIndex((_, i) => !state.finished[String(i + 1)]);
   const today = index === -1 ? null : plan.days[index];
-  const practice = today ? planPractice(today.practice) : null;
-  const game = today ? planGame(today.game) : null;
+  const practice = today ? planPractice(today.practice, age) : null;
+  const game = today ? planGame(today.game, age) : null;
   const count = Object.keys(state.finished).length;
 
   return (
@@ -72,7 +72,7 @@ function PlanCard({ plan, onStart }: { plan: WeekPlan; onStart: (day: number) =>
           {plan.days.map((d, i) => (
             <li key={i} className="rounded-xl border border-line p-3">
               <span className="font-semibold">Day {i + 1}: </span>
-              {planPractice(d.practice).title} · {planGame(d.game).title}
+              {planPractice(d.practice, age).title} · {planGame(d.game, age).title}
               {state.finished[String(i + 1)] ? " · ✓ done" : ""}
             </li>
           ))}
@@ -111,8 +111,8 @@ function Session({ plan, day, onClose }: { plan: WeekPlan; day: number; onClose:
           day={day}
           plan={plan.id}
           age={age}
-          practice={planPractice(item.practice)}
-          game={planGame(item.game)}
+          practice={planPractice(item.practice, age)}
+          game={planGame(item.game, age)}
           onClose={onClose}
           onComplete={(feeling, note) =>
             setState((p) => ({
@@ -122,7 +122,7 @@ function Session({ plan, day, onClose }: { plan: WeekPlan; day: number; onClose:
               notes: { ...p.notes, [String(day)]: note ? `${feeling}\n${note}` : feeling },
               sessions: [
                 ...(p.sessions ?? []).filter((s) => s.day !== day),
-                { at: new Date().toISOString(), plan: plan.id, day, title: planPractice(item.practice).title, feeling },
+                { at: new Date().toISOString(), plan: plan.id, day, title: planPractice(item.practice, age).title, feeling },
               ],
             }))
           }

@@ -4,7 +4,7 @@ import { PROTOCOL_META } from "@/data/pathEvidence";
 import { StepDemo } from "@/components/StepDemo";
 import { useProfile } from "@/context/ProfileContext";
 import { ACTIVITY_SYMBOL } from "@/data/activityCards";
-import { CHILD_ANCHOR } from "@/data/anchors";
+import { childAnchor } from "@/data/anchors";
 import { LEVEL_META, type AgeGroup, type SupportLevel } from "@/data/clinicalMatrix";
 import { GAME_MINUTES, type MovementGame } from "@/data/games";
 import type { Practice } from "@/data/paths";
@@ -75,7 +75,7 @@ export function SessionPlayer({
   const demo = (item: { id: string; title: string; steps: string[] }) => (
     <StepDemo key={item.id} id={item.id} title={item.title} steps={item.steps} />
   );
-  const card = (id: string) => ({ label: CHILD_ANCHOR[id], symbol: ACTIVITY_SYMBOL[id] });
+  const card = (id: string) => ({ label: childAnchor(id, age) ?? "", symbol: ACTIVITY_SYMBOL[id] });
 
   const segments: Segment[] = [
     {

@@ -140,7 +140,7 @@ export function TodayView() {
             day={session.day}
             age={age}
             practice={PRACTICES[session.practiceId]}
-            game={gameForDay(session.day, concerns)}
+            game={gameForDay(session.day, concerns, age)}
             onClose={() => setSession(null)}
             onComplete={(feeling, note) => {
               const { day, practiceId } = session;
@@ -223,7 +223,7 @@ export function TodayView() {
   const [mainId, ...moreCore] = currentDay.core;
   const extras = [...moreCore, ...(currentDay.optional ? [currentDay.optional] : [])];
   const main = mainId ? PRACTICES[mainId] : null;
-  const game = gameForDay(currentDay.day, concerns);
+  const game = gameForDay(currentDay.day, concerns, age);
   const focus = CONCERNS.filter((c) => concerns.includes(c.id)).map((c) => c.label.toLowerCase());
   const ready = currentDay.review || (!!mainId && !!state.done[`${currentDay.day}:${mainId}`]);
   const card = (id: string, optional: boolean) => (

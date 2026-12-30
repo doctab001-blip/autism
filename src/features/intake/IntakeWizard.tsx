@@ -140,7 +140,7 @@ export function IntakeWizard() {
   const q = QUESTIONS.find((x) => x.id === id);
   const next = () => setStep((n) => Math.min(n + 1, STEPS.length - 1));
   const first = PRACTICES[FEEL_STEADY.days[0].core[0]];
-  const game = gameForDay(1, data.concerns);
+  const game = gameForDay(1, data.concerns, band.id);
 
   function finish() {
     if (!level) return;
