@@ -161,7 +161,6 @@ export const PRACTICES: Record<string, Practice> = {
       "Spend a minute there together while calm so it feels safe.",
       "Remind them it is there when they want it. Do not send them there when upset.",
     ],
-    shortSteps: [2, 3, 4],
     ageTip: {
       early: "Keep it small and cosy, with a visible picture of the corner on the schedule.",
       school: "Add a “calm kit” (headphones, fidget, drawing) that they choose.",
@@ -276,7 +275,6 @@ export const PRACTICES: Record<string, Practice> = {
       "When the timer ends, help your child begin the move and praise the first step.",
       "Try a different small change tomorrow.",
     ],
-    shortSteps: [1, 2, 3],
     ageTip: {
       early: "Keep it to one to two minutes and pair it with a short song.",
       school: "Give a five-, two- and one-minute warning.",
