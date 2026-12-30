@@ -10,6 +10,8 @@ import { StepHero } from "@/components/StepHero";
 import { StopIf } from "@/components/StopIf";
 import { Card, btnPrimary, btnSecondary, inputClass } from "@/components/ui";
 import { useProfile } from "@/context/ProfileContext";
+import { useHardDay } from "@/features/path/HardDay";
+import { resolveActivityForProfile, struggledLately, type Today } from "@/lib/adapt";
 import { MOODS, SENSORY_LOADS, SLEEP_QUALITIES, type AbcOptionLabel } from "@/lib/abc";
 import { CHECKINS_KEY, EMPTY_CHECKINS, isCheckInList, type CheckIn, type CheckInTags, type Rating } from "@/lib/checkins";
 import { uid } from "@/lib/id";
@@ -31,6 +33,8 @@ export interface Segment {
   materials: string[];
   minutes: number;
   stopIf: string;
+  /** Steps kept in the short version. Without it the activity is never shortened. */
+  shortSteps?: number[];
   /** One plain line on why the activity is here. */
   why?: string;
   /** A short line the parent can say. */
@@ -140,12 +144,34 @@ export function ActivityRunner({
   const [note, setNote] = useState("");
   const [tags, setTags] = useState<CheckInTags>({});
   const [savedId, setSavedId] = useState("");
-  const [, setCheckIns] = useLocalStorage<CheckIn[]>(CHECKINS_KEY, EMPTY_CHECKINS, isCheckInList);
+  const [checkIns, setCheckIns] = useLocalStorage<CheckIn[]>(CHECKINS_KEY, EMPTY_CHECKINS, isCheckInList);
   const { age, level } = useProfile();
   const heading = useRef<HTMLHeadingElement>(null);
   const breakHeading = useRef<HTMLHeadingElement>(null);
 
-  const screens = segments.flatMap((segment, part) => segment.steps.map((text, i) => ({ segment, part, text, i })));
+  const [today, setToday] = useState<Today>("suggested");
+  const hardDay = useHardDay().on;
+  // Daily routine blocks keep their own length: it is part of the family’s routine.
+  const shaped = segments.map((s) => {
+    const shape = resolveActivityForProfile(s, { age, level, hardDay }, record.source === "routine" ? "full" : today);
+    return {
+      ...s,
+      steps: shape.steps.map((i) => s.steps[i]),
+      /** Where each shown step sits in the full activity, for its picture. */
+      positions: shape.steps,
+      minutes: shape.timerSeconds / 60,
+      cueDensity: shape.cueDensity,
+    };
+  });
+  const shortened = shaped.some((s, n) => s.steps.length < segments[n].steps.length);
+  const offerShort =
+    today === "suggested" &&
+    !shortened &&
+    segments.some((s) => s.shortSteps) &&
+    record.source !== "routine" &&
+    struggledLately(checkIns, segments[0].id);
+
+  const screens = shaped.flatMap((segment, part) => segment.steps.map((text, i) => ({ segment, part, text, i })));
   const screen = screens[index];
   const { segment } = screen;
   const count = segment.steps.length;
@@ -399,13 +425,37 @@ export function ActivityRunner({
             </span>
           </div>
 
+          {/* Offered only on the first step, so the step count never shifts mid-activity. */}
+          {index === 0 && (shortened || offerShort || today !== "suggested") ? (
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-line bg-sage-50 px-4 py-2">
+              <p className="min-w-[12rem] flex-1 text-sm">
+                {offerShort
+                  ? "The last two times were hard. A shorter version might help today."
+                  : shortened
+                    ? "Showing the short version today."
+                    : today === "full"
+                      ? "Showing every step."
+                      : "Showing the short version today."}
+              </p>
+              {offerShort ? (
+                <button type="button" className={btnSecondary} onClick={() => setToday("short")}>
+                  Try the short version
+                </button>
+              ) : (
+                <button type="button" className={btnSecondary} onClick={() => setToday(shortened ? "full" : "suggested")}>
+                  {shortened ? "Show all steps" : "Undo"}
+                </button>
+              )}
+            </div>
+          ) : null}
+
           <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:items-start md:gap-8">
             {segment.symbol ? (
               <div className="mx-auto">
                 <Picture id={segment.symbol} size="h-40 w-40 md:h-64 md:w-64" />
               </div>
             ) : (
-              <StepHero key={`${segment.id}-${screen.i}`} id={segment.id} step={screen.i + 1} />
+              <StepHero key={`${segment.id}-${screen.i}`} id={segment.id} step={segment.positions[screen.i] + 1} />
             )}
             <div className="min-w-0 break-words">
               <h2 ref={heading} tabIndex={-1} className="text-xl font-bold outline-none">
@@ -504,7 +554,7 @@ export function ActivityRunner({
                 </button>
               </div>
               <p className="mt-2 text-sm text-ink-soft">
-                {segment.why ? (
+                {segment.why && segment.cueDensity === "balanced" ? (
                   <>
                     <span className="font-semibold">Why this: </span>
                     {segment.why}{" "}
@@ -530,7 +580,7 @@ export function ActivityRunner({
                   Timer ({segment.minutes} min)
                 </summary>
                 <div className="pb-2">
-                  <CalmTimer key={segment.id} minutes={segment.minutes} sound={sound} hold={status === "paused" || stopped} />
+                  <CalmTimer key={`${segment.id}-${segment.minutes}`} minutes={segment.minutes} sound={sound} hold={status === "paused" || stopped} />
                 </div>
               </details>
             ) : null}

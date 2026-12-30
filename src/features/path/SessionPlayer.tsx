@@ -83,6 +83,7 @@ export function SessionPlayer({
       title: practice.title,
       partLabel: "1 of 2 · Exercise",
       steps: practice.steps,
+      shortSteps: practice.shortSteps,
       materials: practice.materials,
       minutes: practice.minutes,
       stopIf: practice.stopIf,

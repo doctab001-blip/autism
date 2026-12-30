@@ -20,6 +20,8 @@ export interface Practice {
   icon: IconName;
   materials: string[];
   steps: string[];
+  /** Steps kept in the short version, counted from 0: a start, the action and an ending. */
+  shortSteps?: number[];
   /** A short line the parent can say (activities used in weekly plans). */
   say?: string;
   /** One extra line by age group. */
@@ -44,6 +46,7 @@ export const PRACTICES: Record<string, Practice> = {
       "Keep going one card at a time. Stay close and keep your voice calm.",
       "When the last card is done, say what you saw them do, not how good they were.",
     ],
+    shortSteps: [0, 2, 4],
     ageTip: {
       early: "Use real photos of your own things (their cup, their shoes). Two or three cards is plenty.",
       school: "Let your child draw or choose the pictures and decide the order where it is safe to.",
@@ -66,6 +69,7 @@ export const PRACTICES: Record<string, Practice> = {
       "Move to “Then” straight away and let them have it fully.",
       "Keep the first task very small at the start. Make it a little longer over the week.",
     ],
+    shortSteps: [0, 1, 3],
     ageTip: {
       early: "Keep “First” to one quick action, such as putting a block in a box.",
       school: "Let your child pick what goes under “Then” from two choices.",
@@ -88,6 +92,7 @@ export const PRACTICES: Record<string, Practice> = {
       "If they respond in any way (look, sound, move), respond back with delight.",
       "Finish with a calm sign that play is over, for example a goodbye wave to the toys.",
     ],
+    shortSteps: [0, 1, 3],
     ageTip: {
       early: "Use short words and lots of facial expression. Pausing is a powerful move.",
       school: "Join their favourite topic or game. Ask little, comment more.",
@@ -110,6 +115,7 @@ export const PRACTICES: Record<string, Practice> = {
       "Name your own feeling once during the day with a card (“I feel tired”).",
       "Add one new face a few days later, not all at once.",
     ],
+    shortSteps: [0, 1, 2],
     ageTip: {
       early: "Two faces are enough. Use a mirror and exaggerate.",
       school: "Try a 1–5 scale of “how big” the feeling is, shown with a drawing of a thermometer.",
@@ -132,6 +138,7 @@ export const PRACTICES: Record<string, Practice> = {
       "Check in with a face card or a thumb: more, same or stop.",
       "Finish with a quiet minute and a drink of water.",
     ],
+    shortSteps: [0, 2, 3],
     ageTip: {
       early: "Make it a game, such as “moving day” with soft toys in a basket.",
       school: "Use a timer and let your child pick the song.",
@@ -154,6 +161,7 @@ export const PRACTICES: Record<string, Practice> = {
       "Spend a minute there together while calm so it feels safe.",
       "Remind them it is there when they want it. Do not send them there when upset.",
     ],
+    shortSteps: [2, 3, 4],
     ageTip: {
       early: "Keep it small and cosy, with a visible picture of the corner on the schedule.",
       school: "Add a “calm kit” (headphones, fidget, drawing) that they choose.",
@@ -176,6 +184,7 @@ export const PRACTICES: Record<string, Practice> = {
       "Stop while it is still fun. Keep it short.",
       "Use the same signal later (show the pinwheel) as an invitation, not an order.",
     ],
+    shortSteps: [0, 2, 3],
     ageTip: {
       early: "Bubbles work well. Watching them is calming too.",
       school: "Trace a shape with a finger while breathing, up on the in-breath, down on the out-breath.",
@@ -198,6 +207,7 @@ export const PRACTICES: Record<string, Practice> = {
       "Say the word back (“Bubbles!”) and give it straight away.",
       "Repeat a few times in the day with real choices.",
     ],
+    shortSteps: [0, 2, 3],
     ageTip: {
       early: "Use real objects. Keep options to two.",
       school: "Add picture choices and let them choose where to play next.",
@@ -220,6 +230,7 @@ export const PRACTICES: Record<string, Practice> = {
       "Fade your help slowly over several days.",
       "Keep the card always available and always honour a request.",
     ],
+    shortSteps: [0, 2, 4],
     ageTip: {
       early: "Start with one card. Real photos often work best.",
       school: "Add a second card and a “more” or “help” card.",
@@ -242,6 +253,7 @@ export const PRACTICES: Record<string, Practice> = {
       "Add one word to whatever they give you (“bubbles” becomes “more bubbles”).",
       "Never ask them to “say it again”. Keep the game happy.",
     ],
+    shortSteps: [0, 1, 2],
     ageTip: {
       early: "Use one-word models. Gestures and sounds count.",
       school: "Expand to two- or three-word phrases in play.",
@@ -264,6 +276,7 @@ export const PRACTICES: Record<string, Practice> = {
       "When the timer ends, help your child begin the move and praise the first step.",
       "Try a different small change tomorrow.",
     ],
+    shortSteps: [1, 2, 3],
     ageTip: {
       early: "Keep it to one to two minutes and pair it with a short song.",
       school: "Give a five-, two- and one-minute warning.",
@@ -286,6 +299,7 @@ export const PRACTICES: Record<string, Practice> = {
       "After the move, name what went well (“You carried the bag all the way”).",
       "Do a quick check later: what helped, what to change.",
     ],
+    shortSteps: [0, 2, 3],
     ageTip: {
       early: "Use a preview object (a shoe for “going out”).",
       school: "Let them be the timer keeper.",
