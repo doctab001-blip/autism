@@ -10,7 +10,7 @@ export const TEEN_SKILLS = [
     steps: [
       "Check your list and set out brush and paste.",
       "Set your timer, then brush top and bottom.",
-      "Rinse, put the brush away and tick your list.",
+      "Spit, rinse the brush, put it away and tick your list.",
     ],
     successToday: "The brush touches lips or teeth, even briefly.",
     stopIf:
