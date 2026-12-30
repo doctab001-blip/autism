@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { recordVoice, type VoiceRecording } from "@/lib/media";
 import { STEMS } from "./data";
 import { chip, field, heading, primary, secondary } from "./theme";
 import { FEELINGS, TWEAKS, type Feeling, type Task } from "./types";
@@ -9,8 +10,12 @@ export interface Reflection {
   feeling: Feeling;
   stem: string;
   note: string;
+  /** A data URL until it is saved. */
+  voice?: string;
   tweak?: string;
 }
+
+const MAX_RECORDING_MS = 20_000;
 
 export function ReflectionModal({
   task,
@@ -35,7 +40,38 @@ export function ReflectionModal({
   const [note, setNote] = useState("");
   const [tweak, setTweak] = useState<string>();
   const [tried, setTried] = useState(false);
-  const noteOk = note.trim().length >= 5;
+  const [voice, setVoice] = useState<string>();
+  const [mic, setMic] = useState<"idle" | "asking" | "recording">("idle");
+  const [micError, setMicError] = useState("");
+  const recording = useRef<VoiceRecording | null>(null);
+  const open = useRef(true);
+  const answered = !!voice || note.trim().length >= 5;
+
+  // Closing the dialog always switches the microphone off.
+  useEffect(() => {
+    open.current = true;
+    return () => {
+      open.current = false;
+      recording.current?.stop();
+    };
+  }, []);
+
+  async function record() {
+    setMicError("");
+    setMic("asking");
+    try {
+      const rec = await recordVoice(MAX_RECORDING_MS);
+      if (!open.current) return rec.stop();
+      recording.current = rec;
+      setMic("recording");
+      const audio = await rec.result;
+      if (open.current) setVoice(audio);
+    } catch {
+      if (open.current) setMicError("The microphone is not available. You can type your answer.");
+    }
+    recording.current = null;
+    if (open.current) setMic("idle");
+  }
 
   useEffect(() => {
     const dialog = ref.current;
@@ -46,7 +82,7 @@ export function ReflectionModal({
   /** Keeps Tab inside the dialog. Escape is handled by the dialog's cancel event. */
   function trap(e: KeyboardEvent) {
     if (e.key !== "Tab" || !ref.current) return;
-    const items = [...ref.current.querySelectorAll<HTMLElement>("button, input, textarea")].filter(
+    const items = [...ref.current.querySelectorAll<HTMLElement>("button, input, textarea, audio")].filter(
       (el) => !(el instanceof HTMLInputElement && el.type === "radio" && !el.checked),
     );
     const first = items[0];
@@ -61,10 +97,11 @@ export function ReflectionModal({
   }
 
   function submit() {
+    if (mic !== "idle") return;
     setTried(true);
     if (!feeling) return feelingRef.current?.querySelector("button")?.focus();
-    if (!noteOk) return noteRef.current?.focus();
-    onSave({ feeling, stem, note: note.trim(), tweak });
+    if (!answered) return noteRef.current?.focus();
+    onSave({ feeling, stem, note: note.trim(), voice, tweak });
   }
 
   return (
@@ -124,13 +161,39 @@ export function ReflectionModal({
             className={`${field} mt-1 min-h-24 font-normal`}
             value={note}
             maxLength={500}
-            aria-invalid={tried && !noteOk}
+            aria-invalid={tried && !answered}
             aria-describedby="note-help"
             onChange={(e) => setNote(e.target.value)}
           />
         </label>
-        <p id="note-help" role={tried && !noteOk ? "alert" : undefined} className={`text-sm ${tried && !noteOk ? "font-semibold text-[#9b3f27]" : ""}`}>
-          Write at least 5 letters. A grown-up can type your words.
+        <p id="note-help" role={tried && !answered ? "alert" : undefined} className={`text-sm ${tried && !answered ? "font-semibold text-[#9b3f27]" : ""}`}>
+          Write at least 5 letters, or record your voice. A grown-up can type your words.
+        </p>
+
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          {/* One button that changes its job, so keyboard focus stays put. */}
+          <button
+            type="button"
+            className={secondary}
+            aria-disabled={mic === "asking"}
+            onClick={() => {
+              if (mic === "recording") recording.current?.stop();
+              else if (mic === "idle") void record();
+            }}
+          >
+            {mic === "recording" ? "Stop recording" : voice ? "Record again" : "Record my voice"}
+          </button>
+          {voice && mic === "idle" ? (
+            <>
+              <audio controls src={voice} aria-label="Your recorded answer" className="max-w-full" />
+              <button type="button" className={secondary} onClick={() => setVoice(undefined)}>
+                Delete recording
+              </button>
+            </>
+          ) : null}
+        </div>
+        <p role="status" className="mt-1 text-sm">
+          {mic === "recording" ? "Recording… it stops by itself after 20 seconds." : micError}
         </p>
 
         <fieldset className="mt-4">
@@ -148,7 +211,7 @@ export function ReflectionModal({
           <button type="button" className={secondary} onClick={onClose}>
             Not now
           </button>
-          <button type="submit" className={primary}>
+          <button type="submit" className={primary} disabled={mic !== "idle"}>
             Save and finish
           </button>
         </div>

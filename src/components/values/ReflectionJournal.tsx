@@ -15,12 +15,14 @@ export function ReflectionJournal({
   entries,
   week,
   imageFor,
+  voiceFor,
 }: {
   kidName: string;
   /** All of this child's entries, newest first. */
   entries: JournalEntry[];
   week: JournalEntry[];
   imageFor: (image: string) => string | undefined;
+  voiceFor: (voice: string | undefined) => string | undefined;
 }) {
   const [all, setAll] = useState(false);
   const [message, setMessage] = useState("");
@@ -37,7 +39,7 @@ export function ReflectionJournal({
         exportedAt: new Date().toISOString(),
         reflections: week.map((e) => ({
           when: e.at, task: e.title, pillar: pillarLabel(e.pillar), feeling: e.feeling, level: e.level,
-          question: e.stem, answer: e.note, nextTime: e.tweak ?? null, talkAboutIt: e.question,
+          question: e.stem, answer: e.note, voiceAnswer: !!e.voice, nextTime: e.tweak ?? null, talkAboutIt: e.question,
         })),
       },
       null,
@@ -102,7 +104,13 @@ export function ReflectionJournal({
                   <h3 className={`text-lg ${heading}`}>{e.title}</h3>
                   <p className="text-sm">{when(e.at)} · Felt {e.feeling.toLowerCase()}</p>
                   <p className="mt-1 font-semibold">{e.stem}</p>
-                  <p>{e.note}</p>
+                  {e.note ? <p>{e.note}</p> : null}
+                  {e.voice ? (
+                    <>
+                      <audio controls preload="none" src={voiceFor(e.voice)} aria-label={`Recorded answer: ${e.title}, ${when(e.at)}`} className="mt-1 max-w-full print:hidden" />
+                      <p className="hidden print:block">(Answered by voice. Listen in the app.)</p>
+                    </>
+                  ) : null}
                   {e.tweak ? <p className="text-sm">Next time: {e.tweak}</p> : null}
                   <p className="mt-2 rounded-xl bg-[#fbe9d0] px-3 py-2">
                     <strong>Talk about it:</strong> {e.question}
