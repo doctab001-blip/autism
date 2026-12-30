@@ -11,6 +11,7 @@ import { fitsAge } from "@/data/ageFit";
 import { useLocalStorage } from "@/lib/useLocalStorage";
 import { EMPTY_TRIED, TRIED_KEY, addOutcome, isTriedState, workedForUs, type TriedState } from "@/lib/tried";
 import { ActivityPlayer } from "./ActivityPlayer";
+import { TeenSkills } from "./TeenSkills";
 
 const TIMES = [1, 3, 5] as const;
 
@@ -180,6 +181,8 @@ export function NowView() {
           {list(worked.map((w) => w.activity))}
         </section>
       ) : null}
+
+      {age === "teen" ? <TeenSkills /> : null}
 
       <Card className="mt-8">
         <p className="text-sm text-ink-soft">
