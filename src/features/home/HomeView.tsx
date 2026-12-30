@@ -5,6 +5,7 @@ import { symbolForBlock } from "@/data/symbolPairs";
 import { symbolById, symbolSrc } from "@/data/symbols";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { RoutinePlayer } from "./RoutinePlayer";
 import { HeartHandshake, ShieldCheck, Timer } from "lucide-react";
 import { DisciplinePill } from "@/components/ClinicalPills";
 import {
@@ -22,6 +23,7 @@ import {
   AGE_META,
   PILLAR_META,
   type ClinicalProfile,
+  type RoutineBlock,
 } from "@/data/clinicalMatrix";
 
 function formatTime(time24: string): string {
@@ -148,7 +150,7 @@ function Blueprint({ profile }: { profile: ClinicalProfile }) {
   );
 }
 
-function Routine({ profile }: { profile: ClinicalProfile }) {
+function Routine({ profile, onStart }: { profile: ClinicalProfile; onStart: (block: RoutineBlock) => void }) {
   return (
     <section aria-labelledby="routine-h" className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3 print:hidden">
@@ -179,6 +181,17 @@ function Routine({ profile }: { profile: ClinicalProfile }) {
               <h3 className="text-lg font-semibold">{block.title}</h3>
               <p className="text-ink-soft">{block.detail}</p>
               <CardThumb id={symbolForBlock(block.title, block.pillar)} className="mt-2" />
+              {/* School and programme blocks are not run at home. */}
+              {block.minutes < 180 ? (
+                <button
+                  type="button"
+                  className={`${btnSecondary} mt-2`}
+                  aria-label={`Start ${block.title}`}
+                  onClick={() => onStart(block)}
+                >
+                  Start
+                </button>
+              ) : null}
             </div>
             <div className="col-span-2 flex items-center gap-2 text-sm text-ink-soft sm:col-span-1">
               <span aria-hidden>{PILLAR_META[block.pillar].emoji}</span>
@@ -383,11 +396,13 @@ function Matrix() {
 export function HomeView() {
   const { profile } = useProfile();
   const { intake } = useIntake();
+  const [running, setRunning] = useState<RoutineBlock | null>(null);
+  if (running) return <RoutinePlayer block={running} onClose={() => setRunning(null)} />;
   return (
     <div className="space-y-14">
       <section
         aria-labelledby="hero-h"
-        className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] print:hidden"
+        className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] print:hidden [&>*]:min-w-0"
       >
         <div>
           <p className="inline-flex items-center gap-2 glass rounded-full px-4 py-1.5 text-sm font-medium text-spruce-700">
@@ -463,7 +478,7 @@ export function HomeView() {
       <div className="print:hidden">
         <Blueprint profile={profile} />
       </div>
-      <Routine profile={profile} />
+      <Routine profile={profile} onStart={setRunning} />
       <Matrix />
     </div>
   );

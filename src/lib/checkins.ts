@@ -25,7 +25,7 @@ export interface CheckIn extends CheckInTags {
   at: string; // ISO timestamp
   age: AgeGroup;
   level: SupportLevel;
-  source: "today" | "week" | "now";
+  source: "today" | "week" | "now" | "routine";
   plan?: string;
   day?: number;
   activityId: string;

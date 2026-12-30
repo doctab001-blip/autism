@@ -40,6 +40,8 @@ export interface Segment {
   /** Contents of “How to run this step”. */
   howTo: ReactNode;
   extra?: ReactNode;
+  /** Picture card to show when the part has no step pictures of its own. */
+  symbol?: string;
   /** Label on the button that leads into this part from the one before. */
   enterLabel?: string;
 }
@@ -148,7 +150,7 @@ export function ActivityRunner({
   const { segment } = screen;
   const count = segment.steps.length;
   const last = index === screens.length - 1;
-  const symbol = ACTIVITY_SYMBOL[segment.id];
+  const symbol = segment.symbol ?? ACTIVITY_SYMBOL[segment.id];
   const anchor = CHILD_ANCHOR[segment.id] ?? segment.title;
   const { sound, recording } = useBoardPrefs(symbol);
   const pair = strip ?? ACTIVITY_FIRST_THEN[segment.id];
@@ -398,7 +400,13 @@ export function ActivityRunner({
           </div>
 
           <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:items-start md:gap-8">
-            <StepHero key={`${segment.id}-${screen.i}`} id={segment.id} step={screen.i + 1} />
+            {segment.symbol ? (
+              <div className="mx-auto">
+                <Picture id={segment.symbol} size="h-40 w-40 md:h-64 md:w-64" />
+              </div>
+            ) : (
+              <StepHero key={`${segment.id}-${screen.i}`} id={segment.id} step={screen.i + 1} />
+            )}
             <div className="min-w-0 break-words">
               <h2 ref={heading} tabIndex={-1} className="text-xl font-bold outline-none">
                 {segment.title}
@@ -516,14 +524,16 @@ export function ActivityRunner({
           </div>
 
           <div className="mt-5 space-y-3">
-            <details className="rounded-2xl border border-line bg-paper px-4 py-2">
-              <summary className="min-h-11 cursor-pointer py-2 font-semibold text-spruce-800">
-                Timer ({segment.minutes} min)
-              </summary>
-              <div className="pb-2">
-                <CalmTimer key={segment.id} minutes={segment.minutes} sound={sound} hold={status === "paused" || stopped} />
-              </div>
-            </details>
+            {segment.minutes <= 30 ? (
+              <details className="rounded-2xl border border-line bg-paper px-4 py-2">
+                <summary className="min-h-11 cursor-pointer py-2 font-semibold text-spruce-800">
+                  Timer ({segment.minutes} min)
+                </summary>
+                <div className="pb-2">
+                  <CalmTimer key={segment.id} minutes={segment.minutes} sound={sound} hold={status === "paused" || stopped} />
+                </div>
+              </details>
+            ) : null}
             {segment.extra ? (
               <details key={`demo-${segment.id}`} className="rounded-2xl border border-line bg-paper px-4 py-2">
                 <summary className="min-h-11 cursor-pointer py-2 font-semibold text-spruce-800">
@@ -532,7 +542,7 @@ export function ActivityRunner({
                 <div className="pb-2">{segment.extra}</div>
               </details>
             ) : null}
-            <MaterialChips items={segment.materials} />
+            {segment.materials.length ? <MaterialChips items={segment.materials} /> : null}
             <StopIf>{segment.stopIf}</StopIf>
             <details key={segment.id} className="rounded-2xl border border-line bg-paper px-4 py-2">
               <summary className="min-h-11 cursor-pointer py-2 font-semibold text-spruce-800">How to run this step</summary>
